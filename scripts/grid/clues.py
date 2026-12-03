@@ -363,13 +363,13 @@ class TeammateClue:
 
     @property
     def definition(self) -> str:
-        return (f"Played 1+ map on the same team as {self.name} in OWCS NA/EMEA main series (FACEIT map stats). "
-                f"{self.name} is not an answer.")
+        return (f"Played 1+ map on the same team as {self.name}, or was on the same team's line-up for a series, in "
+                f"OWCS NA/EMEA main series (FACEIT map stats and line-ups; Liquipedia line-ups where FACEIT has none). "
+                f"A line-up lists who was rostered for the series, not who played. {self.name} is not an answer.")
 
     @property
     def cannot_verify(self) -> str:
-        return (f"They were rostered with {self.name} only in series we have no map data for, "
-                "so we can't tell whether they played together.")
+        return f"There is no line-up on record that would tell whether they were on {self.name}'s team."
 
     def params(self) -> dict:
         return {"type": "teammate", "player_id": self.player_id}
@@ -389,10 +389,25 @@ class TeammateClue:
                 answers[player] = f"{total} map{'s' if total != 1 else ''} together on {f.org(org_key)}, {stage}"
             else:
                 answers[player] = f"{total} maps together, most on {f.org(org_key)} in {stage}"
-        # the same side of the same series, with no map together on record
+        # the same side of the same series' line-up, with no map together on record (owner, 2026-12-03): a player who
+        # joined in a stage FACEIT kept no map stats for (2026 Stage 3) is still the anchor's teammate. A FACEIT
+        # line-up holds a substitute only when he played a map, so a bench player is not counted.
         sides = {(a.series_id, a.org_key) for a in f.lineups_by_player.get(self.player_id, [])}
-        listed = {a.player_id for a in f.lineups if (a.series_id, a.org_key) in sides}
-        return Outcome(answers, frozenset(listed - set(answers) - {self.player_id}))
+        rostered: dict[str, dict[str, tuple[str, str]]] = defaultdict(dict)    # player -> series -> (org, stage)
+        for a in f.lineups:
+            if a.player_id != self.player_id and a.player_id not in answers and (a.series_id, a.org_key) in sides:
+                rostered[a.player_id][a.series_id] = (a.org_key, short_competition(f.competition(a.championship_id)))
+        for player, by_series in rostered.items():
+            where = Counter(by_series.values())
+            total = len(by_series)
+            (org_key, stage), most = where.most_common(1)[0]
+            series = f"{total} series" if total != 1 else "1 series"
+            if most == total:
+                answers[player] = f"On {f.org(org_key)}'s line-up with {self.name} for {series}, {stage} (no map stats)"
+            else:
+                answers[player] = (f"On the same line-up as {self.name} for {series}, most on {f.org(org_key)} in "
+                                   f"{stage} (no map stats)")
+        return Outcome(answers, frozenset())
 
 
 @dataclass(frozen=True)

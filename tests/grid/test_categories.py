@@ -82,7 +82,7 @@ def teammates(f: C.Facts, player: str) -> set[str]:
 
 def test_teammates_are_those_who_shared_a_map_on_the_same_team_never_the_anchor():
     f = roster_change()
-    assert teammates(f, "ace") == {"bob", "cat", "dan"}
+    assert teammates(f, "ace") == {"bob", "cat", "dan", "eve"}
     assert "ace" not in teammates(f, "ace")
     assert "zed" not in teammates(f, "ace")            # an opponent played the same maps for the other side
     out = C.TeammateClue("ace", "Ace").outcome(f)
@@ -104,10 +104,17 @@ def test_a_mid_stage_roster_change_does_not_make_the_two_players_teammates():
     assert teammates(f, "cat") == {"ace", "bob"} and teammates(f, "dan") == {"ace", "bob"}
 
 
-def test_rostered_together_only_where_there_are_no_map_stats_is_unverifiable():
+def test_rostered_together_where_there_are_no_map_stats_counts_as_teammates():
+    # owner, 2026-12-03: a current teammate from a stage with no map stats is an answer, not "can't verify"
     out = C.TeammateClue("ace", "Ace").outcome(roster_change())
-    assert out.unverifiable == {"eve"}                 # beside ace in s3's line-up; no map on record for either there
-    assert "ace" not in out.unverifiable
+    assert out.answers["eve"] == "On Alpha's line-up with Ace for 1 series, 2025 NA Stage 1 (no map stats)"
+    assert out.unverifiable == frozenset()
+    assert "ace" not in out.answers
+    # map evidence wins where both exist: bob's reason is still his maps
+    assert out.answers["bob"] == "6 maps together on Alpha, 2025 NA Stage 1"
+    # the other side of the series is never a teammate
+    f = facts(played("ace", "s1", "na25", "alpha"), [lineup("opp", "s1", "na25", "omega")])
+    assert "opp" not in teammates(f, "ace")
 
 
 # ---- orgs -------------------------------------------------------------------------------------------------------
@@ -302,7 +309,7 @@ def test_a_cell_is_both_clues_and_is_unverifiable_only_when_neither_rules_the_pl
     out = C.cell(f, C.TeammateClue("ace", "Ace"), C.SeasonClue(2025))
     assert set(out.answers) == {"bob", "cat", "dan"}
     assert out.answers["dan"] == "3 maps together on Alpha, 2025 NA Stage 1. 3 maps in 2025"
-    assert out.unverifiable == {"eve": "row"}          # the teammate clue cannot judge her; 2025 cannot either
+    assert out.unverifiable == {"eve": "col"}          # ace's teammate by line-up; 2025 has no map of hers to judge
     none = C.cell(f, C.TeammateClue("ace", "Ace"), C.SeasonClue(2024))
     assert none.answers == {} and none.unverifiable == {}             # nobody here played in 2024: that is checkable
 
@@ -813,3 +820,32 @@ def test_every_committed_mixed_puzzle_obeys_the_generator_rules():
             used[c["key"]] = day
             if c["key"].startswith("teammate:"):
                 anchors[c["key"].split(":", 1)[1]] = day
+
+
+def test_rescoring_a_written_puzzle_only_adds_teammate_answers_and_keeps_its_clues():
+    f = roster_change()
+    mate, season = C.TeammateClue("ace", "ACE"), C.SeasonClue(2025)
+    others = [C.SeasonClue(2024), C.SeasonClue(2026)]
+    stored_cells = [{"row": r, "col": c, "count": 0, "answers": {}, "unverifiable": {}} for r in range(3) for c in range(3)]
+    # the teammate x 2025 cell as the old rule wrote it: map teammates, eve can't be verified, and an answer the
+    # data no longer shows (kept: a finished game is never marked wrong after the fact)
+    stored_cells[0] = {"row": 0, "col": 0, "count": 2, "unverifiable": {"eve": "row"},
+                       "answers": {"bob": {"name": "BOB", "why": "old reason"}, "gone": {"name": "GONE", "why": "x"}}}
+    puzzle = {"format": 2, "number": 1, "date": "2026-11-17", "difficulty": "Hard",
+              "rows": [M.clue_entry(c) for c in (mate, *others)], "cols": [M.clue_entry(c) for c in (season, *others)],
+              "cells": stored_cells}
+    puzzle["rows"][0]["help"] = "old definition"
+    beta = {"number": 0, "date": "2026-11-16", "cells": []}
+    out, lines = gen.rescore_teammates(f, [beta, puzzle])
+    assert out[0] is beta
+    new = out[1]
+    cell = new["cells"][0]
+    assert set(cell["answers"]) == {"bob", "cat", "dan", "gone"}       # gained cat and dan; kept bob and gone
+    assert cell["answers"]["bob"]["why"] == "old reason"
+    # eve is now ace's teammate by line-up, but 2025 has no map of hers: still can't verify, for the season's sake
+    assert cell["unverifiable"] == {"eve": "col"}
+    assert cell["count"] == 4
+    assert new["rows"][0]["help"] == mate.definition and new["difficulty"] == "Hard"
+    assert [c["label"] for c in new["rows"]] == [c["label"] for c in puzzle["rows"]]
+    assert puzzle["cells"][0]["count"] == 2                              # the input is not changed
+    assert lines == ["#1 2026-11-17 Teammate of ACE x Played in 2025: +2 (CAT, DAN)"]

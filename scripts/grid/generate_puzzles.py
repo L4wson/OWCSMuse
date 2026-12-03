@@ -420,10 +420,49 @@ def mixed_report(results: list, skipped: list[date], header: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---- rescoring the teammate clue in puzzles already written -----------------------------------------------------
+
+def rescore_teammates(facts: "clues.Facts", puzzles: list[dict]) -> tuple[list[dict], list[str]]:
+    """Recount every cell that has a "Teammate of" clue, past puzzles included, under today's teammate rule.
+
+    The owner's decision (2026-12-03): shared line-ups count, not only shared maps, and it applies to published
+    puzzles too. Nothing else about a puzzle changes: not its clues, its number, its date or its difficulty label.
+    A cell only gains answers. One that was right before stays right with its old reason, so a visitor's finished
+    game is never marked wrong after the fact. The can't-verify list is recounted, less any answer.
+    """
+    out, lines = [], []
+    for puzzle in puzzles:
+        if puzzle.get("format") != 2:
+            out.append(puzzle)
+            continue
+        puzzle = json.loads(json.dumps(puzzle))          # a copy: the caller's list is left as it was
+        rows = [clues.from_params(facts, c["params"]) for c in puzzle["rows"]]
+        cols = [clues.from_params(facts, c["params"]) for c in puzzle["cols"]]
+        for stored, clue in zip(puzzle["rows"] + puzzle["cols"], rows + cols, strict=True):
+            if stored["family"] == "teammate":
+                stored["help"], stored["cannot_verify"] = clue.definition, clue.cannot_verify
+        for cell in puzzle["cells"]:
+            row, col = rows[cell["row"]], cols[cell["col"]]
+            if "teammate" not in (row.family, col.family):
+                continue
+            fresh = clues.cell(facts, row, col)
+            gained = {p: why for p, why in fresh.answers.items() if p not in cell["answers"]}
+            for p, why in gained.items():
+                cell["answers"][p] = {"name": facts.name(p), "why": why}
+            cell["answers"] = dict(sorted(cell["answers"].items()))
+            cell["unverifiable"] = {p: side for p, side in sorted(fresh.unverifiable.items()) if p not in cell["answers"]}
+            cell["count"] = len(cell["answers"])
+            if gained:
+                names = ", ".join(sorted((facts.name(p) for p in gained), key=str.casefold))
+                lines.append(f"#{puzzle['number']} {puzzle['date']} {row.label} x {col.label}: +{len(gained)} ({names})")
+        out.append(puzzle)
+    return out, lines
+
+
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="Generate OWCS Grid puzzles (reads the database read-only).")
-    p.add_argument("--start-date", required=True, type=date.fromisoformat, help="first puzzle date, YYYY-MM-DD (UTC)")
+    p.add_argument("--start-date", type=date.fromisoformat, help="first puzzle date, YYYY-MM-DD (UTC)")
     p.add_argument("--days", type=int, default=14)
     p.add_argument("--seed", type=int, default=None, help="default: the start date as a number")
     p.add_argument("--replace-future", action="store_true",
@@ -432,12 +471,19 @@ def main(argv: list[str] | None = None) -> int:
                    help="DISCARD every puzzle in the file and generate afresh from the start date, which may be today. "
                         "Only for a file no visitor has ever been served: it breaks the rule that a published puzzle "
                         "never changes")
+    p.add_argument("--rescore-teammates", action="store_true",
+                   help="recount every 'Teammate of' cell in the file, published puzzles included, under the line-up "
+                        "rule, and refresh the player index. Adds answers only; makes no new puzzle")
     p.add_argument("--dry-run", action="store_true", help="print the report; write nothing")
     p.add_argument("--classic", action="store_true", help="the beta's role x column grids instead of mixed clues")
     p.add_argument("--attempts", type=int, default=15000, help="candidate grids to build per day (mixed)")
     p.add_argument("--include-unreviewed", action="store_true",
                    help="let unreviewed awards into the clue pool; only with --dry-run")
     args = p.parse_args(argv)
+    if args.rescore_teammates:
+        return _rescore(args)
+    if args.start_date is None:
+        p.error("--start-date is required")
     if args.days < 1:
         p.error("--days must be at least 1")
     if args.include_unreviewed and not args.dry_run:
@@ -529,6 +575,39 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
     return _write(args, seed, text, kept, new, wh, other_names, generated_at)
+
+
+def _rescore(args) -> int:
+    from db import connect_readonly
+    conn = connect_readonly()
+    try:
+        wh = load(conn)
+        other_names: dict[str, set[str]] = defaultdict(set)
+        for row in conn.execute(NAMES_SQL).fetchall():
+            other_names[row["player_id"]].add(row["name"])
+        lp_handles = [(row["handle"], row["entity_id"]) for row in conn.execute(LP_HANDLES_SQL).fetchall()]
+        other_names = drop_foreign_names(other_names, lp_handles)
+        conn.rollback()
+    finally:
+        conn.close()
+    facts = clues.Facts(wh, clues.load_stages(STAGES_PATH), clues.load_awards(AWARDS_PATH, False))
+    puzzles, lines = rescore_teammates(facts, read_puzzles(PUZZLES_PATH))
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    text = "\n".join([f"OWCS Grid: teammate cells rescored by line-up, {generated_at}",
+                       f"cells that gained answers: {len(lines)}", *lines]) + "\n"
+    print(text, end="")
+    if args.dry_run:
+        return 0
+    write_json(PUZZLES_PATH, {"version": 1, "note": FILE_NOTE, "puzzles": puzzles})
+    write_json(PLAYERS_PATH, {
+        "note": "The OWCS Grid autocomplete index: every player seen in a line-up, written by "
+                "scripts/grid/generate_puzzles.py. Not answers: the same list whatever the puzzle.",
+        "generated_at": generated_at, "players": player_index(wh, other_names)})
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    run_file = RUNS_DIR / f"rescore_teammates_{generated_at[:10]}.txt"
+    run_file.write_text(text, encoding="utf-8")
+    print(f"wrote {run_file.relative_to(REPO)}, {PUZZLES_PATH.relative_to(REPO)}, {PLAYERS_PATH.relative_to(REPO)}")
+    return 0
 
 
 def _write(args, seed: int, text: str, kept: list[dict], new: list[dict], wh: Warehouse, other_names: dict[str, set[str]],

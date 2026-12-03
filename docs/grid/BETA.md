@@ -4,6 +4,26 @@ A small, playable beta of the daily grid, built on branch `grid/beta` on 2026-11
 nothing to the database, and stores nothing about visitors. Background: [AUDIT.md](AUDIT.md),
 [CELL_COUNTS.md](CELL_COUNTS.md), [PLAN.md](PLAN.md).
 
+## Tester fixes (2026-12-03)
+
+The latest state. Where a later section disagrees, this one is right.
+
+- **"Teammate of" counts shared line-ups (owner's decision).** A player on the same side of the same series' line-up
+  as the anchor is an answer even with no map together on record ("On Team Peps's line-up with xzodyal for 4 series,
+  2026 EMEA Stage 3 (no map stats)"). Before, they were "can't verify", so on puzzle #1 current Team Peps players
+  could not fill "Teammate of xzodyal": their games together are in a stage FACEIT kept no map stats for. FACEIT
+  line-ups hold a substitute only when he played a map; a line-up still lists who was rostered, not who played.
+- **Applied to published puzzles too (owner's decision),** with `generate_puzzles.py --rescore-teammates` (reads
+  the database, no `--start-date`; `--dry-run` prints what would change). It recounts only cells with a teammate
+  clue, only adds answers, and keeps every clue, number, date and difficulty label. An answer that was right stays
+  right with its old reason, so no finished game turns wrong. It also rewrites the player index. Run file:
+  `runs/rescore_teammates_<date>.txt`. **Not yet run:** it needs `DATABASE_URL`.
+- **A filled cell shows the player's name only.** The reason stays under the board in "Your answers".
+- **Role headers are in sentence case** ("Support", not "SUPPORT").
+- **The player index leaves out an earlier name that is another player's Liquipedia handle.** kevster's history
+  held "Proper" (the Falcons / ZETA player, whose page is still an undecided class C identity), so typing "proper"
+  found only kevster. Removed by hand from `scope/grid_players.json`; the generator drops such names on every run.
+
 ## Final pass before the PR (2026-11-17, branch `grid/polish`)
 
 The latest state. Where a later section disagrees, this one is right.
