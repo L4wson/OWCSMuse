@@ -1,6 +1,6 @@
 {
  "note": "The OWCS Grid autocomplete index: every player seen in a line-up, written by scripts/grid/generate_puzzles.py. Not answers: the same list whatever the puzzle.",
- "generated_at": "2026-11-17T07:01:06Z",
+ "generated_at": "2026-12-03T06:20:37Z",
  "players": [
   {
    "id": "d144c074-bb21-4af9-9a19-8509c933003d",
@@ -92,9 +92,7 @@
   {
    "id": "b24a4011-c009-4fe2-8c28-01d96c604981",
    "name": "Ailiseu",
-   "names": [
-    "ailiseu-"
-   ],
+   "names": [],
    "team": "Peace and Love",
    "seasons": [
     2024
