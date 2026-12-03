@@ -3,11 +3,15 @@ import { useEffect, useRef, useState } from "react";
 /** The only thing on the landing page, and the thing that stays at the top after. */
 export default function QuestionBar({ value = "", onSubmit, busy = false, autoFocus = false, compact = false }) {
   const [text, setText] = useState(value);
+  const [shown, setShown] = useState(value);
   const input = useRef(null);
 
-  useEffect(() => {
+  // A new value from the app replaces what is in the box in the same render, not in an effect after it: an effect
+  // left one commit where the answer was on screen and the box was still empty (a prefilled question by id).
+  if (value !== shown) {
+    setShown(value);
     setText(value);
-  }, [value]);
+  }
 
   useEffect(() => {
     if (autoFocus) input.current?.focus();
