@@ -31,6 +31,7 @@ CHAMPS = {
     "na24late": Championship("na24late", "OWCS 2024 NA Stage 4 Main Event", 2024, "na", "main", False),
     "na25": Championship("na25", "OWCS 2025 NA Stage 1 Regular Season", 2025, "na", "main", True),
     "na25po": Championship("na25po", "OWCS 2025 NA Stage 1 Playoffs", 2025, "na", "main", True),
+    "na25s3": Championship("na25s3", "OWCS 2025 NA Stage 3 Regular Season", 2025, "na", "main", False),
     "emea25": Championship("emea25", "OWCS 2025 EMEA Stage 1 Regular Season", 2025, "emea", "main", True),
     "na26": Championship("na26", "OWCS 2026 NA Stage 1 Regular Season", 2026, "na", "main", True),
     "worlds": Championship("worlds", "OWCS 2025 World Finals", 2025, "international", "main", False),
@@ -98,20 +99,26 @@ def test_teammate_is_symmetric():
             assert (b in teammates(f, a)) == (a in teammates(f, b)), (a, b)
 
 
-def test_a_mid_season_roster_change_still_makes_the_two_players_teammates():
-    # owner, 2026-12-03: one organisation's line-ups in one season are one team, whoever replaced whom
+def test_one_org_in_one_stage_is_one_team_but_another_stage_of_the_season_is_not():
+    # owner, 2026-12-03: a line-up is proof of play, so one organisation's line-ups in one stage are one team
     f = roster_change()
     assert "dan" in teammates(f, "cat") and "cat" in teammates(f, "dan")
-    assert C.TeammateClue("cat", "CAT").outcome(f).answers["dan"] == "Both on Alpha in 2025"
-    # another season on the same org is not the same team
-    g = facts(played("old", "a", "na24", "alpha") + played("new", "b", "na25", "alpha"))
-    assert teammates(g, "old") == set()
+    assert C.TeammateClue("cat", "CAT").outcome(f).answers["dan"] == "Both on Alpha in 2025 NA Stage 1"
+    # a stage's playoffs are the same stage as its regular season
+    po = facts(played("reg", "a", "na25", "alpha"), [lineup("po", "b", "na25po", "alpha")])
+    assert teammates(po, "reg") == {"po"}
+    # Bliss and Kronik: the same org in Stage 1 and Stage 3 of one season never played together
+    g = facts(played("bliss", "a", "na25", "ssg"), [lineup("kronik", "b", "na25s3", "ssg")])
+    assert teammates(g, "bliss") == set() and teammates(g, "kronik") == set()
+    # nor another season on the same org
+    h = facts(played("old", "a", "na24", "alpha") + played("new", "b", "na25", "alpha"))
+    assert teammates(h, "old") == set()
 
 
 def test_rostered_together_where_there_are_no_map_stats_counts_as_teammates():
     # owner, 2026-12-03: a current teammate from a stage with no map stats is an answer, not "can't verify"
     out = C.TeammateClue("ace", "Ace").outcome(roster_change())
-    assert out.answers["eve"] == "Both on Alpha in 2025"
+    assert out.answers["eve"] == "Both on Alpha in 2025 NA Stage 1"
     assert out.unverifiable == frozenset()
     assert "ace" not in out.answers
     # map evidence wins where both exist: bob's reason is still his maps
@@ -317,7 +324,7 @@ def test_a_cell_is_both_clues_and_is_unverifiable_only_when_neither_rules_the_pl
     out = C.cell(f, C.TeammateClue("ace", "Ace"), C.SeasonClue(2025))
     assert set(out.answers) == {"bob", "cat", "dan", "eve"}
     assert out.answers["dan"] == "3 maps together on Alpha, 2025 NA Stage 1. 3 maps in 2025"
-    assert out.answers["eve"] == "Both on Alpha in 2025. 1 series in 2025"
+    assert out.answers["eve"] == "Both on Alpha in 2025 NA Stage 1. 1 series in 2025"
     assert out.unverifiable == {}
     none = C.cell(f, C.TeammateClue("ace", "Ace"), C.SeasonClue(2024))
     assert none.answers == {} and none.unverifiable == {}             # nobody here played in 2024: that is checkable
@@ -733,7 +740,7 @@ def test_a_mixed_puzzle_serves_its_clues_with_definitions_and_no_ids(served):
     assert view["number"] == 2 and view["kind"] == "mixed" and view["difficulty"] in ("Easy", "Medium", "Hard")
     assert [c["label"] for c in view["cols"]] == ["Tank", "DPS", "Teammate of A0"]
     assert [c["key"] for c in view["cols"]] == ["col0", "col1", "col2"] and view["cols"][2]["family"] == "teammate"
-    assert view["cols"][2]["help"].startswith("Played for the same team as A0 in the same season")
+    assert view["cols"][2]["help"].startswith("Played for the same team as A0 in the same stage")
     assert "Tap a clue" in view["coverage"] and view["min_maps"] is None
     secret = {p for c in new["cells"] for p in list(c["answers"]) + list(c["unverifiable"])} | {"a0"}
     for path in ("/api/grid/today", "/api/grid/2", "/api/grid/archive"):

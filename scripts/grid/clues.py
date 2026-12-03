@@ -380,9 +380,9 @@ class TeammateClue:
 
     @property
     def definition(self) -> str:
-        return (f"Played for the same team as {self.name} in the same season, OWCS NA/EMEA main series: a map "
-                f"together, or both in that organisation's line-ups that season (line-ups count as played where there "
-                f"are no map stats). {self.name} is not an answer.")
+        return (f"Played for the same team as {self.name} in the same stage, OWCS NA/EMEA main series: a map "
+                f"together, or both in that organisation's line-ups in that stage (line-ups count as played where "
+                f"there are no map stats). {self.name} is not an answer.")
 
     @property
     def cannot_verify(self) -> str:
@@ -407,17 +407,21 @@ class TeammateClue:
             else:
                 answers[player] = f"{total} maps together, most on {f.org(org_key)} in {stage}"
         # Owner, 2026-12-03: a line-up is proof of play, and players on one organisation's line-ups in the same
-        # season are teammates. That reaches the stages with no map stats (Team Peps in 2026 Stage 3) and a roster
-        # that changed during the season. An unmapped team id stands as itself, so it never joins two teams.
-        mine_seasons = {(a.org_key, a.season) for a in f.lineups_by_player.get(self.player_id, [])}
-        rostered: dict[str, set[tuple[str, int]]] = defaultdict(set)
+        # stage are teammates. That reaches the stages with no map stats (Team Peps in 2026 Stage 3). A season is too
+        # wide: Bliss (SpaceStation Gaming, 2025 Stage 1) and Kronik (the same org, 2025 Stage 3) never played
+        # together. A stage's regular season and playoffs are one stage. An unmapped team id stands as itself.
+        def stage(a: Appearance) -> str:
+            return short_competition(f.competition(a.championship_id))
+
+        mine_stages = {(a.org_key, stage(a)) for a in f.lineups_by_player.get(self.player_id, [])}
+        rostered: dict[str, dict[tuple[str, str], int]] = defaultdict(dict)
         for a in f.lineups:
-            if a.player_id != self.player_id and a.player_id not in answers and (a.org_key, a.season) in mine_seasons:
-                rostered[a.player_id].add((a.org_key, a.season))
+            if a.player_id != self.player_id and a.player_id not in answers and (a.org_key, stage(a)) in mine_stages:
+                rostered[a.player_id][(a.org_key, stage(a))] = a.season
         for player, where in rostered.items():
-            org_key, season = sorted(where, key=lambda w: (-w[1], w[0]))[0]          # the latest season together
-            more = f", and {len(where) - 1} more season" + ("s" if len(where) > 2 else "") if len(where) > 1 else ""
-            answers[player] = f"Both on {f.org(org_key)} in {season}{more}"
+            (org_key, name), _season = sorted(where.items(), key=lambda w: (-w[1], w[0]))[0]   # the latest stage
+            more = f", and {len(where) - 1} more stage" + ("s" if len(where) > 2 else "") if len(where) > 1 else ""
+            answers[player] = f"Both on {f.org(org_key)} in {name}{more}"
         return Outcome(answers, frozenset())
 
 

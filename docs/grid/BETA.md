@@ -14,9 +14,11 @@ The latest state. Where a later section disagrees, this one is right.
   EMEA, played for an org, N+ orgs, won a stage, stage finalist. Their "can't verify" cases for a line-up with no
   maps are gone. Roles, "N+ maps" and stat clues still need map stats: a line-up says nothing about how many maps,
   in which role or with which numbers. "N+ orgs" still can't judge a player with an unmapped team.
-- **Teammates are one organisation's line-ups in one season.** Map teammates keep their map reason; anyone else on
-  the anchor's organisation in a season the anchor was there is an answer ("Both on Team Peps in 2026"). This
-  replaces the same-series rule below, which missed Dip as xzodyal's teammate.
+- **Teammates are one organisation's line-ups in one stage.** Map teammates keep their map reason; anyone else on
+  the anchor's organisation in a stage the anchor was there for is an answer ("Both on Team Peps in 2026 EMEA Stage
+  3"). A stage's regular season and playoffs are one stage. A season was tried first and was too wide: Bliss
+  (SpaceStation Gaming, 2025 NA Stage 1) and Kronik (the same org, 2025 NA Stage 3) came out as teammates though
+  they never played together.
 - **`--rescore`** (was `--rescore-teammates`, still accepted) now recounts every cell, not only teammate ones, with
   the same guarantees: answers only added, clues and dates unchanged, served labels kept. Run file
   `runs/rescore_<date>.txt`. **Not yet run for this pass:** it needs `DATABASE_URL`.
