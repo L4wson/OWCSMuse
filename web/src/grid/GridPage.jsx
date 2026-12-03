@@ -261,9 +261,9 @@ function Row({ row, r, puzzle, game, selected, onSelect, info, onInfo, counts })
           ) : null;
         if (answer) {
           return (
+            // only the name on the board: the reason is written out under it, in "Your answers"
             <div key={col.key} className="grid-cell grid-cell--filled" role="gridcell" data-testid={`cell-${cell}`}>
               <span className="grid-cell-name">{answer.name}</span>
-              <span className="grid-cell-why">{answer.explanation}</span>
               {possible}
             </div>
           );

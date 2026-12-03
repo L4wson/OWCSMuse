@@ -75,9 +75,7 @@
 }
 
 .grid-rowhead {
-  font-size: 0.72rem; /* "SUPPORT" must fit the narrow first column on a 360px phone without breaking */
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: 0.72rem; /* "Support" must fit the narrow first column on a 360px phone without breaking */
   color: var(--muted);
   overflow-wrap: normal;
 }
@@ -139,13 +137,6 @@ button.grid-cell:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.grid-cell-why {
-  max-width: 100%;
-  font-size: 0.62rem;
-  line-height: 1.2;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
 
 /* ------------------------------------------------------------ under board */
 
@@ -466,9 +457,6 @@ button.grid-cell:focus-visible {
     font-size: 1.02rem;
   }
 
-  .grid-cell-why {
-    font-size: 0.7rem;
-  }
 
   .grid-rowhead {
     font-size: 0.9rem;
@@ -506,8 +494,6 @@ button.grid-colhead {
 
 button.grid-rowhead {
   font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -609,15 +595,6 @@ button.grid-rowhead:focus-visible {
 .grid-reveal-count {
   font-size: 0.78rem;
   font-weight: 600;
-}
-
-/* a long reason must not push the name out of a filled cell */
-.grid-cell-why {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  overflow: hidden;
 }
 
 /* in a mixed grid every header is a phrase: one size for all of them, whatever their length */

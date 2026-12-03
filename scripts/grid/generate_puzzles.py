@@ -275,9 +275,38 @@ def generate(scoped: Warehouse, presence: list[Appearance], kept: list[dict], da
 NAMES_SQL = """
     SELECT entity_id AS player_id, name FROM entity_names WHERE entity_type = 'player' AND name IS NOT NULL AND name <> ''
 """
+# Every Liquipedia handle, with the player its page is anchored to (none while the page is undecided).
+LP_HANDLES_SQL = """
+    SELECT DISTINCT n.name AS handle, a.entity_id
+      FROM lp_player_names n
+      LEFT JOIN entity_anchors a ON a.anchor_kind = 'player_page' AND a.anchor = n.page
+     WHERE n.kind = 'lp_handle'
+"""
 LAST_SERIES_SQL = """
     SELECT max(s.played_at) AS last FROM series s JOIN championships c ON c.championship_id = s.championship_id AND c.include
 """
+
+
+def _fold(text: str) -> str:
+    return "".join(ch for ch in text.casefold() if ch.isalnum())
+
+
+def drop_foreign_names(other_names: dict[str, set[str]], lp_handles: list[tuple[str, Optional[str]]]) -> dict[str, set[str]]:
+    """Leave out an earlier name that is another player's Liquipedia handle.
+
+    A FACEIT account can once have carried a name that a different, better-known pro plays under (kevster's history
+    holds "Proper", the Korean Falcons and ZETA player). Offered in the guess box, typing that pro's name would find
+    only the account, as though the name had been corrected to it. A handle counts against a player when its page
+    is anchored to someone else or to nobody yet. A player's current name is never touched: only `names`.
+    """
+    owners: dict[str, set[Optional[str]]] = defaultdict(set)
+    for handle, entity_id in lp_handles:
+        if _fold(handle):
+            owners[_fold(handle)].add(entity_id)
+    kept: dict[str, set[str]] = {}
+    for player_id, names in other_names.items():
+        kept[player_id] = {n for n in names if not (owners.get(_fold(n), set()) - {player_id})}
+    return kept
 
 
 def player_index(wh: Warehouse, other_names: dict[str, set[str]]) -> list[dict]:
@@ -446,6 +475,8 @@ def main(argv: list[str] | None = None) -> int:
         other_names: dict[str, set[str]] = defaultdict(set)
         for row in conn.execute(NAMES_SQL).fetchall():
             other_names[row["player_id"]].add(row["name"])
+        lp_handles = [(row["handle"], row["entity_id"]) for row in conn.execute(LP_HANDLES_SQL).fetchall()]
+        other_names = drop_foreign_names(other_names, lp_handles)
         last_series = conn.execute(LAST_SERIES_SQL).fetchone()["last"]
         conn.rollback()
     finally:
