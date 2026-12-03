@@ -425,7 +425,7 @@ def mixed_report(results: list, skipped: list[date], header: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-# ---- rescoring the teammate clue in puzzles already written -----------------------------------------------------
+# ---- rescoring puzzles already written --------------------------------------------------------------------------
 
 def relabel_rescored(puzzle: dict, today: date, stamp: str) -> None:
     """After a rescore gave a puzzle answers: mark it, and relabel it if no one has been served it yet.
@@ -442,13 +442,13 @@ def relabel_rescored(puzzle: dict, today: date, stamp: str) -> None:
         puzzle["difficulty"] = mixed.difficulty(flat)
 
 
-def rescore_teammates(facts: "clues.Facts", puzzles: list[dict], today: Optional[date] = None,
-                      stamp: str = "") -> tuple[list[dict], list[str]]:
-    """Recount every cell that has a "Teammate of" clue, past puzzles included, under today's teammate rule.
+def rescore_puzzles(facts: "clues.Facts", puzzles: list[dict], today: Optional[date] = None,
+                    stamp: str = "") -> tuple[list[dict], list[str]]:
+    """Recount every cell of every mixed puzzle, past ones included, under today's clue rules.
 
-    The owner's decision (2026-12-03): shared line-ups count, not only shared maps, and it applies to published
-    puzzles too. Nothing else about a puzzle changes: not its clues, its number or its date, nor the difficulty label
-    of one already served (see `relabel_rescored`).
+    The owner's decisions (2026-12-03): a line-up is proof of play, and one organisation's line-ups in one season are
+    one team; both apply to published puzzles too. Nothing else about a puzzle changes: not its clues, its number or
+    its date, nor the difficulty label of one already served (see `relabel_rescored`).
     A cell only gains answers. One that was right before stays right with its old reason, so a visitor's finished
     game is never marked wrong after the fact. The can't-verify list is recounted, less any answer.
     """
@@ -459,16 +459,14 @@ def rescore_teammates(facts: "clues.Facts", puzzles: list[dict], today: Optional
             continue
         puzzle = json.loads(json.dumps(puzzle))          # a copy: the caller's list is left as it was
         before = len(lines)
+        outcomes: dict = {}
         rows = [clues.from_params(facts, c["params"]) for c in puzzle["rows"]]
         cols = [clues.from_params(facts, c["params"]) for c in puzzle["cols"]]
         for stored, clue in zip(puzzle["rows"] + puzzle["cols"], rows + cols, strict=True):
-            if stored["family"] == "teammate":
-                stored["help"], stored["cannot_verify"] = clue.definition, clue.cannot_verify
+            stored["help"], stored["cannot_verify"] = clue.definition, clue.cannot_verify
         for cell in puzzle["cells"]:
             row, col = rows[cell["row"]], cols[cell["col"]]
-            if "teammate" not in (row.family, col.family):
-                continue
-            fresh = clues.cell(facts, row, col)
+            fresh = clues.cell(facts, row, col, outcomes)
             gained = {p: why for p, why in fresh.answers.items() if p not in cell["answers"]}
             for p, why in gained.items():
                 cell["answers"][p] = {"name": facts.name(p), "why": why}
@@ -496,16 +494,16 @@ def main(argv: list[str] | None = None) -> int:
                    help="DISCARD every puzzle in the file and generate afresh from the start date, which may be today. "
                         "Only for a file no visitor has ever been served: it breaks the rule that a published puzzle "
                         "never changes")
-    p.add_argument("--rescore-teammates", action="store_true",
-                   help="recount every 'Teammate of' cell in the file, published puzzles included, under the line-up "
-                        "rule, and refresh the player index. Adds answers only; makes no new puzzle")
+    p.add_argument("--rescore", "--rescore-teammates", dest="rescore", action="store_true",
+                   help="recount every cell of every puzzle in the file, published ones included, under the current "
+                        "clue rules, and refresh the player index. Adds answers only; makes no new puzzle")
     p.add_argument("--dry-run", action="store_true", help="print the report; write nothing")
     p.add_argument("--classic", action="store_true", help="the beta's role x column grids instead of mixed clues")
     p.add_argument("--attempts", type=int, default=15000, help="candidate grids to build per day (mixed)")
     p.add_argument("--include-unreviewed", action="store_true",
                    help="let unreviewed awards into the clue pool; only with --dry-run")
     args = p.parse_args(argv)
-    if args.rescore_teammates:
+    if args.rescore:
         return _rescore(args)
     if args.start_date is None:
         p.error("--start-date is required")
@@ -618,9 +616,9 @@ def _rescore(args) -> int:
     facts = clues.Facts(wh, clues.load_stages(STAGES_PATH), clues.load_awards(AWARDS_PATH, False))
     now = datetime.now(timezone.utc)
     generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    puzzles, lines = rescore_teammates(facts, read_puzzles(PUZZLES_PATH), now.date(),
-                                       f"{generated_at} teammate clue counts shared line-ups")
-    text = "\n".join([f"OWCS Grid: teammate cells rescored by line-up, {generated_at}",
+    puzzles, lines = rescore_puzzles(facts, read_puzzles(PUZZLES_PATH), now.date(),
+                                     f"{generated_at} line-ups count as played")
+    text = "\n".join([f"OWCS Grid: every cell rescored (line-ups count as played), {generated_at}",
                        f"cells that gained answers: {len(lines)}", *lines]) + "\n"
     print(text, end="")
     if args.dry_run:
@@ -631,7 +629,7 @@ def _rescore(args) -> int:
                 "scripts/grid/generate_puzzles.py. Not answers: the same list whatever the puzzle.",
         "generated_at": generated_at, "players": player_index(wh, other_names)})
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    run_file = RUNS_DIR / f"rescore_teammates_{generated_at[:10]}.txt"
+    run_file = RUNS_DIR / f"rescore_{generated_at[:10]}.txt"
     run_file.write_text(text, encoding="utf-8")
     print(f"wrote {run_file.relative_to(REPO)}, {PUZZLES_PATH.relative_to(REPO)}, {PLAYERS_PATH.relative_to(REPO)}")
     return 0

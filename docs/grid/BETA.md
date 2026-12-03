@@ -8,6 +8,19 @@ nothing to the database, and stores nothing about visitors. Background: [AUDIT.m
 
 The latest state. Where a later section disagrees, this one is right.
 
+- **A line-up is proof of play (owner, 2026-12-03, second pass).** Liquipedia's line-ups for the stages with no map
+  stats list no player who did not play, and FACEIT's hold a substitute only when he played a map. So every "did
+  they play" clue counts a series line-up as well as a map: played in a season or region, all three seasons, NA and
+  EMEA, played for an org, N+ orgs, won a stage, stage finalist. Their "can't verify" cases for a line-up with no
+  maps are gone. Roles, "N+ maps" and stat clues still need map stats: a line-up says nothing about how many maps,
+  in which role or with which numbers. "N+ orgs" still can't judge a player with an unmapped team.
+- **Teammates are one organisation's line-ups in one season.** Map teammates keep their map reason; anyone else on
+  the anchor's organisation in a season the anchor was there is an answer ("Both on Team Peps in 2026"). This
+  replaces the same-series rule below, which missed Dip as xzodyal's teammate.
+- **`--rescore`** (was `--rescore-teammates`, still accepted) now recounts every cell, not only teammate ones, with
+  the same guarantees: answers only added, clues and dates unchanged, served labels kept. Run file
+  `runs/rescore_<date>.txt`. **Not yet run for this pass:** it needs `DATABASE_URL`.
+
 - **"Teammate of" counts shared line-ups (owner's decision).** A player on the same side of the same series' line-up
   as the anchor is an answer even with no map together on record ("On Team Peps's line-up with xzodyal for 4 series,
   2026 EMEA Stage 3 (no map stats)"). Before, they were "can't verify", so on puzzle #1 current Team Peps players

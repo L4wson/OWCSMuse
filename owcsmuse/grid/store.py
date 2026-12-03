@@ -288,12 +288,11 @@ def is_mixed(puzzle: dict[str, Any]) -> bool:
 
 
 MIXED_COVERAGE = (
-    "Unless a clue says otherwise, answers come from FACEIT map stats for OWCS North America and EMEA main series "
-    "(stages and playoffs), 2024-2026: relegation and international events are not counted, and \"a map\" is one "
-    "with player stats on record. There are none for 2024 Stages 3-4 or 2026 Stage 3, and several playoff finals. "
-    "\"Rostered at\" clues use Liquipedia's line-ups, which list a roster, not who played. When the data that "
-    "would settle a guess is missing, the guess \"can't be verified\" and costs nothing. Tap a clue to see exactly "
-    "what it means."
+    "Unless a clue says otherwise, answers come from OWCS North America and EMEA main series (stages and playoffs), "
+    "2024-2026: relegation and international events are not counted. Where there are no map stats (2024 Stages 3-4, "
+    "2026 Stage 3 and several playoff finals), being in a series' line-up counts as playing it. Roles, map counts and "
+    "stats need map stats, so when those are missing the guess \"can't be verified\" and costs nothing. Tap a clue "
+    "to see exactly what it means."
 )
 
 
