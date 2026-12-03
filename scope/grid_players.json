@@ -1,6 +1,6 @@
 {
  "note": "The OWCS Grid autocomplete index: every player seen in a line-up, written by scripts/grid/generate_puzzles.py. Not answers: the same list whatever the puzzle.",
- "generated_at": "2026-11-17T07:01:06Z",
+ "generated_at": "2026-12-03T07:07:41Z",
  "players": [
   {
    "id": "d144c074-bb21-4af9-9a19-8509c933003d",
@@ -2492,7 +2492,6 @@
    "id": "ef80a7e0-27ad-4c55-a2d7-52b687ba3b23",
    "name": "kevster",
    "names": [
-    "Proper",
     "kevsteer"
    ],
    "team": "Virtus pro",

@@ -275,9 +275,43 @@ def generate(scoped: Warehouse, presence: list[Appearance], kept: list[dict], da
 NAMES_SQL = """
     SELECT entity_id AS player_id, name FROM entity_names WHERE entity_type = 'player' AND name IS NOT NULL AND name <> ''
 """
+# Every Liquipedia handle, with the player its page is anchored to (none while the page is undecided).
+LP_HANDLES_SQL = """
+    SELECT DISTINCT n.name AS handle, a.entity_id
+      FROM lp_player_names n
+      LEFT JOIN entity_anchors a ON a.anchor_kind = 'player_page' AND a.anchor = n.page
+     WHERE n.kind = 'lp_handle'
+"""
 LAST_SERIES_SQL = """
     SELECT max(s.played_at) AS last FROM series s JOIN championships c ON c.championship_id = s.championship_id AND c.include
 """
+
+
+def _fold(text: str) -> str:
+    return "".join(ch for ch in text.casefold() if ch.isalnum())
+
+
+def drop_foreign_names(other_names: dict[str, set[str]], lp_handles: list[tuple[str, Optional[str]]],
+                       current: Optional[dict[str, str]] = None) -> dict[str, set[str]]:
+    """Leave out an earlier name that is another player's Liquipedia handle.
+
+    A FACEIT account can once have carried a name that a different, better-known pro plays under (kevster's history
+    holds "Proper", the Korean Falcons and ZETA player). Offered in the guess box, typing that pro's name would find
+    only the account, as though the name had been corrected to it. A handle counts against a player when its page
+    is anchored to someone else or to nobody yet. A player's current name is never touched: only `names`, and an
+    earlier name that is only a spelling of the current one ("ailiseu-" for Ailiseu) is kept, since a FACEIT-only
+    player's own Liquipedia page is often unanchored.
+    """
+    current = current or {}
+    owners: dict[str, set[Optional[str]]] = defaultdict(set)
+    for handle, entity_id in lp_handles:
+        if _fold(handle):
+            owners[_fold(handle)].add(entity_id)
+    kept: dict[str, set[str]] = {}
+    for player_id, names in other_names.items():
+        own = _fold(current.get(player_id, ""))
+        kept[player_id] = {n for n in names if _fold(n) == own or not (owners.get(_fold(n), set()) - {player_id})}
+    return kept
 
 
 def player_index(wh: Warehouse, other_names: dict[str, set[str]]) -> list[dict]:
@@ -391,10 +425,67 @@ def mixed_report(results: list, skipped: list[date], header: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---- rescoring puzzles already written --------------------------------------------------------------------------
+
+def relabel_rescored(puzzle: dict, today: date, stamp: str) -> None:
+    """After a rescore gave a puzzle answers: mark it, and relabel it if no one has been served it yet.
+
+    A served puzzle keeps the difficulty it was shown with. One dated after today says what it now is. A rescored
+    puzzle may break the generator's variety rules (one player fitting 6 cells): those judge a grid being chosen,
+    and `rescored` tells the file's checks this one was not.
+    """
+    import statistics
+    flat = [c["count"] for c in puzzle["cells"]]
+    puzzle["rescored"] = stamp
+    puzzle["median_answers"] = statistics.median(flat)
+    if date.fromisoformat(puzzle["date"]) > today:
+        puzzle["difficulty"] = mixed.difficulty(flat)
+
+
+def rescore_puzzles(facts: "clues.Facts", puzzles: list[dict], today: Optional[date] = None,
+                    stamp: str = "") -> tuple[list[dict], list[str]]:
+    """Recount every cell of every mixed puzzle, past ones included, under today's clue rules.
+
+    The owner's decisions (2026-12-03): a line-up is proof of play, and one organisation's line-ups in one season are
+    one team; both apply to published puzzles too. Nothing else about a puzzle changes: not its clues, its number or
+    its date, nor the difficulty label of one already served (see `relabel_rescored`).
+    A cell only gains answers. One that was right before stays right with its old reason, so a visitor's finished
+    game is never marked wrong after the fact. The can't-verify list is recounted, less any answer.
+    """
+    out, lines = [], []
+    for puzzle in puzzles:
+        if puzzle.get("format") != 2:
+            out.append(puzzle)
+            continue
+        puzzle = json.loads(json.dumps(puzzle))          # a copy: the caller's list is left as it was
+        before = len(lines)
+        outcomes: dict = {}
+        rows = [clues.from_params(facts, c["params"]) for c in puzzle["rows"]]
+        cols = [clues.from_params(facts, c["params"]) for c in puzzle["cols"]]
+        for stored, clue in zip(puzzle["rows"] + puzzle["cols"], rows + cols, strict=True):
+            stored["help"], stored["cannot_verify"] = clue.definition, clue.cannot_verify
+        for cell in puzzle["cells"]:
+            row, col = rows[cell["row"]], cols[cell["col"]]
+            fresh = clues.cell(facts, row, col, outcomes)
+            gained = {p: why for p, why in fresh.answers.items() if p not in cell["answers"]}
+            for p, why in gained.items():
+                cell["answers"][p] = {"name": facts.name(p), "why": why}
+            cell["answers"] = dict(sorted(cell["answers"].items()))
+            cell["unverifiable"] = {p: side for p, side in sorted(fresh.unverifiable.items()) if p not in cell["answers"]}
+            cell["count"] = len(cell["answers"])
+            if gained:
+                names = ", ".join(sorted((facts.name(p) for p in gained), key=str.casefold))
+                lines.append(f"#{puzzle['number']} {puzzle['date']} {row.label} x {col.label}: +{len(gained)} ({names})")
+        if today is not None and len(lines) > before:
+            relabel_rescored(puzzle, today, stamp)
+        out.append(puzzle)
+    return out, lines
+
+
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="Generate OWCS Grid puzzles (reads the database read-only).")
-    p.add_argument("--start-date", required=True, type=date.fromisoformat, help="first puzzle date, YYYY-MM-DD (UTC)")
+    p.add_argument("--start-date", type=date.fromisoformat, help="first puzzle date, YYYY-MM-DD (UTC)")
     p.add_argument("--days", type=int, default=14)
     p.add_argument("--seed", type=int, default=None, help="default: the start date as a number")
     p.add_argument("--replace-future", action="store_true",
@@ -403,12 +494,19 @@ def main(argv: list[str] | None = None) -> int:
                    help="DISCARD every puzzle in the file and generate afresh from the start date, which may be today. "
                         "Only for a file no visitor has ever been served: it breaks the rule that a published puzzle "
                         "never changes")
+    p.add_argument("--rescore", "--rescore-teammates", dest="rescore", action="store_true",
+                   help="recount every cell of every puzzle in the file, published ones included, under the current "
+                        "clue rules, and refresh the player index. Adds answers only; makes no new puzzle")
     p.add_argument("--dry-run", action="store_true", help="print the report; write nothing")
     p.add_argument("--classic", action="store_true", help="the beta's role x column grids instead of mixed clues")
     p.add_argument("--attempts", type=int, default=15000, help="candidate grids to build per day (mixed)")
     p.add_argument("--include-unreviewed", action="store_true",
                    help="let unreviewed awards into the clue pool; only with --dry-run")
     args = p.parse_args(argv)
+    if args.rescore:
+        return _rescore(args)
+    if args.start_date is None:
+        p.error("--start-date is required")
     if args.days < 1:
         p.error("--days must be at least 1")
     if args.include_unreviewed and not args.dry_run:
@@ -446,6 +544,8 @@ def main(argv: list[str] | None = None) -> int:
         other_names: dict[str, set[str]] = defaultdict(set)
         for row in conn.execute(NAMES_SQL).fetchall():
             other_names[row["player_id"]].add(row["name"])
+        lp_handles = [(row["handle"], row["entity_id"]) for row in conn.execute(LP_HANDLES_SQL).fetchall()]
+        other_names = drop_foreign_names(other_names, lp_handles, wh.player_names)
         last_series = conn.execute(LAST_SERIES_SQL).fetchone()["last"]
         conn.rollback()
     finally:
@@ -498,6 +598,41 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
     return _write(args, seed, text, kept, new, wh, other_names, generated_at)
+
+
+def _rescore(args) -> int:
+    from db import connect_readonly
+    conn = connect_readonly()
+    try:
+        wh = load(conn)
+        other_names: dict[str, set[str]] = defaultdict(set)
+        for row in conn.execute(NAMES_SQL).fetchall():
+            other_names[row["player_id"]].add(row["name"])
+        lp_handles = [(row["handle"], row["entity_id"]) for row in conn.execute(LP_HANDLES_SQL).fetchall()]
+        other_names = drop_foreign_names(other_names, lp_handles, wh.player_names)
+        conn.rollback()
+    finally:
+        conn.close()
+    facts = clues.Facts(wh, clues.load_stages(STAGES_PATH), clues.load_awards(AWARDS_PATH, False))
+    now = datetime.now(timezone.utc)
+    generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    puzzles, lines = rescore_puzzles(facts, read_puzzles(PUZZLES_PATH), now.date(),
+                                     f"{generated_at} line-ups count as played")
+    text = "\n".join([f"OWCS Grid: every cell rescored (line-ups count as played), {generated_at}",
+                       f"cells that gained answers: {len(lines)}", *lines]) + "\n"
+    print(text, end="")
+    if args.dry_run:
+        return 0
+    write_json(PUZZLES_PATH, {"version": 1, "note": FILE_NOTE, "puzzles": puzzles})
+    write_json(PLAYERS_PATH, {
+        "note": "The OWCS Grid autocomplete index: every player seen in a line-up, written by "
+                "scripts/grid/generate_puzzles.py. Not answers: the same list whatever the puzzle.",
+        "generated_at": generated_at, "players": player_index(wh, other_names)})
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    run_file = RUNS_DIR / f"rescore_{generated_at[:10]}.txt"
+    run_file.write_text(text, encoding="utf-8")
+    print(f"wrote {run_file.relative_to(REPO)}, {PUZZLES_PATH.relative_to(REPO)}, {PLAYERS_PATH.relative_to(REPO)}")
+    return 0
 
 
 def _write(args, seed: int, text: str, kept: list[dict], new: list[dict], wh: Warehouse, other_names: dict[str, set[str]],

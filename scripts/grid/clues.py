@@ -101,6 +101,11 @@ def short_competition(name: str) -> str:
     return f"{m.group(1)} {m.group(2)} Stage {m.group(3)}" if m else name.removeprefix("OWCS ")
 
 
+def plural(n: int, word: str) -> str:
+    """"1 series", "4 series", "1 map", "3 maps"."""
+    return f"{n} {word}" if n == 1 or word.endswith("s") else f"{n} {word}s"
+
+
 def years(seasons) -> str:
     seasons = sorted(set(seasons))
     return str(seasons[0]) if len(seasons) == 1 else f"{seasons[0]}-{seasons[-1]}"
@@ -183,6 +188,12 @@ class Facts:
 
 NO_MAP_DATA = "We don't have map data for this player {where}, so this can't be checked."
 
+# Owner, 2026-12-03: a line-up is proof of play. Liquipedia's line-ups for the stages with no map stats list no
+# player who did not play, and FACEIT's hold a substitute only when he played a map. So a player in a series'
+# line-up played it: every "did they play" clue counts a line-up as well as a map. A line-up still says nothing about
+# how many maps, in which role or with which stats, so those clues keep needing maps.
+LINEUP_NOTE = "a map on record, or a series line-up where there are no map stats"
+
 
 # ---- role, season, region: the beta's clues, now also usable beside any other ---------------------------------------
 
@@ -237,7 +248,7 @@ class SeasonClue:
 
     @property
     def definition(self) -> str:
-        return f"1+ map in OWCS NA/EMEA main series in the {self.season} season (FACEIT map stats)."
+        return f"Played in OWCS NA/EMEA main series in the {self.season} season: {LINEUP_NOTE}."
 
     @property
     def cannot_verify(self) -> str:
@@ -251,8 +262,10 @@ class SeasonClue:
 
     def outcome(self, f: Facts) -> Outcome:
         n = Counter(m.player_id for m in f.maps if m.season == self.season)
-        listed = {a.player_id for a in f.lineups if a.season == self.season}
-        return Outcome({p: f"{c} maps in {self.season}" for p, c in n.items()}, frozenset(listed - set(n)))
+        answers = {p: f"{c} maps in {self.season}" for p, c in n.items()}
+        series = Counter(a.player_id for a in f.lineups if a.season == self.season and a.player_id not in answers)
+        answers |= {p: f"{plural(c, 'series')} in {self.season}" for p, c in series.items()}
+        return Outcome(answers)
 
 
 @dataclass(frozen=True)
@@ -261,7 +274,7 @@ class AllSeasonsClue:
     anchor = None
     key = "season:all3"
     label = "Played all 3 seasons"
-    definition = "1+ map in OWCS NA/EMEA main series in each of 2024, 2025 and 2026 (FACEIT map stats)."
+    definition = f"Played in OWCS NA/EMEA main series in each of 2024, 2025 and 2026: {LINEUP_NOTE}, each season."
     cannot_verify = NO_MAP_DATA.format(where="in one of the seasons they were rostered in")
 
     def params(self) -> dict:
@@ -275,8 +288,9 @@ class AllSeasonsClue:
         for a in f.lineups:
             listed[a.player_id].add(a.season)
         answers = {p: f"{sum(c.values())} maps across 2024, 2025 and 2026" for p, c in played.items() if len(c) == 3}
-        maybe = {p for p, s in listed.items() if len(s) == 3} - set(answers)
-        return Outcome(answers, frozenset(maybe))
+        answers |= {p: "In line-ups in 2024, 2025 and 2026" for p, s in listed.items()
+                    if p not in answers and len(s | set(played.get(p, ()))) == 3}
+        return Outcome(answers)
 
 
 @dataclass(frozen=True)
@@ -299,7 +313,7 @@ class RegionClue:
 
     @property
     def definition(self) -> str:
-        return f"1+ map in an OWCS {REGION_LABEL[self.region]} main-series competition (FACEIT map stats)."
+        return f"Played in an OWCS {REGION_LABEL[self.region]} main-series competition: {LINEUP_NOTE}."
 
     @property
     def cannot_verify(self) -> str:
@@ -313,8 +327,10 @@ class RegionClue:
 
     def outcome(self, f: Facts) -> Outcome:
         n = Counter(m.player_id for m in f.maps if m.region == self.region)
-        listed = {a.player_id for a in f.lineups if a.region == self.region}
-        return Outcome({p: f"{c} maps in {REGION_LABEL[self.region]}" for p, c in n.items()}, frozenset(listed - set(n)))
+        answers = {p: f"{c} maps in {REGION_LABEL[self.region]}" for p, c in n.items()}
+        series = Counter(a.player_id for a in f.lineups if a.region == self.region and a.player_id not in answers)
+        answers |= {p: f"{plural(c, 'series')} in {REGION_LABEL[self.region]}" for p, c in series.items()}
+        return Outcome(answers)
 
 
 @dataclass(frozen=True)
@@ -323,7 +339,7 @@ class BothRegionsClue:
     anchor = None
     key = "region:both"
     label = "Played in NA and EMEA"
-    definition = "1+ map in an OWCS NA competition and 1+ in an OWCS EMEA one, main series (FACEIT map stats)."
+    definition = f"Played in an OWCS NA competition and an OWCS EMEA one, main series: {LINEUP_NOTE}, in each."
     cannot_verify = NO_MAP_DATA.format(where="in one of the regions they were rostered in")
 
     def params(self) -> dict:
@@ -337,8 +353,9 @@ class BothRegionsClue:
         for a in f.lineups:
             listed[a.player_id].add(a.region)
         answers = {p: f"{c['na']} maps in NA, {c['emea']} in EMEA" for p, c in played.items() if c["na"] and c["emea"]}
-        maybe = {p for p, r in listed.items() if len(r) == 2} - set(answers)
-        return Outcome(answers, frozenset(maybe))
+        answers |= {p: "In NA and EMEA line-ups" for p, r in listed.items()
+                    if p not in answers and len(r | {k for k, v in played.get(p, Counter()).items() if v}) == 2}
+        return Outcome(answers)
 
 
 # ---- teammates and teams ----------------------------------------------------------------------------------------
@@ -363,13 +380,13 @@ class TeammateClue:
 
     @property
     def definition(self) -> str:
-        return (f"Played 1+ map on the same team as {self.name} in OWCS NA/EMEA main series (FACEIT map stats). "
-                f"{self.name} is not an answer.")
+        return (f"Played for the same team as {self.name} in the same stage, OWCS NA/EMEA main series: a map "
+                f"together, or both in that organisation's line-ups in that stage (line-ups count as played where "
+                f"there are no map stats). {self.name} is not an answer.")
 
     @property
     def cannot_verify(self) -> str:
-        return (f"They were rostered with {self.name} only in series we have no map data for, "
-                "so we can't tell whether they played together.")
+        return f"There is no line-up on record that would tell whether they were on {self.name}'s team."
 
     def params(self) -> dict:
         return {"type": "teammate", "player_id": self.player_id}
@@ -389,10 +406,23 @@ class TeammateClue:
                 answers[player] = f"{total} map{'s' if total != 1 else ''} together on {f.org(org_key)}, {stage}"
             else:
                 answers[player] = f"{total} maps together, most on {f.org(org_key)} in {stage}"
-        # the same side of the same series, with no map together on record
-        sides = {(a.series_id, a.org_key) for a in f.lineups_by_player.get(self.player_id, [])}
-        listed = {a.player_id for a in f.lineups if (a.series_id, a.org_key) in sides}
-        return Outcome(answers, frozenset(listed - set(answers) - {self.player_id}))
+        # Owner, 2026-12-03: a line-up is proof of play, and players on one organisation's line-ups in the same
+        # stage are teammates. That reaches the stages with no map stats (Team Peps in 2026 Stage 3). A season is too
+        # wide: Bliss (SpaceStation Gaming, 2025 Stage 1) and Kronik (the same org, 2025 Stage 3) never played
+        # together. A stage's regular season and playoffs are one stage. An unmapped team id stands as itself.
+        def stage(a: Appearance) -> str:
+            return short_competition(f.competition(a.championship_id))
+
+        mine_stages = {(a.org_key, stage(a)) for a in f.lineups_by_player.get(self.player_id, [])}
+        rostered: dict[str, dict[tuple[str, str], int]] = defaultdict(dict)
+        for a in f.lineups:
+            if a.player_id != self.player_id and a.player_id not in answers and (a.org_key, stage(a)) in mine_stages:
+                rostered[a.player_id][(a.org_key, stage(a))] = a.season
+        for player, where in rostered.items():
+            (org_key, name), _season = sorted(where.items(), key=lambda w: (-w[1], w[0]))[0]   # the latest stage
+            more = f", and {len(where) - 1} more stage" + ("s" if len(where) > 2 else "") if len(where) > 1 else ""
+            answers[player] = f"Both on {f.org(org_key)} in {name}{more}"
+        return Outcome(answers, frozenset())
 
 
 @dataclass(frozen=True)
@@ -416,8 +446,8 @@ class OrgClue:
 
     @property
     def definition(self) -> str:
-        return (f"Played 1+ map for {self.name} in OWCS NA/EMEA main series (FACEIT map stats). The team is the "
-                "organisation as reviewed in OWCS Muse, at the time of each map.")
+        return (f"Played for {self.name} in OWCS NA/EMEA main series: {LINEUP_NOTE}. The team is the "
+                "organisation as reviewed in OWCS Muse, at the time of each series.")
 
     @property
     def cannot_verify(self) -> str:
@@ -433,9 +463,15 @@ class OrgClue:
             if m.org_key == self.org_key:
                 n[m.player_id] += 1
                 seasons[m.player_id].add(m.season)
-        listed = {a.player_id for a in f.lineups if a.org_key == self.org_key}
-        return Outcome({p: f"{c} maps for {self.name}, {years(seasons[p])}" for p, c in n.items()},
-                       frozenset(listed - set(n)))
+        answers = {p: f"{c} maps for {self.name}, {years(seasons[p])}" for p, c in n.items()}
+        listed: dict[str, set[str]] = defaultdict(set)
+        for a in f.lineups:
+            if a.org_key == self.org_key and a.player_id not in answers:
+                listed[a.player_id].add(a.series_id)
+                seasons[a.player_id].add(a.season)
+        answers |= {p: f"In {self.name}'s line-up for {plural(len(s), 'series')}, {years(seasons[p])}"
+                    for p, s in listed.items()}
+        return Outcome(answers)
 
 
 @dataclass(frozen=True)
@@ -454,34 +490,31 @@ class OrgCountClue:
 
     @property
     def definition(self) -> str:
-        return (f"Played 1+ map for each of {self.n} or more reviewed organisations in OWCS NA/EMEA main series. "
+        return (f"Played for {self.n} or more reviewed organisations in OWCS NA/EMEA main series ({LINEUP_NOTE}). "
                 "A team not yet mapped to an organisation is not counted.")
 
-    cannot_verify = ("Some of their teams are not mapped to an organisation yet, or have no map data, "
-                     "so we can't count their orgs.")
+    cannot_verify = "Some of their teams are not mapped to an organisation yet, so we can't count their orgs."
 
     def params(self) -> dict:
         return {"type": "org_count", "n": self.n}
 
     def outcome(self, f: Facts) -> Outcome:
-        played: dict[str, set[str]] = defaultdict(set)
+        played: dict[str, set[str]] = defaultdict(set)          # a map or a line-up: both are proof of play
         for m in f.maps:
             if is_mapped(m.org_key):
                 played[m.player_id].add(m.org_key)
-        listed: dict[str, set[str]] = defaultdict(set)         # mapped orgs by line-up, and any unmapped team at all
         unmapped: set[str] = set()
         for a in f.lineups:
             if is_mapped(a.org_key):
-                listed[a.player_id].add(a.org_key)
+                played[a.player_id].add(a.org_key)
             else:
                 unmapped.add(a.player_id)
         answers = {
             p: f"{len(orgs)} orgs: " + ", ".join(sorted(f.org(k) for k in orgs))
             for p, orgs in played.items() if len(orgs) >= self.n
         }
-        # not provably short: an unmapped stint could be one more org, and a line-up-only stint could be a played one
-        maybe = unmapped | {p for p, orgs in listed.items() if len(orgs) >= self.n}
-        return Outcome(answers, frozenset(maybe - set(answers)))
+        # not provably short: an unmapped stint could be one more org
+        return Outcome(answers, frozenset(unmapped - set(answers)))
 
 
 # ---- stages, awards, international events -----------------------------------------------------------------------
@@ -502,8 +535,17 @@ def _stage_players(f: Facts, stages: list[Stage], finalists: bool) -> Outcome:
         verb = "Won" if org_key == stage.winner else "Runner-up in"
         more = f", and {len(where) - 1} more" if len(where) > 1 else ""
         answers[player] = f"{verb} {short_competition(stage.name)} with {f.org(org_key)} ({n} playoff maps){more}"
-    listed = {a.player_id for a in f.lineups if (a.championship_id, a.org_key) in teams}
-    return Outcome(answers, frozenset(listed - set(answers)))
+    rostered: dict[str, set[tuple[str, str]]] = defaultdict(set)     # a playoff line-up is proof of play too
+    for a in f.lineups:
+        if (a.championship_id, a.org_key) in teams and a.player_id not in answers:
+            rostered[a.player_id].add((stage_of[a.championship_id].key, a.org_key))
+    for player, where in rostered.items():
+        stage_key, org_key = sorted(where)[0]
+        stage = next(s for s in stages if s.key == stage_key)
+        verb = "Won" if org_key == stage.winner else "Runner-up in"
+        more = f", and {len(where) - 1} more" if len(where) > 1 else ""
+        answers[player] = f"{verb} {short_competition(stage.name)} with {f.org(org_key)} (in the playoff line-up){more}"
+    return Outcome(answers)
 
 
 def _stage_scope(region: Optional[str], season: Optional[int]) -> tuple[str, str]:
@@ -537,8 +579,8 @@ class StageWinClue:
 
     @property
     def definition(self) -> str:
-        return (f"Played 1+ playoff map for the team that won {_stage_scope(self.region, self.season)[1]} "
-                "(FACEIT map stats).")
+        return (f"Played in the playoffs for the team that won {_stage_scope(self.region, self.season)[1]}: "
+                f"{LINEUP_NOTE}.")
 
     cannot_verify = ("They were on a stage winner's playoff roster, but we have no map data for those playoffs, "
                      "so we can't tell whether they played.")
@@ -573,7 +615,7 @@ class StageFinalClue:
     @property
     def definition(self) -> str:
         scope = _stage_scope(self.region, self.season)[1].replace("'s playoffs", "'s grand final")
-        return f"Played 1+ playoff map for a team that reached {scope}, win or lose (FACEIT map stats)."
+        return f"Played in the playoffs for a team that reached {scope}, win or lose: {LINEUP_NOTE}."
 
     cannot_verify = ("They were on a stage finalist's playoff roster, but we have no map data for those playoffs, "
                      "so we can't tell whether they played.")

@@ -426,3 +426,16 @@ def test_the_committed_puzzle_file_is_well_formed():
             assert c["row"] * 3 + c["col"] == i and c["count"] == len(c["answers"]) >= p["rules"]["min_answers"]
             assert all(a["maps"] >= p["rules"]["min_maps"] for a in c["answers"].values())
             assert not (set(c["answers"]) & set(p["unverifiable"][c["col"]]))
+
+
+def test_an_earlier_name_that_is_another_players_handle_is_left_out():
+    other = {"kev": {"kevsteer", "Proper"}, "own": {"Hawky"}}
+    handles = [("Proper", None), ("Kevster", "kev"), ("Hawky", "own"), ("Hawky", None)]
+    kept = gen.drop_foreign_names(other, handles)
+    # "Proper" is the handle of an undecided page (another person): typing it must not find kevster
+    assert kept["kev"] == {"kevsteer"}
+    # a handle also held by another page is ambiguous, so it goes too; the current name is never in `names`
+    assert kept["own"] == set()
+    assert gen.drop_foreign_names({"x": {"Solo"}}, [("Solo", "x")]) == {"x": {"Solo"}}
+    # a spelling of the player's own name stays, even when their own page is unanchored
+    assert gen.drop_foreign_names({"a": {"ailiseu-"}}, [("Ailiseu", None)], {"a": "Ailiseu"}) == {"a": {"ailiseu-"}}

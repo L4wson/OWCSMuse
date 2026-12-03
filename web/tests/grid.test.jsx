@@ -194,7 +194,9 @@ describe("the grid page", () => {
     await guess(0, "haw", "Hawk");
     const cell = await screen.findByTestId("cell-0");
     await waitFor(() => expect(cell).toHaveTextContent("Hawk"));
-    expect(cell).toHaveTextContent("41 Tank maps in 2026 (FACEIT map stats)");
+    // the board shows the name only; the reason is written out under it, in "Your answers"
+    expect(cell).not.toHaveTextContent("41 Tank maps");
+    expect(screen.getByTestId("grid-yours")).toHaveTextContent("41 Tank maps in 2026 (FACEIT map stats)");
     expect(screen.getByTestId("grid-status")).toHaveTextContent("8 guesses left · 1/9 filled");
     const sent = fetchMock.calls.find((call) => call.url.endsWith("/api/grid/4/guess"));
     expect(sent).toMatchObject({ method: "POST", body: { cell: 0, player_id: HAWK.id } });

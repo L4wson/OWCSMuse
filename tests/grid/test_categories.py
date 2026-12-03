@@ -31,6 +31,7 @@ CHAMPS = {
     "na24late": Championship("na24late", "OWCS 2024 NA Stage 4 Main Event", 2024, "na", "main", False),
     "na25": Championship("na25", "OWCS 2025 NA Stage 1 Regular Season", 2025, "na", "main", True),
     "na25po": Championship("na25po", "OWCS 2025 NA Stage 1 Playoffs", 2025, "na", "main", True),
+    "na25s3": Championship("na25s3", "OWCS 2025 NA Stage 3 Regular Season", 2025, "na", "main", False),
     "emea25": Championship("emea25", "OWCS 2025 EMEA Stage 1 Regular Season", 2025, "emea", "main", True),
     "na26": Championship("na26", "OWCS 2026 NA Stage 1 Regular Season", 2026, "na", "main", True),
     "worlds": Championship("worlds", "OWCS 2025 World Finals", 2025, "international", "main", False),
@@ -82,7 +83,7 @@ def teammates(f: C.Facts, player: str) -> set[str]:
 
 def test_teammates_are_those_who_shared_a_map_on_the_same_team_never_the_anchor():
     f = roster_change()
-    assert teammates(f, "ace") == {"bob", "cat", "dan"}
+    assert teammates(f, "ace") == {"bob", "cat", "dan", "eve"}
     assert "ace" not in teammates(f, "ace")
     assert "zed" not in teammates(f, "ace")            # an opponent played the same maps for the other side
     out = C.TeammateClue("ace", "Ace").outcome(f)
@@ -98,16 +99,33 @@ def test_teammate_is_symmetric():
             assert (b in teammates(f, a)) == (a in teammates(f, b)), (a, b)
 
 
-def test_a_mid_stage_roster_change_does_not_make_the_two_players_teammates():
+def test_one_org_in_one_stage_is_one_team_but_another_stage_of_the_season_is_not():
+    # owner, 2026-12-03: a line-up is proof of play, so one organisation's line-ups in one stage are one team
     f = roster_change()
-    assert "dan" not in teammates(f, "cat") and "cat" not in teammates(f, "dan")     # same team, same stage, never together
-    assert teammates(f, "cat") == {"ace", "bob"} and teammates(f, "dan") == {"ace", "bob"}
+    assert "dan" in teammates(f, "cat") and "cat" in teammates(f, "dan")
+    assert C.TeammateClue("cat", "CAT").outcome(f).answers["dan"] == "Both on Alpha in 2025 NA Stage 1"
+    # a stage's playoffs are the same stage as its regular season
+    po = facts(played("reg", "a", "na25", "alpha"), [lineup("po", "b", "na25po", "alpha")])
+    assert teammates(po, "reg") == {"po"}
+    # Bliss and Kronik: the same org in Stage 1 and Stage 3 of one season never played together
+    g = facts(played("bliss", "a", "na25", "ssg"), [lineup("kronik", "b", "na25s3", "ssg")])
+    assert teammates(g, "bliss") == set() and teammates(g, "kronik") == set()
+    # nor another season on the same org
+    h = facts(played("old", "a", "na24", "alpha") + played("new", "b", "na25", "alpha"))
+    assert teammates(h, "old") == set()
 
 
-def test_rostered_together_only_where_there_are_no_map_stats_is_unverifiable():
+def test_rostered_together_where_there_are_no_map_stats_counts_as_teammates():
+    # owner, 2026-12-03: a current teammate from a stage with no map stats is an answer, not "can't verify"
     out = C.TeammateClue("ace", "Ace").outcome(roster_change())
-    assert out.unverifiable == {"eve"}                 # beside ace in s3's line-up; no map on record for either there
-    assert "ace" not in out.unverifiable
+    assert out.answers["eve"] == "Both on Alpha in 2025 NA Stage 1"
+    assert out.unverifiable == frozenset()
+    assert "ace" not in out.answers
+    # map evidence wins where both exist: bob's reason is still his maps
+    assert out.answers["bob"] == "6 maps together on Alpha, 2025 NA Stage 1"
+    # the other side of the series is never a teammate
+    f = facts(played("ace", "s1", "na25", "alpha"), [lineup("opp", "s1", "na25", "omega")])
+    assert "opp" not in teammates(f, "ace")
 
 
 # ---- orgs -------------------------------------------------------------------------------------------------------
@@ -127,10 +145,12 @@ def test_an_unmapped_team_cannot_be_a_played_for_clue():
         C.OrgClue("team:2b9f2e7a", "Twisted Minds")
 
 
-def test_rostered_for_an_org_without_map_data_is_unverifiable_not_an_answer():
+def test_in_an_org_line_up_without_map_data_is_an_answer():
+    # owner, 2026-12-03: a line-up is proof of play
     f = facts(played("a", "s", "na25", "alpha"), [lineup("b", "t", "na24late", "alpha")])
     out = C.OrgClue("alpha", "Alpha").outcome(f)
-    assert set(out.answers) == {"a"} and out.unverifiable == {"b"}
+    assert out.answers == {"a": "3 maps for Alpha, 2025", "b": "In Alpha's line-up for 1 series, 2024"}
+    assert out.unverifiable == frozenset()
 
 
 def test_three_orgs_counts_mapped_orgs_and_an_unmapped_stint_is_unverifiable():
@@ -160,22 +180,24 @@ def stage_facts() -> C.Facts:
     return facts(maps, [lineup("ben", "final", "na25po", "alpha")], stages=[STAGE])       # benched: line-up only
 
 
-def test_a_substitute_with_one_playoff_map_won_the_stage_and_a_benched_player_did_not():
+def test_a_substitute_with_one_playoff_map_won_the_stage_and_so_did_a_line_up_player_with_no_maps():
     out = C.StageWinClue().outcome(stage_facts())
-    assert set(out.answers) == {"star", "sub"}
+    assert set(out.answers) == {"star", "sub", "ben"}
     assert out.answers["sub"] == "Won 2025 NA Stage 1 with Alpha (1 playoff maps)"
-    assert "ben" not in out.answers and out.unverifiable == {"ben"}      # on the roster, no map on record
+    # in the playoff line-up with no map on record: a line-up is proof of play (a FACEIT bench is in no line-up)
+    assert out.answers["ben"] == "Won 2025 NA Stage 1 with Alpha (in the playoff line-up)"
+    assert out.unverifiable == frozenset()
     assert "reg" not in out.answers and "reg" not in out.unverifiable    # never in the playoffs: plainly not
     assert "fay" not in out.answers
 
 
 def test_stage_finalists_are_both_teams_of_the_final():
     out = C.StageFinalClue().outcome(stage_facts())
-    assert set(out.answers) == {"star", "sub", "fay"}
+    assert set(out.answers) == {"star", "sub", "ben", "fay"}
     assert out.answers["fay"] == "Runner-up in 2025 NA Stage 1 with Beta (4 playoff maps)"
     assert "out" not in out.answers
     assert set(C.StageFinalClue("emea").outcome(stage_facts()).answers) == set()       # an NA stage is not an EMEA one
-    assert set(C.StageWinClue("na").outcome(stage_facts()).answers) == {"star", "sub"}
+    assert set(C.StageWinClue("na").outcome(stage_facts()).answers) == {"star", "sub", "ben"}
 
 
 def test_only_stages_whose_records_agree_are_loaded(tmp_path):
@@ -262,12 +284,12 @@ def test_experience_counts_recorded_maps_and_bounds_what_unrecorded_series_could
     assert "far" not in out.unverifiable               # 10 + 7 cannot
 
 
-def test_both_regions_needs_a_map_in_each():
+def test_both_regions_needs_a_map_or_a_line_up_in_each():
     f = facts(played("both", "a", "na25", "alpha") + played("both", "b", "emea25", "beta") + played("one", "a", "na25", "alpha"),
               [lineup("maybe", "a2", "na24late", "alpha")] + [lineup(p, "b", "emea25", "beta") for p in ("maybe",)])
     out = C.BothRegionsClue().outcome(f)
-    assert out.answers == {"both": "3 maps in NA, 3 in EMEA"}
-    assert out.unverifiable == {"maybe"}               # in line-ups in both, with no map on record in either
+    assert out.answers == {"both": "3 maps in NA, 3 in EMEA", "maybe": "In NA and EMEA line-ups"}
+    assert "one" not in out.answers and out.unverifiable == frozenset()
 
 
 def test_rostered_at_an_international_event_is_by_line_up_and_dallas_is_not_counted():
@@ -300,9 +322,10 @@ def test_a_role_beside_a_season_means_the_role_in_that_season():
 def test_a_cell_is_both_clues_and_is_unverifiable_only_when_neither_rules_the_player_out():
     f = roster_change()
     out = C.cell(f, C.TeammateClue("ace", "Ace"), C.SeasonClue(2025))
-    assert set(out.answers) == {"bob", "cat", "dan"}
+    assert set(out.answers) == {"bob", "cat", "dan", "eve"}
     assert out.answers["dan"] == "3 maps together on Alpha, 2025 NA Stage 1. 3 maps in 2025"
-    assert out.unverifiable == {"eve": "row"}          # the teammate clue cannot judge her; 2025 cannot either
+    assert out.answers["eve"] == "Both on Alpha in 2025 NA Stage 1. 1 series in 2025"
+    assert out.unverifiable == {}
     none = C.cell(f, C.TeammateClue("ace", "Ace"), C.SeasonClue(2024))
     assert none.answers == {} and none.unverifiable == {}             # nobody here played in 2024: that is checkable
 
@@ -717,7 +740,7 @@ def test_a_mixed_puzzle_serves_its_clues_with_definitions_and_no_ids(served):
     assert view["number"] == 2 and view["kind"] == "mixed" and view["difficulty"] in ("Easy", "Medium", "Hard")
     assert [c["label"] for c in view["cols"]] == ["Tank", "DPS", "Teammate of A0"]
     assert [c["key"] for c in view["cols"]] == ["col0", "col1", "col2"] and view["cols"][2]["family"] == "teammate"
-    assert view["cols"][2]["help"].startswith("Played 1+ map on the same team as A0")
+    assert view["cols"][2]["help"].startswith("Played for the same team as A0 in the same stage")
     assert "Tap a clue" in view["coverage"] and view["min_maps"] is None
     secret = {p for c in new["cells"] for p in list(c["answers"]) + list(c["unverifiable"])} | {"a0"}
     for path in ("/api/grid/today", "/api/grid/2", "/api/grid/archive"):
@@ -739,11 +762,12 @@ def test_a_mixed_guess_takes_its_reason_and_its_cannot_verify_message_from_the_c
     assert right["explanation"] == "24 maps for Alpha, 2024-2025. 24 Tank maps"
     assert guess(0, "b0")["result"] == "wrong"         # a Tank, for Beta
     assert guess(1, "a0")["result"] == "wrong"         # Alpha, not a DPS: plainly wrong, however little else is known
-    unknown = guess(0, "ax")                            # on Alpha's roster only in a stage with no map data
+    unknown = guess(0, "ax")                            # in Alpha's line-up only in a stage with no map data
     assert unknown["result"] == "cannot_verify" and unknown["uses_guess"] is False
-    assert unknown["explanation"] == ("They were rostered for Alpha only in series we have no map data for. "
-                                      "It didn't use a guess.")
-    assert unknown["clue"] == "Played for Alpha"
+    # that he played for Alpha is settled by the line-up; his role is what no data can tell
+    assert unknown["explanation"] == ("We don't have role data for this player: their maps are in stages with no "
+                                      "map stats. It didn't use a guess.")
+    assert unknown["clue"] == "Tank"
     assert guess(2, "a0")["result"] == "wrong"         # the anchor is never his own teammate
     mate = guess(2, "a1")
     assert mate["result"] == "correct"
@@ -779,14 +803,16 @@ def test_every_committed_mixed_puzzle_obeys_the_generator_rules():
         counts = [c["count"] for c in p["cells"]]
         assert all(c["count"] == len(c["answers"]) for c in p["cells"]), where
         assert min(counts) >= M.MIN_CELL and sum(1 for n in counts if n <= M.THIN_CELL) <= M.MAX_THIN_CELLS, where
-        assert p["difficulty"] == M.difficulty(counts), where
+        # a puzzle rescored after it was served keeps the label it was shown with (relabel_rescored)
+        served = p.get("rescored") and p["date"] <= p["rescored"][:10]
+        assert served or p["difficulty"] == M.difficulty(counts), where
         fits: dict[str, int] = {}
         for c in p["cells"]:
             assert not set(c["answers"]) & set(c["unverifiable"]), where
             assert set(c["unverifiable"].values()) <= {"row", "col"}, where
             for player in c["answers"]:
                 fits[player] = fits.get(player, 0) + 1
-        assert max(fits.values()) <= M.MAX_CELLS_ONE_PLAYER, where
+        assert p.get("rescored") or max(fits.values()) <= M.MAX_CELLS_ONE_PLAYER, where     # a choosing rule
         families = [c["family"] for c in clues]
         assert families.count("experience") <= M.MAX_EXPERIENCE_CLUES, where
         assert families.count("teammate") <= M.MAX_TEAMMATE_CLUES, where
@@ -813,3 +839,42 @@ def test_every_committed_mixed_puzzle_obeys_the_generator_rules():
             used[c["key"]] = day
             if c["key"].startswith("teammate:"):
                 anchors[c["key"].split(":", 1)[1]] = day
+
+
+def test_rescoring_a_written_puzzle_only_adds_answers_and_keeps_its_clues():
+    f = roster_change()
+    mate, season = C.TeammateClue("ace", "ACE"), C.SeasonClue(2025)
+    others = [C.SeasonClue(2024), C.SeasonClue(2026)]
+    stored_cells = [{"row": r, "col": c, "count": 0, "answers": {}, "unverifiable": {}} for r in range(3) for c in range(3)]
+    # the teammate x 2025 cell as the old rule wrote it: map teammates, eve can't be verified, and an answer the
+    # data no longer shows (kept: a finished game is never marked wrong after the fact)
+    stored_cells[0] = {"row": 0, "col": 0, "count": 2, "unverifiable": {"eve": "row"},
+                       "answers": {"bob": {"name": "BOB", "why": "old reason"}, "gone": {"name": "GONE", "why": "x"}}}
+    puzzle = {"format": 2, "number": 1, "date": "2026-11-17", "difficulty": "Hard",
+              "rows": [M.clue_entry(c) for c in (mate, *others)], "cols": [M.clue_entry(c) for c in (season, *others)],
+              "cells": stored_cells}
+    puzzle["rows"][0]["help"] = "old definition"
+    beta = {"number": 0, "date": "2026-11-16", "cells": []}
+    out, lines = gen.rescore_puzzles(f, [beta, puzzle])
+    assert out[0] is beta
+    new = out[1]
+    cell = new["cells"][0]
+    assert set(cell["answers"]) == {"bob", "cat", "dan", "eve", "gone"}    # gained cat, dan, eve; kept bob and gone
+    assert cell["answers"]["bob"]["why"] == "old reason"
+    assert cell["unverifiable"] == {}
+    assert cell["count"] == 5
+    assert new["rows"][0]["help"] == mate.definition and new["difficulty"] == "Hard"
+    assert [c["label"] for c in new["rows"]] == [c["label"] for c in puzzle["rows"]]
+    assert puzzle["cells"][0]["count"] == 2                              # the input is not changed
+    assert lines == ["#1 2026-11-17 Teammate of ACE x Played in 2025: +3 (CAT, DAN, EVE)"]
+
+
+def test_a_rescored_puzzle_is_relabelled_only_if_nobody_has_been_served_it():
+    cells = [{"count": n} for n in (9, 9, 9, 9, 9, 9, 9, 9, 9)]
+    served = {"date": "2026-11-20", "difficulty": "Medium", "cells": cells}
+    later = {"date": "2026-12-10", "difficulty": "Medium", "cells": cells}
+    for p in (served, later):
+        gen.relabel_rescored(p, date(2026, 12, 3), "2026-12-03T06:20:37Z x")
+    assert served["difficulty"] == "Medium" and later["difficulty"] == "Easy"
+    assert served["rescored"] == later["rescored"] == "2026-12-03T06:20:37Z x"
+    assert later["median_answers"] == 9

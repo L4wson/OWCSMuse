@@ -4,6 +4,47 @@ A small, playable beta of the daily grid, built on branch `grid/beta` on 2026-11
 nothing to the database, and stores nothing about visitors. Background: [AUDIT.md](AUDIT.md),
 [CELL_COUNTS.md](CELL_COUNTS.md), [PLAN.md](PLAN.md).
 
+## Tester fixes (2026-12-03)
+
+The latest state. Where a later section disagrees, this one is right.
+
+- **A line-up is proof of play (owner, 2026-12-03, second pass).** Liquipedia's line-ups for the stages with no map
+  stats list no player who did not play, and FACEIT's hold a substitute only when he played a map. So every "did
+  they play" clue counts a series line-up as well as a map: played in a season or region, all three seasons, NA and
+  EMEA, played for an org, N+ orgs, won a stage, stage finalist. Their "can't verify" cases for a line-up with no
+  maps are gone. Roles, "N+ maps" and stat clues still need map stats: a line-up says nothing about how many maps,
+  in which role or with which numbers. "N+ orgs" still can't judge a player with an unmapped team.
+- **Teammates are one organisation's line-ups in one stage.** Map teammates keep their map reason; anyone else on
+  the anchor's organisation in a stage the anchor was there for is an answer ("Both on Team Peps in 2026 EMEA Stage
+  3"). A stage's regular season and playoffs are one stage. A season was tried first and was too wide: Bliss
+  (SpaceStation Gaming, 2025 NA Stage 1) and Kronik (the same org, 2025 NA Stage 3) came out as teammates though
+  they never played together.
+- **`--rescore`** (was `--rescore-teammates`, still accepted) now recounts every cell, not only teammate ones, with
+  the same guarantees: answers only added, clues and dates unchanged, served labels kept. Run file
+  `runs/rescore_<date>.txt`. **Not yet run for this pass:** it needs `DATABASE_URL`.
+
+- **"Teammate of" counts shared line-ups (owner's decision).** A player on the same side of the same series' line-up
+  as the anchor is an answer even with no map together on record ("On Team Peps's line-up with xzodyal for 4 series,
+  2026 EMEA Stage 3 (no map stats)"). Before, they were "can't verify", so on puzzle #1 current Team Peps players
+  could not fill "Teammate of xzodyal": their games together are in a stage FACEIT kept no map stats for. FACEIT
+  line-ups hold a substitute only when he played a map; a line-up still lists who was rostered, not who played.
+- **Applied to published puzzles too (owner's decision),** with `generate_puzzles.py --rescore-teammates` (reads
+  the database, no `--start-date`; `--dry-run` prints what would change). It recounts only cells with a teammate
+  clue, only adds answers, and keeps every clue, number, date and difficulty label. An answer that was right stays
+  right with its old reason, so no finished game turns wrong. It also rewrites the player index. Run file:
+  `runs/rescore_teammates_<date>.txt`. **Run 2026-12-03** (`runs/rescore_teammates_2026-12-03.txt`): 130 cells in
+  41 puzzles gained answers. On #1, KroxZ and Willys now fill Tank x "Teammate of xzodyal" and Scyle fills Support;
+  Rav is still "can't verify" (no role data), and Dip shares no line-up with xzodyal on record.
+- **A rescored puzzle carries `rescored`.** One already served keeps its difficulty label; an unserved one is
+  relabelled by its new counts (#18, #24, #37, #38, #45 Medium to Easy; #33, #34 Hard to Medium). Line-up teammates
+  can make one player fit 6 cells, over the generator's limit of 5. That rule is for choosing a grid, so the file
+  check skips it for rescored puzzles. 14 puzzles have such a player.
+- **A filled cell shows the player's name only.** The reason stays under the board in "Your answers".
+- **Role headers are in sentence case** ("Support", not "SUPPORT").
+- **The player index leaves out an earlier name that is another player's Liquipedia handle.** kevster's history
+  held "Proper" (the Falcons / ZETA player, whose page is still an undecided class C identity), so typing "proper"
+  found only kevster. Removed by hand from `scope/grid_players.json`; the generator drops such names on every run.
+
 ## Final pass before the PR (2026-11-17, branch `grid/polish`)
 
 The latest state. Where a later section disagrees, this one is right.
