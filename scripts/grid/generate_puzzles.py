@@ -291,21 +291,26 @@ def _fold(text: str) -> str:
     return "".join(ch for ch in text.casefold() if ch.isalnum())
 
 
-def drop_foreign_names(other_names: dict[str, set[str]], lp_handles: list[tuple[str, Optional[str]]]) -> dict[str, set[str]]:
+def drop_foreign_names(other_names: dict[str, set[str]], lp_handles: list[tuple[str, Optional[str]]],
+                       current: Optional[dict[str, str]] = None) -> dict[str, set[str]]:
     """Leave out an earlier name that is another player's Liquipedia handle.
 
     A FACEIT account can once have carried a name that a different, better-known pro plays under (kevster's history
     holds "Proper", the Korean Falcons and ZETA player). Offered in the guess box, typing that pro's name would find
     only the account, as though the name had been corrected to it. A handle counts against a player when its page
-    is anchored to someone else or to nobody yet. A player's current name is never touched: only `names`.
+    is anchored to someone else or to nobody yet. A player's current name is never touched: only `names`, and an
+    earlier name that is only a spelling of the current one ("ailiseu-" for Ailiseu) is kept, since a FACEIT-only
+    player's own Liquipedia page is often unanchored.
     """
+    current = current or {}
     owners: dict[str, set[Optional[str]]] = defaultdict(set)
     for handle, entity_id in lp_handles:
         if _fold(handle):
             owners[_fold(handle)].add(entity_id)
     kept: dict[str, set[str]] = {}
     for player_id, names in other_names.items():
-        kept[player_id] = {n for n in names if not (owners.get(_fold(n), set()) - {player_id})}
+        own = _fold(current.get(player_id, ""))
+        kept[player_id] = {n for n in names if _fold(n) == own or not (owners.get(_fold(n), set()) - {player_id})}
     return kept
 
 
@@ -422,11 +427,28 @@ def mixed_report(results: list, skipped: list[date], header: list[str]) -> str:
 
 # ---- rescoring the teammate clue in puzzles already written -----------------------------------------------------
 
-def rescore_teammates(facts: "clues.Facts", puzzles: list[dict]) -> tuple[list[dict], list[str]]:
+def relabel_rescored(puzzle: dict, today: date, stamp: str) -> None:
+    """After a rescore gave a puzzle answers: mark it, and relabel it if no one has been served it yet.
+
+    A served puzzle keeps the difficulty it was shown with. One dated after today says what it now is. A rescored
+    puzzle may break the generator's variety rules (one player fitting 6 cells): those judge a grid being chosen,
+    and `rescored` tells the file's checks this one was not.
+    """
+    import statistics
+    flat = [c["count"] for c in puzzle["cells"]]
+    puzzle["rescored"] = stamp
+    puzzle["median_answers"] = statistics.median(flat)
+    if date.fromisoformat(puzzle["date"]) > today:
+        puzzle["difficulty"] = mixed.difficulty(flat)
+
+
+def rescore_teammates(facts: "clues.Facts", puzzles: list[dict], today: Optional[date] = None,
+                      stamp: str = "") -> tuple[list[dict], list[str]]:
     """Recount every cell that has a "Teammate of" clue, past puzzles included, under today's teammate rule.
 
     The owner's decision (2026-12-03): shared line-ups count, not only shared maps, and it applies to published
-    puzzles too. Nothing else about a puzzle changes: not its clues, its number, its date or its difficulty label.
+    puzzles too. Nothing else about a puzzle changes: not its clues, its number or its date, nor the difficulty label
+    of one already served (see `relabel_rescored`).
     A cell only gains answers. One that was right before stays right with its old reason, so a visitor's finished
     game is never marked wrong after the fact. The can't-verify list is recounted, less any answer.
     """
@@ -436,6 +458,7 @@ def rescore_teammates(facts: "clues.Facts", puzzles: list[dict]) -> tuple[list[d
             out.append(puzzle)
             continue
         puzzle = json.loads(json.dumps(puzzle))          # a copy: the caller's list is left as it was
+        before = len(lines)
         rows = [clues.from_params(facts, c["params"]) for c in puzzle["rows"]]
         cols = [clues.from_params(facts, c["params"]) for c in puzzle["cols"]]
         for stored, clue in zip(puzzle["rows"] + puzzle["cols"], rows + cols, strict=True):
@@ -455,6 +478,8 @@ def rescore_teammates(facts: "clues.Facts", puzzles: list[dict]) -> tuple[list[d
             if gained:
                 names = ", ".join(sorted((facts.name(p) for p in gained), key=str.casefold))
                 lines.append(f"#{puzzle['number']} {puzzle['date']} {row.label} x {col.label}: +{len(gained)} ({names})")
+        if today is not None and len(lines) > before:
+            relabel_rescored(puzzle, today, stamp)
         out.append(puzzle)
     return out, lines
 
@@ -522,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
         for row in conn.execute(NAMES_SQL).fetchall():
             other_names[row["player_id"]].add(row["name"])
         lp_handles = [(row["handle"], row["entity_id"]) for row in conn.execute(LP_HANDLES_SQL).fetchall()]
-        other_names = drop_foreign_names(other_names, lp_handles)
+        other_names = drop_foreign_names(other_names, lp_handles, wh.player_names)
         last_series = conn.execute(LAST_SERIES_SQL).fetchone()["last"]
         conn.rollback()
     finally:
@@ -586,13 +611,15 @@ def _rescore(args) -> int:
         for row in conn.execute(NAMES_SQL).fetchall():
             other_names[row["player_id"]].add(row["name"])
         lp_handles = [(row["handle"], row["entity_id"]) for row in conn.execute(LP_HANDLES_SQL).fetchall()]
-        other_names = drop_foreign_names(other_names, lp_handles)
+        other_names = drop_foreign_names(other_names, lp_handles, wh.player_names)
         conn.rollback()
     finally:
         conn.close()
     facts = clues.Facts(wh, clues.load_stages(STAGES_PATH), clues.load_awards(AWARDS_PATH, False))
-    puzzles, lines = rescore_teammates(facts, read_puzzles(PUZZLES_PATH))
-    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = datetime.now(timezone.utc)
+    generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    puzzles, lines = rescore_teammates(facts, read_puzzles(PUZZLES_PATH), now.date(),
+                                       f"{generated_at} teammate clue counts shared line-ups")
     text = "\n".join([f"OWCS Grid: teammate cells rescored by line-up, {generated_at}",
                        f"cells that gained answers: {len(lines)}", *lines]) + "\n"
     print(text, end="")

@@ -437,3 +437,5 @@ def test_an_earlier_name_that_is_another_players_handle_is_left_out():
     # a handle also held by another page is ambiguous, so it goes too; the current name is never in `names`
     assert kept["own"] == set()
     assert gen.drop_foreign_names({"x": {"Solo"}}, [("Solo", "x")]) == {"x": {"Solo"}}
+    # a spelling of the player's own name stays, even when their own page is unanchored
+    assert gen.drop_foreign_names({"a": {"ailiseu-"}}, [("Ailiseu", None)], {"a": "Ailiseu"}) == {"a": {"ailiseu-"}}

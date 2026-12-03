@@ -17,7 +17,13 @@ The latest state. Where a later section disagrees, this one is right.
   the database, no `--start-date`; `--dry-run` prints what would change). It recounts only cells with a teammate
   clue, only adds answers, and keeps every clue, number, date and difficulty label. An answer that was right stays
   right with its old reason, so no finished game turns wrong. It also rewrites the player index. Run file:
-  `runs/rescore_teammates_<date>.txt`. **Not yet run:** it needs `DATABASE_URL`.
+  `runs/rescore_teammates_<date>.txt`. **Run 2026-12-03** (`runs/rescore_teammates_2026-12-03.txt`): 130 cells in
+  41 puzzles gained answers. On #1, KroxZ and Willys now fill Tank x "Teammate of xzodyal" and Scyle fills Support;
+  Rav is still "can't verify" (no role data), and Dip shares no line-up with xzodyal on record.
+- **A rescored puzzle carries `rescored`.** One already served keeps its difficulty label; an unserved one is
+  relabelled by its new counts (#18, #24, #37, #38, #45 Medium to Easy; #33, #34 Hard to Medium). Line-up teammates
+  can make one player fit 6 cells, over the generator's limit of 5. That rule is for choosing a grid, so the file
+  check skips it for rescored puzzles. 14 puzzles have such a player.
 - **A filled cell shows the player's name only.** The reason stays under the board in "Your answers".
 - **Role headers are in sentence case** ("Support", not "SUPPORT").
 - **The player index leaves out an earlier name that is another player's Liquipedia handle.** kevster's history

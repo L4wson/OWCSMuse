@@ -786,14 +786,16 @@ def test_every_committed_mixed_puzzle_obeys_the_generator_rules():
         counts = [c["count"] for c in p["cells"]]
         assert all(c["count"] == len(c["answers"]) for c in p["cells"]), where
         assert min(counts) >= M.MIN_CELL and sum(1 for n in counts if n <= M.THIN_CELL) <= M.MAX_THIN_CELLS, where
-        assert p["difficulty"] == M.difficulty(counts), where
+        # a puzzle rescored after it was served keeps the label it was shown with (relabel_rescored)
+        served = p.get("rescored") and p["date"] <= p["rescored"][:10]
+        assert served or p["difficulty"] == M.difficulty(counts), where
         fits: dict[str, int] = {}
         for c in p["cells"]:
             assert not set(c["answers"]) & set(c["unverifiable"]), where
             assert set(c["unverifiable"].values()) <= {"row", "col"}, where
             for player in c["answers"]:
                 fits[player] = fits.get(player, 0) + 1
-        assert max(fits.values()) <= M.MAX_CELLS_ONE_PLAYER, where
+        assert p.get("rescored") or max(fits.values()) <= M.MAX_CELLS_ONE_PLAYER, where     # a choosing rule
         families = [c["family"] for c in clues]
         assert families.count("experience") <= M.MAX_EXPERIENCE_CLUES, where
         assert families.count("teammate") <= M.MAX_TEAMMATE_CLUES, where
@@ -849,3 +851,14 @@ def test_rescoring_a_written_puzzle_only_adds_teammate_answers_and_keeps_its_clu
     assert [c["label"] for c in new["rows"]] == [c["label"] for c in puzzle["rows"]]
     assert puzzle["cells"][0]["count"] == 2                              # the input is not changed
     assert lines == ["#1 2026-11-17 Teammate of ACE x Played in 2025: +2 (CAT, DAN)"]
+
+
+def test_a_rescored_puzzle_is_relabelled_only_if_nobody_has_been_served_it():
+    cells = [{"count": n} for n in (9, 9, 9, 9, 9, 9, 9, 9, 9)]
+    served = {"date": "2026-11-20", "difficulty": "Medium", "cells": cells}
+    later = {"date": "2026-12-10", "difficulty": "Medium", "cells": cells}
+    for p in (served, later):
+        gen.relabel_rescored(p, date(2026, 12, 3), "2026-12-03T06:20:37Z x")
+    assert served["difficulty"] == "Medium" and later["difficulty"] == "Easy"
+    assert served["rescored"] == later["rescored"] == "2026-12-03T06:20:37Z x"
+    assert later["median_answers"] == 9

@@ -8,7 +8,7 @@
    "date": "2026-11-17",
    "kind": "role",
    "difficulty": "Easy",
-   "median_answers": 9,
+   "median_answers": 10,
    "rows": [
     {
      "key": "role:tank",
@@ -709,7 +709,8 @@
    ],
    "generated_at": "2026-11-17T02:17:03Z",
    "snapshot": "warehouse as read 2026-11-17T02:17:03Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261117
+   "seed": 20261117,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -1214,7 +1215,8 @@
    ],
    "generated_at": "2026-11-17T02:17:03Z",
    "snapshot": "warehouse as read 2026-11-17T02:17:03Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261117
+   "seed": 20261117,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -1785,7 +1787,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -1793,7 +1796,7 @@
    "date": "2026-11-20",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 9,
    "rows": [
     {
      "key": "teammate:a940981f-c750-40b9-bb55-bd3e8e6ef986",
@@ -2327,7 +2330,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -2335,7 +2339,7 @@
    "date": "2026-11-21",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 5,
+   "median_answers": 6,
    "rows": [
     {
      "key": "org:spacestation-gaming",
@@ -2764,7 +2768,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -3424,7 +3429,7 @@
    "date": "2026-11-23",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 9,
+   "median_answers": 10,
    "rows": [
     {
      "key": "teammate:2ede0b37-1352-47d2-9547-7d0f9f07abaa",
@@ -4070,7 +4075,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -4078,7 +4084,7 @@
    "date": "2026-11-24",
    "kind": "mixed",
    "difficulty": "Easy",
-   "median_answers": 9,
+   "median_answers": 12,
    "rows": [
     {
      "key": "maps:25",
@@ -5191,7 +5197,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -5855,7 +5862,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -5863,7 +5871,7 @@
    "date": "2026-11-26",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 8,
    "rows": [
     {
      "key": "teammate:58239fd5-cf2f-4894-a2ec-30fd026c262a",
@@ -6315,7 +6323,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -6323,7 +6332,7 @@
    "date": "2026-11-27",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 9,
    "rows": [
     {
      "key": "org:qadsiah",
@@ -6874,7 +6883,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -6882,7 +6892,7 @@
    "date": "2026-11-28",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 6,
+   "median_answers": 7,
    "rows": [
     {
      "key": "stat:deaths:2026",
@@ -7329,7 +7339,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -7753,7 +7764,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -7761,7 +7773,7 @@
    "date": "2026-11-30",
    "kind": "mixed",
    "difficulty": "Easy",
-   "median_answers": 9,
+   "median_answers": 13,
    "rows": [
     {
      "key": "teammate:1661fa93-eee8-4cd5-98a8-f7478bbe87e2",
@@ -8345,7 +8357,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -8842,7 +8855,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -8850,7 +8864,7 @@
    "date": "2026-12-02",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 8,
+   "median_answers": 11,
    "rows": [
     {
      "key": "stage_final:any:2025",
@@ -9378,7 +9392,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -9840,8 +9855,8 @@
    "number": 18,
    "date": "2026-12-04",
    "kind": "mixed",
-   "difficulty": "Medium",
-   "median_answers": 8,
+   "difficulty": "Easy",
+   "median_answers": 9,
    "rows": [
     {
      "key": "teammate:80fd30f8-18d4-4aa9-a94b-644f155a50e4",
@@ -10429,7 +10444,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -10437,7 +10453,7 @@
    "date": "2026-12-05",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 5,
+   "median_answers": 7,
    "rows": [
     {
      "key": "region:both",
@@ -10882,7 +10898,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -10890,7 +10907,7 @@
    "date": "2026-12-06",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 6,
+   "median_answers": 10,
    "rows": [
     {
      "key": "org:gen-g",
@@ -11399,7 +11416,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -11994,7 +12012,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -12002,7 +12021,7 @@
    "date": "2026-12-08",
    "kind": "mixed",
    "difficulty": "Easy",
-   "median_answers": 12,
+   "median_answers": 13,
    "rows": [
     {
      "key": "teammate:2ede0b37-1352-47d2-9547-7d0f9f07abaa",
@@ -12651,7 +12670,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -13213,15 +13233,16 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
    "number": 24,
    "date": "2026-12-10",
    "kind": "mixed",
-   "difficulty": "Medium",
-   "median_answers": 8,
+   "difficulty": "Easy",
+   "median_answers": 9,
    "rows": [
     {
      "key": "org:team-liquid",
@@ -13886,7 +13907,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -14390,7 +14412,7 @@
    "date": "2026-12-12",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 6,
+   "median_answers": 7,
    "rows": [
     {
      "key": "region:emea",
@@ -15034,7 +15056,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -15459,7 +15482,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -15927,7 +15951,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -15935,7 +15960,7 @@
    "date": "2026-12-15",
    "kind": "mixed",
    "difficulty": "Easy",
-   "median_answers": 9,
+   "median_answers": 11,
    "rows": [
     {
      "key": "stage_final:any",
@@ -16565,7 +16590,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -17100,7 +17126,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -17563,7 +17590,7 @@
    "date": "2026-12-18",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 8,
    "rows": [
     {
      "key": "teammate:1661fa93-eee8-4cd5-98a8-f7478bbe87e2",
@@ -18064,15 +18091,16 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
    "number": 33,
    "date": "2026-12-19",
    "kind": "mixed",
-   "difficulty": "Hard",
-   "median_answers": 6,
+   "difficulty": "Medium",
+   "median_answers": 7,
    "rows": [
     {
      "key": "stage_final:na",
@@ -18587,15 +18615,16 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
    "number": 34,
    "date": "2026-12-20",
    "kind": "mixed",
-   "difficulty": "Hard",
-   "median_answers": 6,
+   "difficulty": "Medium",
+   "median_answers": 7,
    "rows": [
     {
      "key": "teammate:43d39898-d853-4e75-b249-9b41d638a2b0",
@@ -19065,7 +19094,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -19073,7 +19103,7 @@
    "date": "2026-12-21",
    "kind": "mixed",
    "difficulty": "Easy",
-   "median_answers": 10,
+   "median_answers": 11,
    "rows": [
     {
      "key": "teammate:80fd30f8-18d4-4aa9-a94b-644f155a50e4",
@@ -19686,7 +19716,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -19694,7 +19725,7 @@
    "date": "2026-12-22",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 8,
    "rows": [
     {
      "key": "teammate:462c6480-274d-48a6-a5cf-d29d3b2dd786",
@@ -20190,14 +20221,15 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
    "number": 37,
    "date": "2026-12-23",
    "kind": "mixed",
-   "difficulty": "Medium",
+   "difficulty": "Easy",
    "median_answers": 10,
    "rows": [
     {
@@ -21162,15 +21194,16 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
    "number": 38,
    "date": "2026-12-24",
    "kind": "mixed",
-   "difficulty": "Medium",
-   "median_answers": 7,
+   "difficulty": "Easy",
+   "median_answers": 9,
    "rows": [
     {
      "key": "teammate:3d7e3522-9ef9-4c31-abe2-e10dd1c14270",
@@ -21726,7 +21759,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -21734,7 +21768,7 @@
    "date": "2026-12-25",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 11,
    "rows": [
     {
      "key": "org:team-peps",
@@ -22261,7 +22295,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -22269,7 +22304,7 @@
    "date": "2026-12-26",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 6,
+   "median_answers": 8,
    "rows": [
     {
      "key": "org:team-liquid",
@@ -22950,7 +22985,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -22958,7 +22994,7 @@
    "date": "2026-12-27",
    "kind": "mixed",
    "difficulty": "Hard",
-   "median_answers": 5,
+   "median_answers": 6,
    "rows": [
     {
      "key": "region:both",
@@ -23419,7 +23455,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -23427,7 +23464,7 @@
    "date": "2026-12-28",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 9,
    "rows": [
     {
      "key": "teammate:2ede0b37-1352-47d2-9547-7d0f9f07abaa",
@@ -23954,7 +23991,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -23962,7 +24000,7 @@
    "date": "2026-12-29",
    "kind": "mixed",
    "difficulty": "Easy",
-   "median_answers": 9,
+   "median_answers": 10,
    "rows": [
     {
      "key": "teammate:b7a281ed-48ba-4f05-93d3-27ed9355c504",
@@ -24605,7 +24643,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
@@ -24613,7 +24652,7 @@
    "date": "2026-12-30",
    "kind": "mixed",
    "difficulty": "Medium",
-   "median_answers": 7,
+   "median_answers": 8,
    "rows": [
     {
      "key": "teammate:41c50d1a-3a08-40ad-9746-ecd52ff9e5c6",
@@ -25140,15 +25179,16 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   },
   {
    "format": 2,
    "number": 45,
    "date": "2026-12-31",
    "kind": "role",
-   "difficulty": "Medium",
-   "median_answers": 8,
+   "difficulty": "Easy",
+   "median_answers": 9,
    "rows": [
     {
      "key": "role:tank",
@@ -25706,7 +25746,8 @@
    ],
    "generated_at": "2026-11-17T07:01:06Z",
    "snapshot": "warehouse as read 2026-11-17T07:01:06Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)",
-   "seed": 20261119
+   "seed": 20261119,
+   "rescored": "2026-12-03T06:20:37Z teammate clue counts shared line-ups"
   }
  ]
 }
