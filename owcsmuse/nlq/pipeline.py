@@ -295,12 +295,13 @@ def _pairing_sides(conn: psycopg.Connection, q: StructuredQuery, r: Resolved) ->
     a_sql, a_params = side_clause(left_id, r.subject_type, r, "team_id", alias="f")
     opp_sql, opp_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id", alias="f")
     same_sql, same_params = side_clause(r.opponent_id, r.opponent_type, r, "team_id", alias="f")
-    season = "(%s::int IS NULL OR f.season = %s)"
+    season = "(%s::int IS NULL OR f.season = %s) AND (%s::text IS NULL OR f.region = %s)"
+    cut = [q.filters.season] * 2 + [q.filters.region] * 2
     try:
         with conn.cursor() as cur:
             cur.execute(f"""SELECT (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {opp_sql} AND {season}) AS opposed,
                                    (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {same_sql} AND {season}) AS same_side""",
-                        a_params + opp_params + [q.filters.season] * 2 + a_params + same_params + [q.filters.season] * 2)
+                        a_params + opp_params + cut + a_params + same_params + cut)
             row = cur.fetchone()
         conn.commit()
     except Exception:
@@ -310,13 +311,19 @@ def _pairing_sides(conn: psycopg.Connection, q: StructuredQuery, r: Resolved) ->
     return {"opposed": int(row["opposed"] or 0), "same_side": int(row["same_side"] or 0)}
 
 
+def _season_region(q: StructuredQuery) -> str:
+    """The filters the pairing counts are cut by, as words: " in 2024", " in 2024 in EMEA"."""
+    f = q.filters
+    return (f" in {f.season}" if f.season else "") + (f" in {f.region.upper()}" if f.region else "")
+
+
 def _never_opposed_reason(q: StructuredQuery, r: Resolved, sides: dict[str, int]) -> Optional[str]:
     """A pairing that was only ever on one side: a player and his own team, or two teammates."""
     if sides["opposed"] or not sides["same_side"]:
         return None
     left = r.names.get("subject") or r.names.get("player") or r.names.get("team") or ""
     right = r.names.get("opponent") or ""
-    where = f" in {q.filters.season}" if q.filters.season else ""
+    where = _season_region(q)
     n = sides["same_side"]
     if r.subject_type == "player" and r.opponent_type == "player":
         return f"{left} and {right} were teammates{where} ({n} series on the same side), never on opposite sides"
@@ -336,8 +343,9 @@ def _missing_team_maps_note(conn: psycopg.Connection, q: StructuredQuery, r: Res
                           array_agg(DISTINCT f.season ORDER BY f.season) AS seasons
                      FROM fact_team_matches f
                     WHERE f.org_key = %s AND f.opponent_org_key = %s AND (%s::int IS NULL OR f.season = %s)
+                      AND (%s::text IS NULL OR f.region = %s)
                       AND NOT EXISTS (SELECT 1 FROM fact_team_maps m WHERE m.match_id = f.match_id)""",
-                (a, b, q.filters.season, q.filters.season))
+                (a, b, q.filters.season, q.filters.season, q.filters.region, q.filters.region))
             row = cur.fetchone()
         conn.commit()
     except Exception:
@@ -389,8 +397,9 @@ def _missing_maps_note(conn: psycopg.Connection, q: StructuredQuery, r: Resolved
                            array_agg(DISTINCT f.season ORDER BY f.season) AS seasons
                       FROM fact_team_matches f
                      WHERE {a_sql} AND {b_sql} AND (%s::int IS NULL OR f.season = %s)
+                       AND (%s::text IS NULL OR f.region = %s)
                        AND NOT EXISTS (SELECT 1 FROM {view} v WHERE v.match_id = f.match_id AND {pair})""",
-                a_params + b_params + [q.filters.season, q.filters.season] + pair_params)
+                a_params + b_params + [q.filters.season, q.filters.season, q.filters.region, q.filters.region] + pair_params)
             row = cur.fetchone()
         conn.commit()
     except Exception:
@@ -898,7 +907,7 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
         if rows and not (rows[0].get("maps") or 0):
             left = r.names.get("subject") or r.names.get("player") or r.names.get("team") or ""
             right = r.names.get("opponent") or ""
-            where = f" in {q.filters.season}" if q.filters.season else ""
+            where = _season_region(q)
             never = _never_opposed_reason(q, r, _pairing_sides(conn, q, r)) if "player" in (r.subject_type, r.opponent_type) else None
             if never:
                 reason = never
@@ -913,7 +922,9 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
                           "from any source")
                 tips = ["The series results are known; only the per-map breakdown is missing."]
             else:
-                reason = f"{left} and {right} never faced each other{where} in the competitions in scope"
+                asked = _slice_phrase(q)      # every filter: "never" is only true of the slice that was asked for
+                reason = (f"{left} and {right} never faced each other{' ' + asked if asked else ''} "
+                          "in the competitions in scope")
                 tips = ["Check the spelling, or widen the season; scope is OWCS NA + EMEA main competition."]
             u = Unanswerable(code="no_data", reason=reason, suggestions=tips)
             a = _cannot(question, u, q, used, pre.entities,
@@ -935,9 +946,11 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
     if not rows and q.intent == "season_compare":
         name = r.names.get("subject") or r.names.get("team") or ""
         yrs = [y for y in (q.filters.subject_season, q.filters.opponent_season) if y]
+        asked = _slice_phrase(q)
         u = Unanswerable(
             code="no_data",
-            reason=f"{name} has no maps with stats in {' or '.join(map(str, yrs))}, so there is nothing to compare",
+            reason=f"{name} has no maps with stats {asked + ' ' if asked else ''}in {' or '.join(map(str, yrs))}, "
+                   "so there is nothing to compare",
             suggestions=["The entity may have played only series whose maps FACEIT never recorded, "
                          "or not played in those seasons at all. `ask \"<name> record\"` shows what is known."])
         a = _cannot(question, u, q, used, pre.entities, _alternatives(question, q, r, coverage))

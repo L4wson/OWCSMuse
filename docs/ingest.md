@@ -61,8 +61,11 @@ Pulling FACEIT data into the warehouse: the backfill and its two resumable phase
    ```
 
    Interrupt at any time. `detail` picks up matches still in `stub` /
-   `detail_fetched`; `--include-failed` retries `failed` ones; `--refresh`
-   re-fetches everything. Re-running never duplicates rows.
+   `detail_fetched`, and for 7 days those FACEIT could not serve (`failed`, and
+   `result_only`, whose stats may only be late); `--include-failed` retries
+   every one, however old; `--refresh` re-fetches everything. Re-running never
+   duplicates rows. `detail` and `backfill` exit 4 when they finished but a
+   match could not be fetched.
 
 8. **Reprocess** after a parser change, without touching FACEIT:
 
@@ -96,8 +99,10 @@ in `list_winner_faction` / `list_faction1_score` / `list_faction2_score`.
 3. for `FINISHED` matches fetches `/matches/{id}/stats` and replaces the
    match's `match_rounds` and `match_players` rows in the same transaction;
 4. moves the match to `complete` (stats applied), `skipped` (not played, e.g.
-   `CANCELLED`) or `failed` (`ingest_error` says why, `--include-failed`
-   retries).
+   `CANCELLED`), `result_only` (FACEIT has no stats) or `failed`
+   (`ingest_error` says why). The last two are asked for again for 7 days, then
+   only with `--include-failed`. A miss never costs a match what it holds: with
+   no rounds in the answer, the stored maps and the match's state stay.
 
 A later LIST run never clobbers a DETAIL-sourced result. If the listing shows a
 changed `status` (say ONGOING became FINISHED) the match is re-queued as `stub`.

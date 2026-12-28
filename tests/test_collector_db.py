@@ -19,7 +19,7 @@ import pytest
 from owcsmuse.collector import Collector
 from owcsmuse.config import Settings
 from owcsmuse.db import RawPayloadStore, connect, migrate
-from owcsmuse.faceit.client import FaceitNotFound, FetchResult, ListResult
+from owcsmuse.faceit.client import FaceitClientError, FaceitNotFound, FaceitRetryExhausted, FetchResult, ListResult
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -234,6 +234,127 @@ def test_stats_404_marks_failed_and_retry_flag_reprocesses(db):
     ds = col.run_detail(include_failed=True)
     assert ds.selected == 1 and ds.complete == 1
     assert _one(conn, "SELECT count(*) AS n FROM match_rounds WHERE match_id=%s", PLAIN)["n"] == 4
+
+
+# ---- a match FACEIT could not serve once is asked for again by a plain run, for a week
+
+def _played(conn, match_id, days_ago):
+    """Move a match in time: the captured ones are from 2024, long past the retry window."""
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE matches SET started_at = now() - make_interval(days => %(d)s),
+                              finished_at = now() - make_interval(days => %(d)s), created_at = now() - make_interval(days => %(d)s)
+                        WHERE match_id = %(m)s""", {"d": days_ago, "m": match_id})
+    conn.commit()
+
+
+def _collected(db, **client_args):
+    conn, raw_conn = db
+    _seed_championship(conn)
+    sink = RawPayloadStore(raw_conn)
+    client = FakeClient(sink, **client_args)
+    return conn, client, Collector(conn, client, _settings(), sink)
+
+
+def _state(conn, match_id):
+    return _one(conn, """SELECT ingest_state, ingest_error, maps_played,
+                                (SELECT count(*) FROM match_rounds r WHERE r.match_id = m.match_id) AS rounds
+                           FROM matches m WHERE match_id = %s""", match_id)
+
+
+@pytest.mark.parametrize("error", [FaceitRetryExhausted(503, "/m"), FaceitClientError(403, "/m")], ids=["503", "403"])
+def test_a_match_that_failed_one_night_is_fetched_the_next(db, monkeypatch, error):
+    """Audit finding 1: `failed` was left out of every plain run, so one bad response lost the match for good."""
+    conn, client, col = _collected(db)
+    col.run_list()
+
+    def down(match_id):
+        raise error
+    with monkeypatch.context() as m:
+        m.setattr(client, "get_match", down)
+        if isinstance(error, FaceitRetryExhausted):
+            with pytest.raises(FaceitRetryExhausted):
+                col.run_detail(limit=1)
+        else:
+            assert col.run_detail(limit=1).failed == 1
+    failed = _one(conn, "SELECT match_id FROM matches WHERE ingest_state = 'failed'")["match_id"]
+    assert failed in col.pending_match_ids()
+    col.run_detail()
+    assert _state(conn, failed)["ingest_state"] == "complete"
+
+
+def test_a_failed_match_leaves_the_retries_after_a_week(db):
+    conn, _client, col = _collected(db)
+    col.run_list()
+    for days, retried in ((6, True), (8, False)):
+        with conn.cursor() as cur:
+            cur.execute("UPDATE matches SET ingest_state = 'failed' WHERE match_id = %s", (PLAIN,))
+        conn.commit()
+        _played(conn, PLAIN, days)
+        assert (PLAIN in col.pending_match_ids()) is retried, f"{days} days after the match"
+
+
+def test_stats_that_arrive_a_day_late_are_picked_up(db):
+    """Audit finding 1: FACEIT's stats lag the result, and a 404 that first night made the series result_only for good."""
+    conn, client, col = _collected(db, stats_404={PLAIN})
+    col.run_list()
+    col.run_detail()
+    assert _state(conn, PLAIN)["ingest_state"] == "result_only"
+    _played(conn, PLAIN, 1)
+    client.stats_404.clear()
+    assert col.run_detail().complete == 1
+    assert (_state(conn, PLAIN)["ingest_state"], _state(conn, PLAIN)["rounds"]) == ("complete", 4)
+
+
+def test_retrying_a_result_only_series_never_costs_it_what_it_holds(db, monkeypatch):
+    """The retry asks again about a series that already counts in team records, maybe with Liquipedia's maps: whatever
+    comes back, it keeps its state, its maps and its map count."""
+    conn, client, col = _collected(db, stats_404={PLAIN})
+    col.run_list()
+    col.run_detail()
+    with conn.cursor() as cur:      # as liquipedia enrich leaves it
+        cur.execute("""INSERT INTO match_rounds (match_id, round_number, map_name, game_mode, source)
+                       VALUES (%s, 1, 'Ilios', 'Control', 'liquipedia')""", (PLAIN,))
+        cur.execute("UPDATE matches SET maps_played = 1 WHERE match_id = %s", (PLAIN,))
+    conn.commit()
+    _played(conn, PLAIN, 1)
+    held = ("result_only", 1, 1)
+
+    def now_held():
+        s = _state(conn, PLAIN)
+        return s["ingest_state"], s["maps_played"], s["rounds"]
+
+    assert col.run_detail().selected == 1
+    assert now_held() == held, "stats still 404"
+    client.stats_404.clear()
+    client.stats[PLAIN] = {"rounds": []}
+    _played(conn, PLAIN, 1)
+    col.run_detail()
+    assert now_held() == held, "stats 200 with no rounds"
+
+    def forbidden(match_id):
+        raise FaceitClientError(403, "/m")
+    monkeypatch.setattr(client, "get_match", forbidden)
+    _played(conn, PLAIN, 1)
+    assert col.run_detail().failed == 1, "the run still says a fetch failed"
+    assert now_held() == held, "detail 403"
+
+
+# ---- stats that come back empty never replace the maps already held
+
+@pytest.mark.parametrize("payload", [{"rounds": []}, {}], ids=["empty rounds", "no rounds key"])
+def test_an_empty_stats_response_does_not_wipe_a_complete_match(db, payload):
+    """Audit finding 8: a 200 with `rounds: []` deleted the four stored maps and marked the match failed."""
+    conn, client, col = _collected(db)
+    col.run_list()
+    col.run_detail()
+    before = _counts(conn)
+    assert _state(conn, PLAIN)["rounds"] == 4
+    client.stats[PLAIN] = payload
+    col.process_match(PLAIN)
+    after = _state(conn, PLAIN)
+    assert (after["ingest_state"], after["maps_played"], after["rounds"]) == ("complete", 4, 4)
+    assert "empty rounds" in after["ingest_error"]
+    assert _counts(conn) == before
 
 
 def test_reprocess_from_raw_payloads_without_client(db):

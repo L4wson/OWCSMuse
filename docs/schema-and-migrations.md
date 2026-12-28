@@ -90,7 +90,7 @@ Ingest state machine on `matches.ingest_state`:
 stub ──detail ok──▶ detail_fetched ──stats ok──▶ complete
   │                        │
   │                        ├── not FINISHED ──▶ skipped
-  └── 404 / error ─────────┴── stats error ──▶ failed   (retry with --include-failed)
+  └── 404 / error ─────────┴── stats error ──▶ failed   (retried for 7 days, then with --include-failed)
 ```
 
 (`detail_fetched` is transient inside one transaction; you will normally see

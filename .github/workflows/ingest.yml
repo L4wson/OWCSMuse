@@ -79,8 +79,14 @@ jobs:
           LIQUIPEDIA_API_KEY: ${{ secrets.LIQUIPEDIA_API_KEY }}
 
       # ---- FACEIT: the championships in scope, then the 2025/2026 main series the endpoints hide
+      # Exit 4: it finished, but FACEIT would not serve some matches. The rest of the night still loads, and the step
+      # "matches FACEIT would not serve" fails the run at the end. Any other failure stops here.
       - name: backfill
-        run: python -m owcsmuse backfill
+        id: backfill
+        run: |
+          rc=0
+          python -m owcsmuse backfill || rc=$?
+          if [ "$rc" -eq 4 ]; then echo "matches_failed=1" >> "$GITHUB_OUTPUT"; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
       - name: crawl
@@ -129,6 +135,11 @@ jobs:
       # ---- the query log's retention rule (docs/api-and-frontend.md): answered questions 90 days, everything a year
       - name: query log retention
         run: python -m owcsmuse queries --prune
+      - name: matches FACEIT would not serve
+        if: steps.backfill.outputs.matches_failed == '1'
+        run: |
+          echo "::error title=Matches not fetched::the backfill step's log names them (match_ingest_failed); each is retried nightly for a week"
+          exit 1
       - name: check failed
         if: failure()
         run: |

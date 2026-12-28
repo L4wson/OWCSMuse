@@ -93,3 +93,98 @@ def test_every_suggestion_answers(golden_db):
     bad = [(s["question"], a.status, a.code) for s in picked
            for a in [ask(golden_db, s["question"], with_evidence=False)] if a.status != "ok"]
     assert bad == []
+
+
+# ---- a filter the question names cuts the claim, not only the rows under it (audit findings 2, 3 and 6). The expected
+# ---- numbers are counted here from the fact rows, never read off the compiler.
+
+def _ok(conn, question):
+    a = ask(conn, question, with_evidence=True, evidence_page_size=harness.EVIDENCE_PAGE)
+    assert a.status == "ok", (question, a.reason)
+    return a
+
+
+def _one_row(conn, sql, *params):
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+        row = cur.fetchone()
+    conn.commit()
+    return row
+
+
+@pytest.mark.parametrize("suffix, where, says", [
+    ("", "true", ""),
+    (" on control", "game_mode = 'Control'", "Control"),
+    (" on ilios", "map_name = 'Ilios'", "Ilios"),
+    (" in emea", "region = 'emea'", "in EMEA"),
+    (" in stage 1", "championship_id IN (SELECT championship_id FROM championships WHERE name ILIKE '%%stage 1%%')", ""),
+])
+def test_a_season_comparison_counts_only_the_slice_it_was_asked_for(golden_db, suffix, where, says):
+    a = _ok(golden_db, f"2024 Twisted Minds vs 2025 Twisted Minds{suffix}")
+    org = _one_row(golden_db, "SELECT DISTINCT org_key FROM fact_team_maps WHERE display_name = 'Twisted Minds'")["org_key"]
+    assert a.rows
+    for row in a.rows:
+        want = _one_row(golden_db, f"""SELECT count(*) FILTER (WHERE won) AS w, count(*) FILTER (WHERE NOT won AND NOT drawn) AS l
+                                         FROM fact_team_maps WHERE org_key = %s AND season = %s AND {where}""", org, row["season"])
+        assert (row["map_wins"], row["map_losses"]) == (want["w"], want["l"]), row["season"]
+    assert sum(r["maps"] for r in a.rows) == a.evidence["total_rows"]
+    if a.sentence:
+        assert says in a.sentence["text"]
+
+
+def test_a_players_season_comparison_is_cut_by_its_filters_too(golden_db):
+    who = _one_row(golden_db, """SELECT player_id, min(season) AS a, max(season) AS b FROM fact_player_maps
+                                  WHERE game_mode = 'Control' GROUP BY player_id HAVING count(DISTINCT season) > 1
+                                  ORDER BY count(*) DESC, player_id LIMIT 1""")
+    pid = who["player_id"]
+    a = _ok(golden_db, f"{who['a']} player:{pid} vs {who['b']} player:{pid} on control")
+    for row in a.rows:
+        n = _one_row(golden_db, "SELECT count(*) AS n FROM fact_player_maps WHERE player_id = %s AND season = %s "
+                                "AND game_mode = 'Control'", pid, row["season"])["n"]
+        assert row["maps"] == n
+    assert sum(r["maps"] for r in a.rows) == a.evidence["total_rows"]
+
+
+def test_a_versus_record_respects_the_region_it_names(golden_db):
+    here = _ok(golden_db, "Toronto Defiant vs NTMR in na")
+    assert here.rows[0]["maps"] == here.evidence["total_rows"] > 0
+    # every map between them is NA: "13-7 in EMEA" was their NA record under another name
+    away = ask(golden_db, "Toronto Defiant vs NTMR in emea")
+    assert away.status == "cannot_answer" and away.code == "no_data"
+    assert "EMEA" in away.reason, "they did meet: only the region is empty, and the reason says so"
+
+
+@pytest.mark.parametrize("question, where", [
+    ("KSAA eliminations as tank", "role = 'Tank'"),
+    ("KSAA eliminations as tank on control", "role = 'Tank' AND game_mode = 'Control'"),
+])
+def test_a_players_average_in_a_role_keeps_its_fraction(golden_db, question, where):
+    row = _ok(golden_db, question).rows[0]
+    want = _one_row(golden_db, f"""SELECT sum(eliminations) AS total, count(eliminations) AS n FROM fact_player_maps
+                                    WHERE player_id = %s AND {where}""", row["player_id"])
+    assert float(row["avg_per_map"]) == pytest.approx(want["total"] / want["n"], abs=0.005)
+
+
+def test_a_sliced_role_leaderboard_ranks_by_the_unrounded_average(golden_db):
+    a = _ok(golden_db, "tank with the highest average eliminations in emea")
+    averages = [float(r["avg_per_map"]) for r in a.rows]
+    assert averages == [pytest.approx(r["total"] / r["maps_with_stat"], abs=0.005) for r in a.rows]
+    assert averages == sorted(averages, reverse=True)
+    assert any(x != int(x) for x in averages), "whole numbers only would prove nothing"
+
+
+@pytest.mark.parametrize("question, where", [
+    ("most games played in 2025", "season = 2025"),
+    ("tank with the most games played in 2025", "season = 2025 AND role = 'Tank'"),
+])
+def test_a_leaderboard_by_matches_counts_each_series_once(golden_db, question, where):
+    """It ordered by a column no SELECT had, so Postgres refused it and the API answered 500."""
+    a = _ok(golden_db, question)
+    assert a.query["metric"] == "matches"
+    for row in a.rows:
+        n = _one_row(golden_db, f"SELECT count(DISTINCT match_id) AS n FROM fact_player_maps WHERE player_id = %s AND {where}",
+                     row["player_id"])["n"]
+        assert row["matches"] == n
+    ranked = [r["matches"] for r in a.rows]
+    assert ranked == sorted(ranked, reverse=True)
+    assert "series played" in a.sentence["text"]
