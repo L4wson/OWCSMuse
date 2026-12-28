@@ -83,7 +83,7 @@ answers with a bare proxy error rather than a message.
   "OWCS Muse is busy answering other questions right now" (`503`, `reason: busy`, `Retry-After: 5`); the app says
   busy, not that the database is down.
 - **No connection is held for good**: connecting is given 10 s (`OWCS_API_DB_CONNECT_TIMEOUT_SECONDS`) and one
-  statement 15 s, time spent behind a refresh's lock included (`OWCS_API_DB_STATEMENT_TIMEOUT_SECONDS`); past either the
+  statement 30 s, time spent behind a refresh's lock included (`OWCS_API_DB_STATEMENT_TIMEOUT_SECONDS`); past either the
   answer is a `503`. The CLI has neither limit. An idle connection is checked before it is handed out, and replaced if
   the pooler has dropped it.
 - **`/healthz` never waits for a connection.** All of them in use is `200` with `busy: true`: Fly restarts a machine
