@@ -18,7 +18,8 @@ from typing import Any, Optional
 import psycopg
 
 from .columns import describe
-from .compile import Resolved, side_clause
+from .compile import Resolved, _group, side_clause
+from .schema import DERIVED_METRICS
 from .validate import Validated
 
 DEFAULT_PAGE_SIZE = 25
@@ -75,6 +76,28 @@ _PLAYER_MAP_COLUMNS = """
     CASE WHEN mr.team1_team_id = s.team_id THEN mr.team2_score ELSE mr.team1_score END AS opponent_score,
     CASE WHEN s.map_won THEN 'won' WHEN s.map_drawn THEN 'drawn' ELSE 'lost' END AS result,
     s.role, s.eliminations, s.deaths, s.assists, s.damage_dealt, s.healing_done, s.damage_mitigated
+"""
+
+# A map in a player's record, which counts a map with no player row too (045: from the series' line-up, so no role and no
+# stats). A series only Liquipedia has is `lp:<objectname>`: its page is the source, and its score has no FACEIT round.
+_PLAYER_RECORD_COLUMNS = """
+    s.match_id, s.round_number, s.started_at AS played_at, s.season,
+    s.championship_id, championship_display_name(c.name) AS competition,
+    s.display_name AS team, s.opponent_display_name AS opponent,
+    s.map_name, s.game_mode,
+    CASE WHEN mr.team1_team_id = s.team_id THEN mr.team1_score WHEN mr.match_id IS NOT NULL THEN mr.team2_score
+         WHEN s.won THEN GREATEST(lr.score1, lr.score2) ELSE LEAST(lr.score1, lr.score2) END AS score,
+    CASE WHEN mr.team1_team_id = s.team_id THEN mr.team2_score WHEN mr.match_id IS NOT NULL THEN mr.team1_score
+         WHEN s.won THEN LEAST(lr.score1, lr.score2) ELSE GREATEST(lr.score1, lr.score2) END AS opponent_score,
+    CASE WHEN s.won THEN 'won' WHEN s.drawn THEN 'drawn' ELSE 'lost' END AS result,
+    mp.role, s.eliminations, s.deaths, s.assists, s.damage_dealt, s.healing_done, s.damage_mitigated
+"""
+
+_PLAYER_RECORD_JOINS = """
+    LEFT JOIN match_rounds mr ON mr.match_id = s.match_id AND mr.round_number = s.round_number
+    LEFT JOIN match_players mp ON mp.match_id = s.match_id AND mp.round_number = s.round_number AND mp.player_id = s.player_id
+    LEFT JOIN liquipedia_matches lm ON s.match_id LIKE 'lp:%%' AND lm.objectname = substr(s.match_id, 4)
+    LEFT JOIN liquipedia_rounds lr ON lr.lp_objectname = lm.objectname AND lr.round_number = s.round_number
 """
 
 _TEAM_MAP_COLUMNS = """
@@ -177,6 +200,32 @@ def _player_maps(v: Validated, player_id: str, extra: list[str], extra_params: l
     return _paged(select, from_where, select_params, params, page, page_size)
 
 
+def _player_record_maps(v: Validated, table: str, player_id: str, extra: str, extra_param: Any,
+                        page: int, page_size: int) -> tuple[str, list[Any]]:
+    """The maps of a player's record against someone, from the table the record itself was counted on (compile, versus)."""
+    clauses, params = _filters(v, "s")
+    joins = "" if page_size >= ALL_ROWS else _PLAYER_RECORD_JOINS       # only shown, never filtered on
+    from_where = (f"{table} s JOIN championships c ON c.championship_id = s.championship_id {joins}"
+                  "WHERE " + " AND ".join(["s.player_id = %s", extra] + clauses))
+    return _paged(_PLAYER_RECORD_COLUMNS, from_where, [], [player_id, extra_param] + params, page, page_size,
+                  url=f"coalesce(lm.page_url, {MATCH_URL.format(col='s.match_id')})")
+
+
+def _slice_clauses(v: Validated, r: Resolved, by_player: bool) -> tuple[list[str], list[Any]]:
+    """What else the claim was cut by: the group, and for a player's numbers his role and the team he played them for.
+    The same clauses compile.py puts on the claim."""
+    clauses: list[str] = []
+    params: list[Any] = []
+    if by_player and v.query.filters.role:
+        clauses.append("s.role = %s")
+        params.append(v.query.filters.role)
+    if by_player and r.team_id:
+        clauses.append("s.org_key = %s")
+        params.append(r.org_key(r.team_id, r.subject_type))
+    _group(clauses, params, "s", v.query.filters.group)
+    return clauses, params
+
+
 def _team_maps(v: Validated, org_key: str, extra: list[str], extra_params: list[Any],
                page: int, page_size: int) -> tuple[str, list[Any]]:
     clauses, params = _filters(v, "s")
@@ -272,18 +321,15 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
         opponent_is_player = r.opponent_type == "player"
         if kind == "player":
             if opponent_is_player:
-                extra = ["EXISTS (SELECT 1 FROM fact_player_maps o WHERE o.match_id = s.match_id"
-                         " AND o.round_number = s.round_number AND o.player_id = %s"
-                         " AND o.team_id IS DISTINCT FROM s.team_id)"]
-                extra_params: list[Any] = [r.opponent_id]
+                table, extra, other = "fact_player_versus", "s.opponent_player_id = %s", r.opponent_id
             else:
-                extra = ["s.opponent_org_key = %s"]
-                extra_params = [r.org_key(r.opponent_id, r.opponent_type)]
-            sql, params = _player_maps(v, subject_id, extra, extra_params, page, page_size, stat_key)
+                table, extra, other = ("fact_player_map_results", "s.opponent_org_key = %s",
+                                       r.org_key(r.opponent_id, r.opponent_type))
+            sql, params = _player_record_maps(v, table, subject_id, extra, other, page, page_size)
             return EvidenceQuery(sql, params, "map", "every map behind this record", kind, subject_id)
         if opponent_is_player:
             # org vs player: the maps where that player faced this org, from the org's side
-            extra = ["EXISTS (SELECT 1 FROM fact_player_maps o WHERE o.match_id = s.match_id"
+            extra = ["EXISTS (SELECT 1 FROM fact_player_map_results o WHERE o.match_id = s.match_id"
                      " AND o.round_number = s.round_number AND o.player_id = %s"
                      " AND o.team_id IS DISTINCT FROM s.team_id)"]
             extra_params = [r.opponent_id]
@@ -313,10 +359,12 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
         seasons = [s for s in (q.filters.subject_season, q.filters.opponent_season) if s]
         if not (subject_id and seasons):
             return None
+        cut, cut_params = _slice_clauses(v, r, by_player=False)       # a season comparison takes no role and no team
         if kind == "player":
-            sql, params = _player_maps(v, subject_id, ["s.season = ANY(%s)"], [seasons], page, page_size, stat_key)
+            sql, params = _player_maps(v, subject_id, ["s.season = ANY(%s)"] + cut, [seasons] + cut_params, page, page_size,
+                                       stat_key)
         else:
-            sql, params = _team_maps(v, subject_id, ["s.season = ANY(%s)"], [seasons], page, page_size)
+            sql, params = _team_maps(v, subject_id, ["s.season = ANY(%s)"] + cut, [seasons] + cut_params, page, page_size)
         return EvidenceQuery(sql, params, "map", "every map in both seasons", kind, subject_id)
 
     if intent == "map_stats":
@@ -337,18 +385,25 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
 
     if not subject_id:
         return None
+    cut, cut_params = _slice_clauses(v, r, by_player=kind == "player")
 
     # An org's series record is a series-grain claim, whether it was asked of one
     # team or ranked across many, so its evidence is series either way.
+    if kind != "player" and q.entity == "team" and stat_key and stat_key not in DERIVED_METRICS:
+        # a team's total of a player stat: the maps its players have rows on, not every series it played
+        has_rows = ("EXISTS (SELECT 1 FROM fact_player_maps p WHERE p.match_id = s.match_id"
+                    " AND p.round_number = s.round_number AND p.team_id = s.team_id)")
+        sql, params = _team_maps(v, subject_id, [has_rows] + cut, cut_params, page, page_size)
+        return EvidenceQuery(sql, params, "map", "every map behind this number", kind, subject_id)
     if kind != "player" and (intent == "team_record" or q.entity == "team") and not is_map_grain(v):
-        sql, params = _team_series(v, "org_key", subject_id, [], [], page, page_size)
+        sql, params = _team_series(v, "org_key", subject_id, cut, cut_params, page, page_size)
         return EvidenceQuery(sql, params, "series", "every series behind this record", kind, subject_id)
 
     # entity_stat, leaderboard row expansion, map_stats with a subject
     if kind == "player":
-        sql, params = _player_maps(v, subject_id, [], [], page, page_size, stat_key)
+        sql, params = _player_maps(v, subject_id, cut, cut_params, page, page_size, stat_key)
         return EvidenceQuery(sql, params, "map", "every map behind this number", kind, subject_id)
-    sql, params = _team_maps(v, subject_id, [], [], page, page_size)
+    sql, params = _team_maps(v, subject_id, cut, cut_params, page, page_size)
     return EvidenceQuery(sql, params, "map", "every map behind this number", kind, subject_id)
 
 

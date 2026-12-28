@@ -188,3 +188,95 @@ def test_a_leaderboard_by_matches_counts_each_series_once(golden_db, question, w
     ranked = [r["matches"] for r in a.rows]
     assert ranked == sorted(ranked, reverse=True)
     assert "series played" in a.sentence["text"]
+
+
+# ---- the rows under an answer are the rows it was counted from (audit finding 5)
+
+@pytest.mark.parametrize("question, sides", [
+    ("Sugarfree map record against Zeruhh", ("sugarfree", "zeruhh")),
+    ("Sugarfree map record against Zeruhh in 2024", ("sugarfree", "zeruhh")),
+])
+def test_a_players_record_shows_the_maps_without_stats_it_counts(golden_db, question, sides):
+    a = _ok(golden_db, question)
+    row, shown = a.rows[0], a.evidence["rows"]
+    assert (row["maps"], row["map_wins"], row["map_losses"]) == (
+        len(shown), sum(r["result"] == "won" for r in shown), sum(r["result"] == "lost" for r in shown))
+    assert len({(r["match_id"], r["round_number"]) for r in shown}) == len(shown)
+    for r in shown:
+        assert (r["score"] > r["opponent_score"]) == (r["result"] == "won"), r
+        assert ("liquipedia.net" in r["match_url"]) == r["match_id"].startswith("lp:"), r
+    assert any(r["eliminations"] is None for r in shown), "no map without stats would prove nothing"
+
+
+def test_an_org_and_a_player_see_the_same_maps_from_each_side(golden_db):
+    pair = _one_row(golden_db, """SELECT player_id, opponent_org_key AS org, count(*) AS maps FROM fact_player_map_results
+                                   WHERE opponent_org_key NOT LIKE 'team:%%' AND player_id NOT LIKE 'lp:%%'
+                                   GROUP BY 1, 2 HAVING bool_or(lineup_source = 'series') ORDER BY 3 DESC, 1, 2 LIMIT 1""")
+    for question in (f"player:{pair['player_id']} map record against org:{pair['org']}",
+                     f"org:{pair['org']} map record against player:{pair['player_id']}"):
+        a = _ok(golden_db, question)
+        assert a.rows[0]["maps"] == a.evidence["total_rows"] == pair["maps"], question
+
+
+@pytest.mark.parametrize("question, where", [
+    ("most eliminations for a partner team player", "{group}"),
+    ("most healing by a partner team support", "{group} AND f.role = 'Support'"),
+    ("tank with the most eliminations", "f.role = 'Tank'"),
+    ("most eliminations for a Twisted Minds player", "f.display_name = 'Twisted Minds'"),
+])
+def test_a_ranked_players_rows_are_cut_like_the_ranking(golden_db, question, where):
+    a = _ok(golden_db, question)
+    group = ("EXISTS (SELECT 1 FROM team_group_members g WHERE g.group_key = 'partner' AND g.season = f.season "
+             "AND g.org_key = f.org_key)")
+    pid = a.evidence["expanded_for"]["id"]
+    want = _one_row(golden_db, "SELECT count(*) AS n FROM fact_player_maps f WHERE f.player_id = %s AND " + where.format(group=group), pid)["n"]
+    assert a.evidence["total_rows"] == want
+    assert sum(r["stat_value"] for r in a.evidence["rows"]) == a.rows[0]["total"]
+
+
+@pytest.mark.parametrize("question", ["partner team with the most series wins", "partner team with the most map wins"])
+def test_a_ranked_partner_teams_rows_are_cut_like_the_ranking(golden_db, question):
+    a = _ok(golden_db, question)
+    row, wins = a.rows[0], sum(r["result"] == "won" for r in a.evidence["rows"])
+    assert a.evidence["total_rows"] == (row["matches"] if a.evidence["grain"] == "series" else row["maps"])
+    assert wins == (row["wins"] if a.evidence["grain"] == "series" else row["map_wins"])
+
+
+def test_a_teams_stat_is_evidenced_by_the_maps_that_have_it(golden_db):
+    """It listed every series the team played, results-only ones too, under a number none of those went into."""
+    a = _ok(golden_db, "Twisted Minds eliminations")
+    want = _one_row(golden_db, """SELECT count(DISTINCT (match_id, round_number)) AS n, sum(eliminations) AS total
+                                   FROM fact_player_maps WHERE display_name = 'Twisted Minds'""")
+    assert a.rows[0]["total"] == want["total"]
+    assert (a.evidence["grain"], a.evidence["total_rows"]) == ("map", want["n"])
+
+
+def test_a_player_asked_how_many_matches_is_told_how_many(golden_db):
+    a = _ok(golden_db, "KSAA matches played")
+    n = _one_row(golden_db, "SELECT count(DISTINCT match_id) AS n FROM fact_player_maps WHERE player_id = %s",
+                 a.rows[0]["player_id"])["n"]
+    assert a.sentence["text"].startswith(f"KSAA has played {n} series")
+
+
+# ---- a question that cannot be answered as asked is refused, never answered as a different one
+
+@pytest.mark.parametrize("question", [
+    "Quartz eliminations for Twisted Minds", "how many eliminations did Quartz have for Twisted Minds",
+    "Quartz map win rate on Twisted Minds", "Quartz record with Twisted Minds",
+])
+def test_a_player_and_a_team_in_one_question_is_not_answered_for_one_of_them(golden_db, question):
+    a = ask(golden_db, question)
+    assert (a.status, a.code) == ("cannot_answer", "unsupported_question"), a.sentence
+    assert "quartz" in a.reason and "twisted minds" in a.reason
+
+
+@pytest.mark.parametrize("question", ["Twisted Minds K/D", "which team has the best K/D"])
+def test_a_teams_k_d_is_refused_not_answered_with_its_record(golden_db, question):
+    a = ask(golden_db, question)
+    assert (a.status, a.code) == ("cannot_answer", "unsupported_metric")
+
+
+@pytest.mark.parametrize("question", ["who has the best K/D", "best K/D for a Twisted Minds player", "Quartz K/D",
+                                      "most eliminations for Twisted Minds", "average damage per map for Quartz"])
+def test_the_questions_beside_those_still_answer(golden_db, question):
+    _ok(golden_db, question)

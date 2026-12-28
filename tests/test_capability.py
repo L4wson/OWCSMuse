@@ -32,6 +32,7 @@ def test_what_a_question_needs():
     assert needs(_q("who has the best K/D"), INFO) == "player_stats"
     assert needs(_q("Twisted Minds record"), INFO) == "series"
     assert needs(_q("Twisted Minds map record against Geekay Esports"), INFO) == "maps"
+    assert needs(_q("sugarfree map record against zeruhh"), INFO) == "maps"      # counts every map played, stats or not
 
 
 def test_korea_is_refused_as_results_only_not_as_missing_data():
@@ -63,6 +64,13 @@ def test_a_mixed_slice_names_the_part_it_cannot_rank():
     assert isinstance(v, Validated), v
     assert v.results_only_parts == ["Dreamhack Dallas 2025"]
     assert any("results only for Dreamhack Dallas 2025" in n for n in v.notes)
+
+
+def test_a_players_map_record_does_not_disown_the_results_only_maps_it_counts():
+    q = _q("sugarfree map record against zeruhh").model_copy(update={"entity": "player"})     # as resolving the names does
+    assert q.intent == "versus"
+    v = validate(q, INFO)
+    assert isinstance(v, Validated) and not v.notes and not v.results_only_parts
 
 
 def test_a_slice_with_stats_everywhere_carries_no_note():

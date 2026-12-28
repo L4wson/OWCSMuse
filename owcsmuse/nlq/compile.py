@@ -88,10 +88,13 @@ def _primary_role(clauses: list, role: Optional[str]) -> None:
 def _group(clauses: list[str], params: list[Any], alias: str, group: Optional[str]) -> None:
     """Rows of a team in the group in the row's own season (043): partner status changes year to year. Every shape a
     group can restrict - team records, team stats, player stats and records - reads it here, so none ignores it (a
-    player leaderboard and the team-stat leaderboard did, while the answer's note said 'partner teams only')."""
+    player leaderboard and the team-stat leaderboard did, while the answer's note said 'partner teams only').
+
+    The members are read once, as an array: as an EXISTS the view was resolved again for the rows it was tested on, and
+    "most healing by a partner team support" took 3.4 s against 0.5 s."""
     if group:
-        clauses.append(f"EXISTS (SELECT 1 FROM team_group_members g WHERE g.group_key = %s AND g.season = {alias}.season"
-                       f" AND g.org_key = {alias}.org_key)")
+        clauses.append(f"{alias}.season || ':' || {alias}.org_key = ANY (ARRAY(SELECT g.season || ':' || g.org_key "
+                       "FROM team_group_members g WHERE g.group_key = %s))")
         params.append(group)
 
 
