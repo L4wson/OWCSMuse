@@ -6,6 +6,8 @@ import QuestionBar from "./components/QuestionBar.jsx";
 import Result from "./components/Result.jsx";
 import Suggestions from "./components/Suggestions.jsx";
 import { ErrorState, Loading } from "./components/States.jsx";
+import GridEntry from "./grid/GridEntry.jsx";
+import GridPage from "./grid/GridPage.jsx";
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -17,6 +19,30 @@ const DEFAULT_PAGE_SIZE = 25;
 // one place that decides which text the search box is allowed to show.
 const ID_TOKEN = /\b(?:player|team|org):[A-Za-z0-9._-]+/;
 const displayable = (text) => (typeof text === "string" && !ID_TOKEN.test(text) ? text : undefined);
+
+// OWCS Grid is always reachable at /grid, and Muse points at it by default: a link in the masthead and one line
+// under the landing page's question box. A build that sets VITE_GRID_NAV=false (web/.env.example) hides both,
+// leaving Grid reachable only by its direct link.
+const GRID_NAV = import.meta.env?.VITE_GRID_NAV !== "false";
+
+// A question asked by id, as a link from OWCS Grid asks it ("player:<id> record"), in words: each id replaced by
+// the name the service resolved it to. Undefined unless every id in it was resolved: half a translation would
+// still show an id.
+function namedQuestion(text, entities) {
+  if (typeof text !== "string") return undefined;
+  const names = new Map(
+    Object.values(entities ?? {})
+      .filter((entity) => entity?.entity_id && entity?.current_name)
+      .map((entity) => [String(entity.entity_id).toLowerCase(), entity.current_name]),
+  );
+  let complete = true;
+  const named = text.replace(new RegExp(ID_TOKEN.source, "g"), (token) => {
+    const name = names.get(token.slice(token.indexOf(":") + 1).toLowerCase());
+    if (!name) complete = false;
+    return name ?? token;
+  });
+  return complete && named !== text ? named : undefined;
+}
 
 export default function App() {
   const [route, navigate] = useRoute();
@@ -30,19 +56,23 @@ export default function App() {
   const inFlight = useRef(null);
   const retry = useRef(null); // whatever was being loaded last: a question, a shared link, a page of rows
 
-  // Examples come from the service so they always have data behind them.
+  const onGrid = route.name === "grid";
+
+  // Examples come from the service so they always have data behind them. The Grid page shows none, so a visitor
+  // who only plays the grid never costs the service that query.
   useEffect(() => {
+    if (onGrid) return undefined;
     const controller = new AbortController();
     getSuggestions({ signal: controller.signal })
       .then(setSuggestions)
       .catch(() => setSuggestions(null)); // examples are a nicety, never an error state
     return () => controller.abort();
-  }, []);
+  }, [onGrid]);
 
   const load = useCallback(
-    async (run, { question: asked, keepPhase = false, toLink = false } = {}) => {
+    async (run, { question: asked, keepPhase = false, nameIds = false, toLink = null } = {}) => {
       inFlight.current?.abort();
-      retry.current = () => load(run, { question: asked, toLink });
+      retry.current = () => load(run, { question: asked, nameIds, toLink });
       const controller = new AbortController();
       inFlight.current = controller;
       if (!keepPhase) setPhase("loading");
@@ -58,9 +88,14 @@ export default function App() {
         // back is itself human-readable; otherwise leave whatever is showing.
         const echoed = displayable(payload.question);
         if (echoed !== undefined) setQuestion(echoed);
+        else if (nameIds) {
+          // a prefilled question by id: nobody typed it, so the box would be empty. Show it by name instead.
+          const named = namedQuestion(payload.question ?? asked, payload.entities);
+          if (named !== undefined) setQuestion(named);
+        }
         setPhase("ready");
         // No link when the service saved none: the address must not go on naming the question before this one.
-        if (toLink) navigate(payload.slug ? `/q/${payload.slug}` : "/");
+        if (toLink) navigate(payload.slug ? `/q/${payload.slug}` : "/", { replace: toLink === "replace" });
         return payload;
       } catch (thrown) {
         if (thrown instanceof ApiError && thrown.kind === "aborted") return null;
@@ -74,27 +109,16 @@ export default function App() {
 
   const runQuestion = useCallback(
     (text) =>
-      load((signal) => askApi({ question: text, pageSize: sizeRef.current, signal }), { question: text, toLink: true }),
+      load((signal) => askApi({ question: text, pageSize: sizeRef.current, signal }), { question: text, toLink: "push" }),
     [load],
   );
 
-  const reset = useCallback(() => {
-    inFlight.current?.abort();
-    setAnswer(null);
-    setQuestion("");
-    setError(null);
-    setPhase("idle");
-  }, []);
-
-  // A slug in the URL is the question; the answer is always recomputed. Back to "/" is the landing page again, unless
-  // "/" is where an answer without a link has just been put.
+  // A slug in the URL is the question; the answer is always recomputed.
   useEffect(() => {
-    if (route.name !== "query") {
-      if (!answer || answer.slug) reset();
-      return;
-    }
+    if (route.name !== "query") return;
     if (answer?.slug === route.slug && phase === "ready") return;
-    load((signal) => askSlug(route.slug, { pageSize: sizeRef.current, signal }));
+    // a shared link can be a question asked by id (one opened from OWCS Grid): show it by name, as the prefill does
+    load((signal) => askSlug(route.slug, { pageSize: sizeRef.current, signal }), { nameIds: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.name, route.slug]);
 
@@ -129,6 +153,37 @@ export default function App() {
   );
   const onExpand = useCallback((id) => reload({ page: 1, evidenceFor: id }), [reload]);
 
+  // The landing page holds no answer. Whatever brings it back - the wordmark, Back, a retry with nothing to
+  // retry - also cancels the question in flight, so an answer that arrives afterwards is dropped rather than
+  // shown (or navigated to) on top of the page the reader chose.
+  const reset = useCallback(() => {
+    inFlight.current?.abort();
+    inFlight.current = null;
+    setAnswer(null);
+    setQuestion("");
+    setError(null);
+    setPhase("idle");
+  }, []);
+
+  // ...unless "/" is where an answer without a link has just been put.
+  useEffect(() => {
+    if (route.name === "home" && (!answer || answer.slug)) reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.name, reset]);
+
+  // A prefilled question (/?q=...), as a link from elsewhere can carry: asked exactly as if it had been typed and
+  // submitted. It runs after the reset above, and the answer's /q/<slug> replaces this entry in the history, so
+  // Back leaves the site instead of landing here and asking again.
+  const prefilled = route.name === "home" ? new URLSearchParams(window.location.search).get("q")?.trim() || null : null;
+  useEffect(() => {
+    if (!prefilled) return;
+    load((signal) => askApi({ question: prefilled, pageSize: sizeRef.current, signal }), {
+      question: prefilled,
+      nameIds: true,
+      toLink: "replace",
+    });
+  }, [prefilled, load]);
+
   const goHome = useCallback(() => {
     reset();
     navigate("/");
@@ -143,12 +198,20 @@ export default function App() {
           OWCS Muse
         </button>
         <span className="beta-tag">beta</span>
+        {GRID_NAV && !onGrid ? (
+          <button type="button" className="masthead-link" onClick={() => navigate("/grid")} data-testid="grid-nav">
+            Daily Grid
+          </button>
+        ) : null}
       </header>
 
       <main>
-        {showLanding ? (
+        {onGrid ? (
+          <GridPage route={route} navigate={navigate} />
+        ) : showLanding ? (
           <div className="landing">
             <QuestionBar onSubmit={runQuestion} autoFocus busy={phase === "loading"} />
+            {GRID_NAV ? <GridEntry navigate={navigate} /> : null}
             <Suggestions suggestions={suggestions} onAsk={runQuestion} />
           </div>
         ) : (
@@ -177,7 +240,8 @@ export default function App() {
                   onPageSize={onPageSize}
                   onExpand={onExpand}
                 />
-                <ShareLine slug={answer.slug} />
+                {/* keyed: "copied" belongs to one link, and a new answer's link has not been copied */}
+                <ShareLine key={answer.slug} slug={answer.slug} />
               </div>
             ) : null}
           </>

@@ -236,6 +236,8 @@ class Crawler:
             with self.conn.cursor() as cur:
                 # Every history item is archived, but one INSERT per item is a round trip
                 # per item against a remote pooler; batch them first.
+                # Each item carries its own classification: a championship row is created from the item that
+                # names it, never from whichever item the classifying loop happened to end on.
                 batch: list[tuple[dict[str, Any], MatchRecord, Classification]] = []
                 for it in seen.values():
                     rec = parse_history_item(it)
