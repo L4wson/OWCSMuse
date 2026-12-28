@@ -28,6 +28,7 @@ export default function App() {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const sizeRef = useRef(DEFAULT_PAGE_SIZE); // read inside callbacks that must not re-create on a change
   const inFlight = useRef(null);
+  const retry = useRef(null); // whatever was being loaded last: a question, a shared link, a page of rows
 
   // Examples come from the service so they always have data behind them.
   useEffect(() => {
@@ -39,8 +40,9 @@ export default function App() {
   }, []);
 
   const load = useCallback(
-    async (run, { question: asked, keepPhase = false } = {}) => {
+    async (run, { question: asked, keepPhase = false, toLink = false } = {}) => {
       inFlight.current?.abort();
+      retry.current = () => load(run, { question: asked, toLink });
       const controller = new AbortController();
       inFlight.current = controller;
       if (!keepPhase) setPhase("loading");
@@ -57,6 +59,8 @@ export default function App() {
         const echoed = displayable(payload.question);
         if (echoed !== undefined) setQuestion(echoed);
         setPhase("ready");
+        // No link when the service saved none: the address must not go on naming the question before this one.
+        if (toLink) navigate(payload.slug ? `/q/${payload.slug}` : "/");
         return payload;
       } catch (thrown) {
         if (thrown instanceof ApiError && thrown.kind === "aborted") return null;
@@ -65,22 +69,30 @@ export default function App() {
         return null;
       }
     },
-    [],
+    [navigate],
   );
 
   const runQuestion = useCallback(
-    async (text) => {
-      const payload = await load((signal) => askApi({ question: text, pageSize: sizeRef.current, signal }), {
-        question: text,
-      });
-      if (payload?.slug) navigate(`/q/${payload.slug}`);
-    },
-    [load, navigate],
+    (text) =>
+      load((signal) => askApi({ question: text, pageSize: sizeRef.current, signal }), { question: text, toLink: true }),
+    [load],
   );
 
-  // A slug in the URL is the question; the answer is always recomputed.
+  const reset = useCallback(() => {
+    inFlight.current?.abort();
+    setAnswer(null);
+    setQuestion("");
+    setError(null);
+    setPhase("idle");
+  }, []);
+
+  // A slug in the URL is the question; the answer is always recomputed. Back to "/" is the landing page again, unless
+  // "/" is where an answer without a link has just been put.
   useEffect(() => {
-    if (route.name !== "query") return;
+    if (route.name !== "query") {
+      if (!answer || answer.slug) reset();
+      return;
+    }
     if (answer?.slug === route.slug && phase === "ready") return;
     load((signal) => askSlug(route.slug, { pageSize: sizeRef.current, signal }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,12 +130,9 @@ export default function App() {
   const onExpand = useCallback((id) => reload({ page: 1, evidenceFor: id }), [reload]);
 
   const goHome = useCallback(() => {
-    setAnswer(null);
-    setQuestion("");
-    setError(null);
-    setPhase("idle");
+    reset();
     navigate("/");
-  }, [navigate]);
+  }, [reset, navigate]);
 
   const showLanding = route.name === "home" && phase === "idle";
 
@@ -154,7 +163,7 @@ export default function App() {
               </p>
             ) : null}
             {phase === "error" ? (
-              <ErrorState error={error} onRetry={() => (question ? runQuestion(question) : goHome())} onHome={goHome} />
+              <ErrorState error={error} onRetry={() => retry.current?.()} onHome={goHome} />
             ) : null}
             {answer && phase !== "error" ? (
               <div className={phase === "loading" ? "result-stale" : undefined} aria-busy={phase === "loading" || undefined}>

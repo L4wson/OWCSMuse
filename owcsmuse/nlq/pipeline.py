@@ -35,6 +35,10 @@ ACCEPT_SCORE = 0.9
 CLEAR_MARGIN = 0.15
 
 
+class ParserUnavailable(RuntimeError):
+    """The Claude-backed parser was asked for by name and cannot run here: no SDK, no credentials, no network."""
+
+
 @dataclass
 class Answer:
     status: str                     # ok | clarify | cannot_answer
@@ -816,7 +820,7 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
             used = "llm"
         except Exception as exc:  # missing SDK / key / network: fall back to rules in auto mode
             if parser == "llm":
-                raise
+                raise ParserUnavailable(f"parser 'llm' is not available: {type(exc).__name__}") from exc
             log_event(log, logging.WARNING, "llm_parser_unavailable", error=str(exc)[:200])
     if parsed is None:
         parsed = parse_question(question, known_names(conn))

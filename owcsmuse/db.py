@@ -28,16 +28,24 @@ def _check_ident(schema: str) -> str:
     return schema
 
 
-def connect(database_url: str, autocommit: bool = False, schema: str = "public") -> psycopg.Connection:
+def connect(database_url: str, autocommit: bool = False, schema: str = "public",
+            connect_timeout: Optional[int] = None, statement_timeout_seconds: Optional[float] = None) -> psycopg.Connection:
     """Open a connection with search_path pinned to `schema` for the whole session.
 
     Pinning explicitly (rather than relying on the server default of
     "$user", public) keeps every unqualified table name in our SQL inside one
     known schema. On Supabase that is `public`; the integration tests use a
     scratch schema.
+
+    The API passes both timeouts, so a stalled database or a refresh's lock cannot hold its few connections for good.
+    The CLI passes neither: a refresh or a migration may run for minutes. It resets the statement timeout instead,
+    since a pooler may hand it a server session the API has just used.
     """
-    conn = psycopg.connect(database_url, row_factory=dict_row, autocommit=autocommit)
+    extra = {} if connect_timeout is None else {"connect_timeout": connect_timeout}
+    conn = psycopg.connect(database_url, row_factory=dict_row, autocommit=autocommit, **extra)
     conn.execute(f"SET search_path TO {_check_ident(schema)}")
+    conn.execute("RESET statement_timeout" if statement_timeout_seconds is None
+                 else f"SET statement_timeout = {int(statement_timeout_seconds * 1000)}")
     if not autocommit:
         conn.commit()
     return conn

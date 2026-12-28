@@ -38,7 +38,7 @@ from .limitations import LIMITATIONS
 from .log import get_logger, log_event
 from .nlq.columns import describe as describe_columns
 from .nlq.evidence import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
-from .nlq.pipeline import Answer, ask
+from .nlq.pipeline import Answer, ParserUnavailable, ask
 from .nlq.validate import SchemaInfo
 from .throttle import BUSY_MESSAGE, Throttle, client_key, rate_limited_message
 from .web import describe_parse_change, load_question, remember_question, slug_for, suggestions
@@ -76,16 +76,31 @@ class ConnectionPool:
         self._lock = threading.Lock()
 
     def _new(self) -> psycopg.Connection:
-        return connect(self.settings.database_url, schema=self.settings.db_schema)
+        return connect(self.settings.database_url, schema=self.settings.db_schema,
+                       connect_timeout=self.settings.api_db_connect_timeout_seconds,
+                       statement_timeout_seconds=self.settings.api_db_statement_timeout_seconds)
+
+    def _checkout(self) -> psycopg.Connection:
+        """An idle connection that still answers, or a new one. When the pooler restarts every idle connection dies at
+        once, and handing them out as they were failed one question for each."""
+        while True:
+            with self._lock:
+                conn = self._free.pop() if self._free else None
+            if conn is None:
+                return self._new()
+            try:
+                conn.execute("SELECT 1")
+                conn.commit()
+                return conn
+            except psycopg.Error:
+                conn.close()
 
     @contextmanager
     def connection(self, wait_seconds: Optional[float] = None) -> Iterator[psycopg.Connection]:
         if not self._slots.acquire(timeout=self.wait_seconds if wait_seconds is None else wait_seconds):
             raise PoolBusy()
         try:
-            with self._lock:
-                conn = self._free.pop() if self._free else None
-            conn = conn or self._new()
+            conn = self._checkout()
         except BaseException:
             self._slots.release()
             raise
@@ -145,14 +160,18 @@ class _Cached:
 
 # ---------------------------------------------------------------- request model
 
+# Postgres text cannot hold a NUL, so one in any of these would fail in the first query it reached.
+NO_NUL = r"^[^\x00]*$"
+
+
 class AskRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    question: str = Field(min_length=1, max_length=MAX_QUESTION_LENGTH)
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_LENGTH, pattern=NO_NUL)
     parser: Literal["rules", "llm", "auto"] = "rules"
     page: int = Field(default=1, ge=1, le=10_000)
     page_size: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
-    evidence_for: Optional[str] = Field(default=None, max_length=200)
+    evidence_for: Optional[str] = Field(default=None, max_length=200, pattern=NO_NUL)
     with_evidence: bool = True
 
 
@@ -172,17 +191,18 @@ def json_safe(value: Any) -> Any:
     return value
 
 
-def answer_payload(answer: Answer, slug: str) -> dict[str, Any]:
+def answer_payload(answer: Answer, slug: Optional[str]) -> dict[str, Any]:
     """One JSON shape for every answer, whatever its status.
 
     The aggregate is the claim, `evidence` holds the rows that produce it, and
     `query` echoes the structured object the question parsed to - so a client can
-    show what was understood without guessing.
+    show what was understood without guessing. `slug` and `url` are null when no
+    link was saved (web.MAX_NEW_LINKS_PER_DAY).
     """
     rows = json_safe(answer.rows or [])
     return json_safe({
         "slug": slug,
-        "url": f"/query/{slug}",
+        "url": f"/query/{slug}" if slug else None,
         "status": answer.status,
         "question": answer.question,
         "sentence": answer.sentence,
@@ -249,6 +269,17 @@ def create_app(settings: Optional[Settings] = None, pool: Optional[ConnectionPoo
         return JSONResponse(status_code=503, headers={"Retry-After": "5"},
                             content={"detail": BUSY_MESSAGE, "reason": "busy", "retry_after": 5})
 
+    @app.exception_handler(ParserUnavailable)
+    async def _no_parser(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": f"{exc}; ask with parser 'rules'"})
+
+    @app.exception_handler(Exception)
+    async def _failed(request: Request, exc: Exception) -> JSONResponse:
+        """A 500 is sent from outside the CORS middleware, so it carries the header itself: without it a browser hides
+        the response from the app, which then says it could not reach the service."""
+        return JSONResponse(status_code=500, headers={"Access-Control-Allow-Origin": "*"},
+                            content={"detail": "internal error"})
+
     app.state.pool = pool
     app.state.settings = settings
     throttle = Throttle(settings.api_rate_burst, settings.api_rate_per_minute)
@@ -287,10 +318,16 @@ def create_app(settings: Optional[Settings] = None, pool: Optional[ConnectionPoo
         except Exception as exc:
             # Background tasks do not run when the handler raises, so a failure
             # is logged here, before the error response - and an error is the
-            # row most worth having. Not when the connection itself broke: the
-            # database is down, and a fresh connect would only delay the 503.
+            # row most worth having. On the connection this request already holds:
+            # asking the pool for a second one could wait on requests that are
+            # waiting for the same thing. Not when it broke: the database is down.
             if not (conn.closed or conn.broken):
-                _log_query(querylog.row_for(question, source, round((time.perf_counter() - t0) * 1000), error=exc))
+                try:
+                    conn.rollback()
+                    querylog.record(conn, querylog.row_for(question, source, round((time.perf_counter() - t0) * 1000),
+                                                           error=exc))
+                except psycopg.Error:
+                    log_event(log, logging.WARNING, "query_log_not_written", status="error", exc_info=True)
             raise
         latency_ms = round((time.perf_counter() - t0) * 1000)
         # After the response is sent: the log write costs the asker no time, and
@@ -343,19 +380,20 @@ def create_app(settings: Optional[Settings] = None, pool: Optional[ConnectionPoo
 
     @app.get("/query/{slug}", summary="a shared question, re-run against current data", dependencies=[Depends(per_client)])
     def get_query(
-        slug: str = Path(min_length=4, max_length=64),
+        slug: str = Path(min_length=4, max_length=64, pattern=NO_NUL),
         page: int = Query(default=1, ge=1, le=10_000),
         page_size: int = Query(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
-        evidence_for: Optional[str] = Query(default=None, max_length=200),
+        evidence_for: Optional[str] = Query(default=None, max_length=200, pattern=NO_NUL),
         *,
         tasks: BackgroundTasks,
         pool: ConnectionPool = Depends(get_pool),
     ) -> dict[str, Any]:
         with pool.connection() as conn:
             saved = load_question(conn, slug)
-            if not saved:
-                raise HTTPException(status_code=404, detail=f"no question is saved under '{slug}'")
-            payload = _answer(conn, saved.question, saved.parser, page, page_size, evidence_for, True, tasks, "shared")
+            payload = saved and _answer(conn, saved.question, saved.parser, page, page_size, evidence_for, True, tasks,
+                                        "shared")
+        if not saved:       # outside the block: raising inside it closes the connection, which did nothing wrong
+            raise HTTPException(status_code=404, detail=f"no question is saved under '{slug}'")
         changes = describe_parse_change(saved.structured_query, payload.get("query"))
         payload["shared"] = {
             "times_asked": saved.times_asked,
