@@ -183,11 +183,13 @@ class FaceitClient:
 
             status = resp.status_code
             last_status, last_body = status, payload if payload is not None else body_text
-            if status == 200:
+            if status == 200 and isinstance(payload, dict):
                 return FetchResult(endpoint, params, status, payload, raw_id, fetched_at)
             if status == 404:
                 raise FaceitNotFound(status, endpoint, last_body)
-            if status == 429 or status >= 500:
+            # a 200 that is not a JSON object (an edge's HTML page, a cut-off body) is a failed request like a 5xx: taken
+            # as an answer it read as an empty page, so a listing looked complete
+            if status in (200, 429) or status >= 500:
                 if attempt + 1 >= max_attempts:
                     break
                 delay = self._backoff(attempt)
@@ -220,7 +222,7 @@ class FaceitClient:
             q = dict(params or {})
             q.update({"offset": offset, "limit": limit})
             res = self.get(endpoint, q, championship_id=championship_id)
-            items = (res.payload or {}).get("items") or []
+            items = res.payload.get("items") or []
             yield res, items
             if len(items) < limit:
                 return

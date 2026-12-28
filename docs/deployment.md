@@ -82,6 +82,10 @@ answers with a bare proxy error rather than a message.
   nightly ingest alike. A request waits up to 10 s (`OWCS_API_DB_WAIT_SECONDS`) for a connection and is then told
   "OWCS Muse is busy answering other questions right now" (`503`, `reason: busy`, `Retry-After: 5`); the app says
   busy, not that the database is down.
+- **No connection is held for good**: connecting is given 10 s (`OWCS_API_DB_CONNECT_TIMEOUT_SECONDS`) and one
+  statement 15 s, time spent behind a refresh's lock included (`OWCS_API_DB_STATEMENT_TIMEOUT_SECONDS`); past either the
+  answer is a `503`. The CLI has neither limit. An idle connection is checked before it is handed out, and replaced if
+  the pooler has dropped it.
 - **`/healthz` never waits for a connection.** All of them in use is `200` with `busy: true`: Fly restarts a machine
   that fails its check, and a burst of questions must not become an outage.
 
@@ -124,8 +128,9 @@ Steps marked **[browser]** need an account or a web console; **[command]** steps
 ### Deploying on merge
 
 `.github/workflows/deploy.yml` deploys the API to Fly after **CI passes on a push to `main`**: it is triggered by
-the CI workflow finishing (`workflow_run`), runs only when that run succeeded and was a push, and deploys exactly the
-commit CI tested. Pull requests never deploy; one deploy runs at a time.
+the CI workflow finishing (`workflow_run`), runs only when that run succeeded and was a push, and deploys the newest
+commit of `main` that CI has passed, so two pushes finishing CI out of order cannot leave the older one live. Pull
+requests never deploy; one deploy runs at a time.
 
 - **Secret:** `FLY_API_TOKEN` (repository secret). Generate a deploy token scoped to the app with
   `fly tokens create deploy -a owcsmuse-api` (optionally `-x 8760h` for a one-year expiry), then

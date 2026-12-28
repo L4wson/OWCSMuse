@@ -215,7 +215,9 @@ def needs(q: StructuredQuery, info: SchemaInfo) -> str:
     """What a question needs from its slice: 'player_stats', 'maps' or 'series'."""
     if q.metric and q.metric in info.stat_keys:
         return "player_stats"
-    if q.metric == "kd_ratio" or (q.entity == "player" and q.intent in ("leaderboard", "entity_stat", "map_stats", "versus")):
+    if q.intent == "versus":
+        return "maps"            # a player's record too: it counts every map played, with stats or without (045)
+    if q.metric == "kd_ratio" or (q.entity == "player" and q.intent in ("leaderboard", "entity_stat", "map_stats")):
         return "player_stats"
     if q.intent in ("versus", "map_stats", "season_compare") or (q.metric or "").startswith("map"):
         return "maps"
@@ -429,6 +431,11 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
         if len(matches) > 1:
             notes.append(f"'{f.championship}' matched {len(matches)} tournaments; results cover all of them: "
                          + "; ".join(n for _, n in matches)[:300])
+
+    # --- K/D is a player's number: asked of teams it ranked them by maps or series and answered ok
+    if q.metric == "kd_ratio" and q.entity == "team" and q.intent in ("leaderboard", "entity_stat", "team_record"):
+        return Unanswerable(code="unsupported_metric", reason="K/D is worked out per player, not for a team as a whole",
+                            suggestions=["Try `who has the best K/D`, or add a team: `best K/D for a Twisted Minds player`."])
 
     # --- role
     # Role is recorded per player per map (match_players.role), not per player:

@@ -20,6 +20,9 @@ from .log import get_logger, log_event
 log = get_logger("owcsmuse.web")
 
 SLUG_LENGTH = 12
+# New links saved in any 24 hours, everyone together. The beta's first month asked 582 questions; without a ceiling one
+# client asking a different question every two seconds adds some 60 MB a day to a 500 MB database.
+MAX_NEW_LINKS_PER_DAY = 2000
 _SPACES = re.compile(r"\s+")
 
 
@@ -47,23 +50,35 @@ class SavedQuery:
 
 
 def remember_question(conn: psycopg.Connection, question: str, parser: str = "rules",
-                      structured_query: Optional[dict] = None) -> str:
-    """Record the question behind a slug. Answers are never cached, only the question."""
+                      structured_query: Optional[dict] = None, max_new_per_day: int = MAX_NEW_LINKS_PER_DAY) -> Optional[str]:
+    """Record the question behind a slug. Answers are never cached, only the question.
+
+    None when the day's allowance of new links is used up: the answer then goes out without a link, rather than with one
+    that leads nowhere. A question already saved keeps its link whatever the allowance.
+    """
     slug = slug_for(question, parser)
     try:
         with conn.cursor() as cur:
             cur.execute(
                 """
                 INSERT INTO saved_queries (slug, question, parser, structured_query)
-                VALUES (%s, %s, %s, %s)
+                SELECT %s, %s, %s, %s::jsonb
+                 WHERE EXISTS (SELECT 1 FROM saved_queries WHERE slug = %s)
+                    OR (SELECT count(*) FROM saved_queries
+                         WHERE last_asked_at > now() - interval '1 day' AND created_at > now() - interval '1 day') < %s
                 ON CONFLICT (slug) DO UPDATE
                    SET last_asked_at = now(),
                        times_asked = saved_queries.times_asked + 1,
                        structured_query = COALESCE(EXCLUDED.structured_query, saved_queries.structured_query)
                 """,
-                (slug, question.strip(), parser, psycopg.types.json.Jsonb(structured_query) if structured_query else None),
+                (slug, question.strip(), parser, psycopg.types.json.Jsonb(structured_query) if structured_query else None,
+                 slug, max_new_per_day),
             )
+            saved = cur.rowcount == 1
         conn.commit()
+        if not saved:
+            log_event(log, logging.WARNING, "daily_links_used_up", limit=max_new_per_day)
+            return None
     except Exception:
         conn.rollback()
         # A link that could not be recorded must not fail the answer it belongs to.

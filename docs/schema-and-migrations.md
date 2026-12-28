@@ -107,8 +107,8 @@ Which states each command picks up again:
 
 | command | re-selects |
 | --- | --- |
-| `detail` / `backfill` | `stub` (and `detail_fetched`, below) |
-| `detail --include-failed` | also `failed` and `result_only`: a stats 404 is sometimes temporary, and a retry that finds stats completes the match |
+| `detail` / `backfill` | `stub` (and `detail_fetched`, below), and for 7 days after the match `failed` and `result_only` |
+| `detail --include-failed` | every `failed` and `result_only`, however old: a stats 404 is sometimes temporary, and a retry that finds stats completes the match |
 | `detail --refresh` | also `complete` and `skipped` |
 | `reprocess` (stored payloads, no FACEIT) | `stub`, `detail_fetched`, `complete`, `skipped`, `failed`. **Never `result_only`**, on purpose: such a match has no stored stats payload (FACEIT answered 404 and `RawPayloadStore.latest` keeps only 200s), so re-applying it reports "no stored stats payload", which is not a 404, and the match would become `failed`, dropping its series from every record (87 matches in production on 2026-11-08). Only a live retry can change it: `detail --include-failed`. `test_reprocess_leaves_a_result_only_match_holding_its_result` holds this. |
 

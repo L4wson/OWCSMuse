@@ -61,6 +61,8 @@ def test_a_row_carries_nothing_about_the_asker():
 # ---------------------------------------------------------------- record
 
 class FakeCursor:
+    rowcount = 1
+
     def __init__(self, conn):
         self.conn = conn
 
@@ -179,6 +181,42 @@ def test_an_exception_is_logged_before_the_error_goes_out(app_with):
     assert params[3] == "error" and params[4] == "RuntimeError"
 
 
+def test_an_internal_error_reaches_the_browser_as_an_error_not_as_no_answer(app_with):
+    """Without the CORS header the browser hides the 500, and the app says it could not reach the service."""
+    client, _ = app_with(RuntimeError("compiler bug"))
+    r = client.post("/ask", json={"question": "q"}, headers={"Origin": "https://example.test"})
+    assert r.status_code == 500 and r.headers["access-control-allow-origin"] == "*"
+    assert "compiler bug" not in r.text
+
+
+def test_an_answer_without_a_link_says_so(app_with, monkeypatch):
+    client, _ = app_with(Answer(status="ok", question="q", rows=[{}]))
+    monkeypatch.setattr(api, "remember_question", lambda conn, q, p, s: None)
+    body = client.post("/ask", json={"question": "q"}).json()
+    assert body["status"] == "ok" and body["slug"] is None and body["url"] is None
+
+
+@pytest.mark.parametrize("body", [{"question": "KSAA\x00 eliminations"}, {"question": "KSAA", "evidence_for": "a\x00b"}])
+def test_a_nul_is_a_malformed_request_not_a_failed_query(app_with, body):
+    client, pool = app_with(Answer(status="ok", question="q", rows=[{}]))
+    assert client.post("/ask", json=body).status_code == 422
+    assert client.get("/query/abcd%00ef").status_code == 422
+    assert client.get("/query/abcdef", params={"evidence_for": "a\x00b"}).status_code == 422
+    assert pool.conn.executed == []
+
+
+def test_the_optional_parser_missing_is_the_requests_problem_not_a_500(app_with, monkeypatch):
+    from owcsmuse.nlq import llm_parser, pipeline
+
+    def no_sdk(question):
+        raise ImportError("No module named 'anthropic'")
+    client, _ = app_with(Answer(status="ok", question="q", rows=[{}]))
+    monkeypatch.setattr(llm_parser, "parse_with_claude", no_sdk)
+    monkeypatch.setattr(api, "ask", pipeline.ask)
+    r = client.post("/ask", json={"question": "KSAA eliminations", "parser": "llm"})
+    assert r.status_code == 422 and "rules" in r.json()["detail"]
+
+
 def test_a_dead_database_is_not_logged_and_still_answers_503(app_with):
     import psycopg
     client, pool = app_with(psycopg.OperationalError("server closed the connection"))
@@ -268,3 +306,23 @@ def test_retention_keeps_failures_longer_than_answers(agg_db):
     with db.cursor() as cur:
         cur.execute("SELECT question FROM query_log ORDER BY question")
         assert [r["question"] for r in cur.fetchall()] == ["ok 10", "refusal 100"]
+
+
+def test_the_log_and_the_links_take_a_days_allowance_and_no_more(agg_db):
+    """Anyone may ask, and every question wrote two rows for good: the allowance is what bounds the tables."""
+    from owcsmuse.web import load_question, remember_question
+    db = agg_db
+    db.execute("DELETE FROM query_log")
+    db.execute("DELETE FROM saved_queries")
+    # yesterday's rows are no part of today's allowance
+    db.execute("INSERT INTO query_log (asked_at, source, question, status, latency_ms) VALUES (now() - interval '25 hours', 'ask', 'old', 'ok', 1)")
+    db.execute("INSERT INTO saved_queries (slug, question, created_at) VALUES ('old1', 'old', now() - interval '25 hours')")
+    db.commit()
+    row = row_for("q", "ask", 1, error=ValueError())
+    assert [querylog.record(db, row, max_per_day=2) for _ in range(3)] == [True, True, False]
+    slugs = [remember_question(db, f"question {i}", structured_query={"i": i}, max_new_per_day=2) for i in range(3)]
+    assert slugs[0] and slugs[1] and slugs[2] is None
+    # a question already saved keeps its link and its count, allowance or not
+    assert remember_question(db, "question 0", max_new_per_day=2) == slugs[0]
+    kept = load_question(db, slugs[0])
+    assert kept.times_asked == 2 and kept.structured_query == {"i": 0}

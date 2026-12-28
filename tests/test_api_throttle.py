@@ -133,3 +133,65 @@ def test_a_connection_that_failed_gives_its_slot_back(agg_db):
     with pool.connection() as conn:            # the one slot is free again
         assert conn.execute("SELECT 1 AS x").fetchone()["x"] == 1
     pool.close()
+
+
+# --------------------------------------------------------------------------- what a connection may cost everyone else
+
+def _logged(conn):
+    rows = conn.execute("SELECT question, status, reason_code FROM query_log ORDER BY id").fetchall()
+    conn.commit()
+    return [(r["question"], r["status"], r["reason_code"]) for r in rows]
+
+
+def test_idle_connections_that_died_are_replaced_not_handed_out(agg_db):
+    """The pooler restarting killed every idle connection, and each then failed one question."""
+    s = _settings(api_rate_burst=100)
+    pool = ConnectionPool(s, size=3)
+    with pool.connection() as a, pool.connection() as b, pool.connection() as c:
+        pids = [x.info.backend_pid for x in (a, b, c)]
+    assert len(pool._free) == 3
+    agg_db.execute("SELECT pg_terminate_backend(pid) FROM unnest(%s::int[]) pid", (pids,))
+    agg_db.commit()
+    with TestClient(create_app(s, pool), raise_server_exceptions=False) as client:
+        assert [client.get("/suggestions").status_code, client.get("/healthz").status_code,
+                client.post("/ask", json={"question": "Toronto Defiant record"}).status_code] == [200, 200, 200]
+
+
+def test_a_failed_question_is_logged_on_the_connection_it_already_holds(agg_db, monkeypatch):
+    """With every slot taken by failing questions, each waited out the whole queue for a second one."""
+    from owcsmuse import api
+
+    def broken(conn, question, **kw):
+        conn.execute("SELECT 1/0")
+    monkeypatch.setattr(api, "ask", broken)
+    agg_db.execute("DELETE FROM query_log")
+    agg_db.commit()
+    s = _settings(api_db_max_connections=1, api_db_wait_seconds=0)
+    with TestClient(create_app(s, ConnectionPool(s, size=1)), raise_server_exceptions=False) as client:
+        assert client.post("/ask", json={"question": "boom"}).status_code == 500
+    assert _logged(agg_db) == [("boom", "error", "DivisionByZero")]
+
+
+def test_an_unknown_link_does_not_cost_the_connection(agg_db):
+    s = _settings()
+    pool = ConnectionPool(s, size=1)
+    with TestClient(create_app(s, pool)) as client:
+        assert client.get("/healthz").status_code == 200
+        (held,) = pool._free
+        assert client.get("/query/notaslug1234").status_code == 404
+        assert pool._free == [held] and not held.closed
+
+
+def test_a_statement_that_hangs_is_cut_off_for_the_api_and_for_nobody_else(agg_db, monkeypatch):
+    from owcsmuse import api
+    from owcsmuse.db import connect
+    s = _settings(api_db_statement_timeout_seconds=0.2)
+    monkeypatch.setattr(api, "ask", lambda conn, question, **kw: conn.execute("SELECT pg_sleep(30)"))
+    with TestClient(create_app(s, ConnectionPool(s, size=1)), raise_server_exceptions=False) as client:
+        assert client.post("/ask", json={"question": "slow"}).status_code == 503
+    # the CLI's refresh and migrations run as long as they need
+    cli = connect(s.database_url, schema=s.db_schema)
+    try:
+        assert cli.execute("SHOW statement_timeout").fetchone()["statement_timeout"] == "0"
+    finally:
+        cli.close()

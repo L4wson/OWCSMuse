@@ -234,6 +234,12 @@ DELETE FROM query_log WHERE status = 'ok' AND asked_at < now() - interval '90 da
 DELETE FROM query_log WHERE asked_at < now() - interval '365 days';
 ```
 
+**A day's allowance.** Anyone may ask, so in any 24 hours at most 2,000 questions are logged
+(`querylog.MAX_ROWS_PER_DAY`) and 2,000 new links saved (`web.MAX_NEW_LINKS_PER_DAY`), everyone together: a few MB a
+day at worst, where one client asking a new question every two seconds used to add some 60 MB. Past it questions are
+still answered; the answer has `slug` and `url` null, and the app shows it without a link. A question already saved
+keeps its link. Saved links are never deleted.
+
 ### Suggestions
 
 Built from the warehouse, not hardcoded: the stat keys, teams and players in

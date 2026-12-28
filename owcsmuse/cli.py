@@ -761,6 +761,11 @@ def cmd_queries(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+# `detail` / `backfill` finished, but FACEIT would not serve some matches. Its own code, so the nightly can load the
+# rest of the night's data and fail at the end, where any other failure stops it (.github/workflows/ingest.yml).
+MATCHES_FAILED = 4
+
+
 def _run_phases(args: argparse.Namespace, settings: Settings, do_list: bool, do_detail: bool) -> int:
     raw_conn = connect(settings.database_url, autocommit=True, schema=settings.db_schema)
     conn = connect(settings.database_url, schema=settings.db_schema)
@@ -781,7 +786,7 @@ def _run_phases(args: argparse.Namespace, settings: Settings, do_list: bool, do_
         conn.close()
         raw_conn.close()
     _print(out)
-    return 0
+    return MATCHES_FAILED if out.get("detail", {}).get("failed") else 0
 
 
 def cmd_list(args: argparse.Namespace, settings: Settings) -> int:
@@ -1134,7 +1139,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--championship", action="append", help="restrict to championship id (repeatable)")
         if name != "list":
             sp.add_argument("--limit", type=int, help="max matches to process this run")
-            sp.add_argument("--include-failed", action="store_true", help="also retry matches in state 'failed' or 'result_only' (FACEIT had no map stats)")
+            sp.add_argument("--include-failed", action="store_true", help="retry every 'failed' and 'result_only' match, however old (a plain run retries the last week's)")
             sp.add_argument("--refresh", action="store_true", help="also re-fetch matches already complete/skipped")
         sp.set_defaults(func=func)
 

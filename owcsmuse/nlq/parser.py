@@ -464,6 +464,19 @@ def _find_subject(q: str) -> Optional[str]:
     return None
 
 
+def _player_for_team(body: str) -> Optional[tuple[str, str]]:
+    """The two names of "quartz [eliminations] for twisted minds", both ones the warehouse holds. A question about one
+    entity reads one name, so the other was dropped and the team's total answered for the player's."""
+    known, words = _KNOWN.get(), [w.strip(" ?.,!\"") for w in body.split()]
+    whole = f" {known_span(words, known) or ''} "        # a name can hold one of these words itself
+    for i, w in enumerate(words):
+        if w in ("for", "on", "with", "at") and f" {w} " not in whole:
+            a, b = known_span(words[:i], known), known_span(words[i + 1:], known)
+            if a and b and fold(a) != fold(b):
+                return a, b
+    return None
+
+
 # --------------------------------------------------------------------- parse
 
 _PLACES = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "runner up": 2, "runner-up": 2, "runners up": 2, "third": 3,
@@ -753,6 +766,13 @@ def _parse(q: str) -> ParseResult:
         f = filters.model_copy(update={"team": subject}) if (subject and entity == "player") else filters
         return StructuredQuery(intent="leaderboard", entity=entity, metric=metric, filters=f, aggregation=aggregation,
                                sort=sort, limit=limit or 10, min_maps=min_maps)
+
+    both = _player_for_team(body)
+    if both and (metric or _has(q, ["record", "standings"])):
+        return Unanswerable(code="unsupported_question",
+                            reason=f"this names both '{both[0]}' and '{both[1]}': one player's numbers for one team are not "
+                                   "something I can cut out yet",
+                            suggestions=[f"Ask about one of them: `{both[0]} {metric or 'record'}`, `{both[1]} record`."])
 
     # --- team record / counts for a named entity (kind resolved later)
     if metric in ("record", "win_rate", "wins", "losses", "matches", "maps", "map_wins", "map_losses", "map_win_rate") or _has(q, ["record", "standings"]):

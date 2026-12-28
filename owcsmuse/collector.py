@@ -56,6 +56,11 @@ GAME_NAME_UPSERT = """
 # its outcome in one transaction. It stays listed so a row that somehow holds it is still picked up.
 RESUMABLE_STATES = ("stub", "detail_fetched")
 
+# A plain run also asks again, for this many days, about a match FACEIT could not serve: `failed` (an outage, a 403)
+# from the match or from when it was first seen here, whichever is later; `result_only` (stats 404) from the match,
+# because stats can lag the result and stop being late after that. Older ones need --include-failed.
+RETRY_DAYS = 7
+
 
 @dataclass
 class ListRunStats:
@@ -335,7 +340,9 @@ class Collector:
         refresh: bool = False,
         states: Optional[Sequence[str]] = None,
     ) -> list[str]:
+        retry_days = None               # explicit states mean exactly those
         if states is None:
+            retry_days = RETRY_DAYS
             states = list(RESUMABLE_STATES)
             if include_failed:
                 # result_only too: FACEIT's stats 404 is sometimes temporary, and a retry that finds stats completes it
@@ -344,13 +351,20 @@ class Collector:
                 states += ["complete", "skipped"]
         sql = """
             SELECT match_id FROM matches m
-            WHERE m.ingest_state = ANY(%(states)s)
+            WHERE (m.ingest_state = ANY(%(states)s) OR (%(retry_days)s::int IS NOT NULL AND (
+                     (m.ingest_state = 'failed'
+                      AND GREATEST(match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at), m.created_at)
+                          > now() - make_interval(days => %(retry_days)s))
+                  OR (m.ingest_state = 'result_only'
+                      AND match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at)
+                          > now() - make_interval(days => %(retry_days)s)))))
               AND (%(cids)s::text[] IS NULL OR m.championship_id = ANY(%(cids)s))
               AND (%(cids)s::text[] IS NOT NULL OR EXISTS (
                     SELECT 1 FROM championships c WHERE c.championship_id = m.championship_id AND c.include))
             ORDER BY m.started_at NULLS LAST, m.match_id
         """
-        params: dict[str, Any] = {"states": list(states), "cids": list(championship_ids) if championship_ids else None}
+        params: dict[str, Any] = {"states": list(states), "retry_days": retry_days,
+                                  "cids": list(championship_ids) if championship_ids else None}
         if limit:
             sql += " LIMIT %(limit)s"
             params["limit"] = limit
@@ -428,10 +442,13 @@ class Collector:
         return self.apply_detail(rec, detail.raw_id, stats_payload, stats_raw_id, stats_error)
 
     def _mark_failed(self, match_id: str, error: str) -> dict[str, Any]:
+        """Record a fetch that failed. A series already counted (complete, result_only) keeps its state: failing to ask
+        again says nothing about what is held, and `failed` would take it out of every record."""
         with self.conn.cursor() as cur:
             cur.execute(
                 """
-                UPDATE matches SET ingest_state = 'failed', ingest_error = %s,
+                UPDATE matches SET ingest_error = %s,
+                       ingest_state = CASE WHEN ingest_state IN ('complete', 'result_only') THEN ingest_state ELSE 'failed' END,
                        ingest_attempts = ingest_attempts + 1, updated_at = now()
                 WHERE match_id = %s
                 """,
@@ -460,7 +477,9 @@ class Collector:
                 cur.execute(
                     """
                     SELECT winner_faction, faction1_score, faction2_score, result_source,
-                           list_winner_faction, list_faction1_score, list_faction2_score, status, championship_id
+                           list_winner_faction, list_faction1_score, list_faction2_score, status, championship_id,
+                           ingest_state, EXISTS (SELECT 1 FROM match_rounds r WHERE r.match_id = matches.match_id
+                                                    AND r.source = 'faceit') AS holds_faceit_rounds
                     FROM matches WHERE match_id = %s FOR UPDATE
                     """,
                     (mid,),
@@ -519,14 +538,19 @@ class Collector:
                 if rec.involves_bye:
                     state, error = "skipped", BYE_NOTE  # never a series: no result, map or record to keep
                 elif rec.status == "FINISHED":
+                    no_rounds = stats_error or "stats missing or empty rounds[]"
                     if rounds:
                         state, error = "complete", None
+                    elif existing and existing["holds_faceit_rounds"]:
+                        state, error = "complete", no_rounds  # the maps held stay, and so does the match's state
+                    elif existing and existing["ingest_state"] == "result_only":
+                        state, error = "result_only", no_rounds
                     elif stats_error and "404" in stats_error:
                         # FACEIT has the series result but no map stats (admin-scored decider, LAN event):
                         # keep the result for team records, nothing for map/player aggregates.
                         state, error = "result_only", stats_error
                     else:
-                        state, error = "failed", stats_error or "stats missing or empty rounds[]"
+                        state, error = "failed", no_rounds
                 else:
                     state, error = "skipped", None  # cancelled / not played: nothing to score
 
@@ -567,7 +591,7 @@ class Collector:
                         result_source  = 'detail',
                         result_flipped = result_flipped OR %(flipped)s,
                         maps_picked = COALESCE(%(maps_picked)s, maps_picked),
-                        maps_played = %(maps_played)s,
+                        maps_played = COALESCE(%(maps_played)s, maps_played),
                         ingest_state = %(state)s,
                         ingest_error = %(error)s,
                         ingest_attempts = ingest_attempts + 1,
@@ -603,7 +627,7 @@ class Collector:
                         "f2_score": r.faction2_score,
                         "flipped": flipped,
                         "maps_picked": len(rec.picks) or None,
-                        "maps_played": len(rounds) if stats_payload is not None else None,
+                        "maps_played": len(rounds) or None,
                         "state": state,
                         "error": error,
                         "detail_raw_id": detail_raw_id,
@@ -637,52 +661,51 @@ class Collector:
                         [(mid, p.pick_order, p.map_guid, p.map_name) for p in rec.picks],
                     )
 
-                # rounds + per-round players: only when we have stats (never wipe good data on a stats miss)
-                if stats_payload is not None:
+                # rounds + per-round players: only when we have rounds (never wipe good data on a stats miss)
+                if rounds:
                     cur.execute("DELETE FROM match_rounds WHERE match_id = %s", (mid,))  # cascades match_players
-                    if rounds:
+                    cur.executemany(
+                        """
+                        INSERT INTO match_rounds (match_id, round_number, map_guid, map_name, game_mode, score_summary,
+                            winner_team_id, team1_team_id, team1_score, team2_team_id, team2_score, team_stats, raw_round_stats)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        [
+                            (
+                                mid, rnd.round_number, rnd.map_guid, rnd.map_name, rnd.game_mode, rnd.score_summary,
+                                rnd.winner_team_id,
+                                rnd.team1.team_id if rnd.team1 else None, rnd.team1.score if rnd.team1 else None,
+                                rnd.team2.team_id if rnd.team2 else None, rnd.team2.score if rnd.team2 else None,
+                                Jsonb({t.team_id: t.stats for t in rnd.teams}), Jsonb(rnd.raw_round_stats),
+                            )
+                            for rnd in rounds
+                        ],
+                    )
+                    player_rows = []
+                    seen_pr: set[tuple[int, str]] = set()
+                    for rnd in rounds:
+                        for p in rnd.players:
+                            key = (rnd.round_number, p.player_id)
+                            if key in seen_pr:
+                                continue
+                            seen_pr.add(key)
+                            player_rows.append((
+                                mid, rnd.round_number, p.player_id, p.team_id, p.nickname, p.role, p.result,
+                                p.eliminations, p.final_blows, p.deaths, p.assists, p.solo_kills, p.multi_kills,
+                                p.environmental_kills, p.damage_dealt, p.healing_done, p.damage_mitigated,
+                                p.objective_time, p.time_played, Jsonb(p.stats),
+                            ))
+                    if player_rows:
                         cur.executemany(
                             """
-                            INSERT INTO match_rounds (match_id, round_number, map_guid, map_name, game_mode, score_summary,
-                                winner_team_id, team1_team_id, team1_score, team2_team_id, team2_score, team_stats, raw_round_stats)
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                            INSERT INTO match_players (match_id, round_number, player_id, team_id, nickname_at_match, role,
+                                result, eliminations, final_blows, deaths, assists, solo_kills, multi_kills,
+                                environmental_kills, damage_dealt, healing_done, damage_mitigated, objective_time,
+                                time_played, stats)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             """,
-                            [
-                                (
-                                    mid, rnd.round_number, rnd.map_guid, rnd.map_name, rnd.game_mode, rnd.score_summary,
-                                    rnd.winner_team_id,
-                                    rnd.team1.team_id if rnd.team1 else None, rnd.team1.score if rnd.team1 else None,
-                                    rnd.team2.team_id if rnd.team2 else None, rnd.team2.score if rnd.team2 else None,
-                                    Jsonb({t.team_id: t.stats for t in rnd.teams}), Jsonb(rnd.raw_round_stats),
-                                )
-                                for rnd in rounds
-                            ],
+                            player_rows,
                         )
-                        player_rows = []
-                        seen_pr: set[tuple[int, str]] = set()
-                        for rnd in rounds:
-                            for p in rnd.players:
-                                key = (rnd.round_number, p.player_id)
-                                if key in seen_pr:
-                                    continue
-                                seen_pr.add(key)
-                                player_rows.append((
-                                    mid, rnd.round_number, p.player_id, p.team_id, p.nickname, p.role, p.result,
-                                    p.eliminations, p.final_blows, p.deaths, p.assists, p.solo_kills, p.multi_kills,
-                                    p.environmental_kills, p.damage_dealt, p.healing_done, p.damage_mitigated,
-                                    p.objective_time, p.time_played, Jsonb(p.stats),
-                                ))
-                        if player_rows:
-                            cur.executemany(
-                                """
-                                INSERT INTO match_players (match_id, round_number, player_id, team_id, nickname_at_match, role,
-                                    result, eliminations, final_blows, deaths, assists, solo_kills, multi_kills,
-                                    environmental_kills, damage_dealt, healing_done, damage_mitigated, objective_time,
-                                    time_played, stats)
-                                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                                """,
-                                player_rows,
-                            )
             self.conn.commit()
         except Exception:
             self.conn.rollback()

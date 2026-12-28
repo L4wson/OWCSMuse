@@ -26,8 +26,8 @@ def _check(compiled):
 def test_player_versus_player_reads_the_subjects_own_maps():
     r = Resolved(player_id="p1", opponent_id="p2", subject_type="player", opponent_type="player")
     c = _check(compile_evidence(_v("versus"), r))
-    assert "fact_player_maps s" in c.sql
-    assert "o.player_id = %s" in c.sql and "o.team_id IS DISTINCT FROM s.team_id" in c.sql
+    assert "fact_player_versus s" in c.sql           # the table the record is counted on
+    assert "s.opponent_player_id = %s" in c.sql
     assert c.params[:2] == ["p1", "p2"]
     assert c.grain == "map"
 

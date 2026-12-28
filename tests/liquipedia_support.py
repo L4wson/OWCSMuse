@@ -54,6 +54,8 @@ class MemoryStore:
         out = set()
         for v in values:
             cov = self.coverage.get((endpoint, field, v))
+            if cov and not cov["rows_seen"]:
+                out.add(v)
             for r in self.rows:
                 if cov and r["id"] in cov["raw_ids"] and isinstance(r["payload"], dict):
                     if any(str(x.get(field, "")).replace(" ", "_") == v and "finished" in x

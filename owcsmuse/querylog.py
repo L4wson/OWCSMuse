@@ -74,6 +74,8 @@ def row_for(question: str, source: str, latency_ms: int, answer: Any = None,
 # longer than answers that went well.
 KEEP_OK_DAYS = 90
 KEEP_ALL_DAYS = 365
+# Rows written in any 24 hours, everyone together: retention bounds how long a row is kept, this bounds how many arrive.
+MAX_ROWS_PER_DAY = 2000
 
 
 def prune(conn: psycopg.Connection, keep_ok_days: int = KEEP_OK_DAYS, keep_all_days: int = KEEP_ALL_DAYS) -> dict[str, int]:
@@ -89,23 +91,28 @@ def prune(conn: psycopg.Connection, keep_ok_days: int = KEEP_OK_DAYS, keep_all_d
             "older_deleted": old}
 
 
-def record(conn: psycopg.Connection, row: dict[str, Any]) -> bool:
-    """Insert one row. Never raises: a log that cannot be written is not the asker's problem."""
+def record(conn: psycopg.Connection, row: dict[str, Any], max_per_day: int = MAX_ROWS_PER_DAY) -> bool:
+    """Insert one row, unless the day's allowance is used up. Never raises: a log that cannot be written is not the
+    asker's problem."""
     try:
         with conn.cursor() as cur:
             cur.execute(
                 """
                 INSERT INTO query_log (source, question, parser, status, reason_code,
                                        structured_query, entities, row_count, latency_ms)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                SELECT %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::int, %s::int
+                 WHERE (SELECT count(*) FROM query_log WHERE asked_at > now() - interval '1 day') < %s
                 """,
                 (row["source"], row["question"].strip(), row["parser"], row["status"], row["reason_code"],
                  Jsonb(row["structured_query"]) if row["structured_query"] else None,
                  Jsonb(row["entities"]) if row["entities"] else None,
-                 row["row_count"], row["latency_ms"]),
+                 row["row_count"], row["latency_ms"], max_per_day),
             )
+            written = cur.rowcount == 1
         conn.commit()
-        return True
+        if not written:
+            log_event(log, logging.WARNING, "daily_query_log_used_up", limit=max_per_day)
+        return written
     except Exception:
         try:
             conn.rollback()

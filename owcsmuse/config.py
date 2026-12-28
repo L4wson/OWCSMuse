@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     api_rate_per_minute: float = Field(default=30.0, gt=0)
     api_db_max_connections: int = Field(default=6, ge=1)
     api_db_wait_seconds: float = Field(default=10.0, ge=0)
+    # How long the API waits to connect, and for one statement (time spent waiting for a lock included).
+    api_db_connect_timeout_seconds: int = Field(default=10, ge=1)
+    api_db_statement_timeout_seconds: float = Field(default=15.0, gt=0)
     # Pause when the API reports this many (or fewer) requests remaining.
     rate_limit_headroom: int = 2
     # Fallback pacing when the API sends no rate-limit headers.

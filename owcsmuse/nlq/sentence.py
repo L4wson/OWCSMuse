@@ -230,7 +230,9 @@ def _season_compare(rows: list[dict], entities: dict[str, dict], query: dict) ->
     b = _Builder()
     b.mark(str(name), entity_type or "team", entity_id)
     b.add(" went ")
-    b.add(f"{num(a.get('map_wins'))}-{num(a.get('map_losses'))} in maps in ")
+    b.add(f"{num(a.get('map_wins'))}-{num(a.get('map_losses'))} in maps")
+    _filter_marks(b, query)
+    b.add(" in ")
     b.mark(str(a.get("season")), "season")
     b.add(" and ")
     b.add(f"{num(z.get('map_wins'))}-{num(z.get('map_losses'))} in ")
@@ -314,6 +316,15 @@ def _entity_stat(rows: list[dict], entities: dict[str, dict], query: dict) -> Op
         b.add(f" of {num(row['kd_ratio'])}")
         b.add(f" from {num(row.get('eliminations'))} eliminations and {num(row.get('deaths'))} deaths"
               if row.get("eliminations") is not None else "")
+    elif metric == "matches" and row.get("matches") is not None:
+        # asked how many series, so the count leads: "KSAA has played 2 series in 2024, with a 6-2 map record"
+        b.add(f" has played {num(row['matches'])} series")
+        _filter_marks(b, query)
+        seasons = slice_phrase(row, query)
+        b.add(f" {seasons}" if seasons else "")
+        if row.get("map_wins") is not None:
+            b.add(f", with a {num(row['map_wins'])}-{num(row['map_losses'])} map record")
+        return b.done()
     elif metric in ("maps", "matches", "map_wins", "map_losses", "map_win_rate", "wins", "losses"):
         if row.get("map_wins") is None:
             return None

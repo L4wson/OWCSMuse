@@ -235,7 +235,7 @@ def test_projected_requests_follow_expected_rows_and_the_page_limit():
 
 def test_what_is_already_covered_is_not_planned_again_even_when_the_wanted_set_grows():
     store = MemoryStore()
-    store.mark_covered("match", "parent", [{"value": "A"}, {"value": "B"}], [1])
+    store.mark_covered("match", "parent", [{"value": "A", "rows_seen": 50}, {"value": "B", "rows_seen": 50}], [1])
     p = _plan(store, {"A": 50, "B": 50, "C": 50})
     assert p.held == ["A", "B"] and [b.values for b in p.batches] == [("C",)]
     assert p.projected_requests == 1
@@ -286,8 +286,20 @@ def test_a_run_stops_at_its_own_request_ceiling_and_covers_nothing_it_did_not_fi
     assert ("match", "parent", "A") not in store.coverage
 
 
+def test_a_page_with_nothing_on_it_yet_is_asked_for_again():
+    """Fetched before Liquipedia had written it, it was ledgered as held and its matches never arrived."""
+    served = iter([httpx.Response(200, json={"result": []}), _played(("A", [1]))])
+    client, store, _ = make_client(Wire(lambda req: next(served)))
+    run_plan(client, _plan(store, {"A": 1}))
+    again = _plan(store, {"A": 1})
+    assert again.held == [] and again.refetch == ["A"]
+    assert run_plan(client, again).rows == 1
+    assert _plan(store, {"A": 1}).held == ["A"]
+
+
 def test_a_rerun_after_the_budget_ran_out_resumes_and_repeats_nothing():
-    wire = Wire(lambda req: rows_response(1))
+    pages = iter("ABCD")
+    wire = Wire(lambda req: _played((next(pages), [1])))
     client, store, clock = make_client(wire, budget=2)
     plan = _plan(store, {"A": 1, "B": 1, "C": 1, "D": 1}, max_chars=30)
     first = run_plan(client, plan)

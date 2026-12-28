@@ -60,10 +60,12 @@ Pulling FACEIT data into the warehouse: the backfill and its two resumable phase
    python -m owcsmuse status                   # progress per state and championship
    ```
 
-   Interrupt at any time. `detail` picks up matches still in `stub`;
-   `--include-failed` also retries `failed` and `result_only` ones; `--refresh`
-   also re-fetches `complete` and `skipped` ones. Re-running never duplicates
-   rows. The full state machine is in
+   Interrupt at any time. `detail` picks up matches still in `stub` /
+   `detail_fetched`, and for 7 days those FACEIT could not serve (`failed`, and
+   `result_only`, whose stats may only be late); `--include-failed` retries
+   every one, however old; `--refresh` re-fetches everything. Re-running never
+   duplicates rows. `detail` and `backfill` exit 4 when they finished but a
+   match could not be fetched. The full state machine is in
    [schema-and-migrations.md](schema-and-migrations.md#schema).
 
 8. **Reprocess** after a parser change, without touching FACEIT:
@@ -100,8 +102,9 @@ in `list_winner_faction` / `list_faction1_score` / `list_faction2_score`.
 4. moves the match to `complete` (stats applied), `result_only` (FINISHED, but
    FACEIT answered the stats with 404: the result is kept, with no map stats),
    `skipped` (a bye, or not played, e.g. `CANCELLED`) or `failed`
-   (`ingest_error` says why). `--include-failed` retries `failed` and
-   `result_only` matches.
+   (`ingest_error` says why). `failed` and `result_only` are asked for again for
+   7 days, then only with `--include-failed`. A miss never costs a match what it
+   holds: with no rounds in the answer, the stored maps and the state stay.
 
 A later LIST run never clobbers a DETAIL-sourced result. If the listing shows a
 changed `status` (say ONGOING became FINISHED) the match is re-queued as `stub`.
