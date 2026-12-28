@@ -494,3 +494,27 @@ def test_an_unchanged_faceit_response_is_recorded_as_seen_not_stored_again(db):
     lp2 = sink.store(endpoint="match", params={"q": 1}, http_status=200, payload={"result": []}, body_text=None,
                      fetched_at=t0, source="liquipedia")
     assert e1 != e2 and lp1 != lp2
+
+
+def test_a_championship_found_in_a_players_history_gets_its_own_region(db):
+    """Each row was stored with the classification of the last item read, so an NA stage could be filed under EMEA."""
+    from types import SimpleNamespace
+
+    from owcsmuse.crawl import Crawler, CrawlStats
+
+    conn, _ = db
+    at = int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp())
+
+    def item(i, championship, name):
+        side = lambda f: {"team_id": f"t{i}{f}", "nickname": f, "players": [{"player_id": "p1", "nickname": "x"}] if f == "a" else []}  # noqa: E731
+        return {"match_id": f"1-{i}", "competition_id": championship, "competition_name": name, "started_at": at + i, "finished_at": at + i + 9,
+                "status": "finished", "organizer_id": "o1", "region": "US", "game_id": "ow2", "teams": {"faction1": side("a"), "faction2": side("b")}}
+
+    pages = [[item(1, "c-na", "S9 NA OWCS Central - Regular Season"), item(2, "c-emea", "S9 EMEA OWCS Central - Regular Season"),
+              item(3, "c-other", "A cup that is not OWCS")], []]
+    client = SimpleNamespace(player_history=lambda *a: SimpleNamespace(payload={"items": pages.pop(0) if pages else []}))
+    crawler = Crawler(conn, client, Settings(_env_file=None, faceit_api_key="x", database_url=DB_URL))
+    crawler.seed_players(["p1"])
+    crawler.crawl_player({"player_id": "p1"}, 0, None, CrawlStats())
+    rows = conn.execute("SELECT championship_id, derived_region FROM championships ORDER BY 1").fetchall()
+    assert [(r["championship_id"], r["derived_region"]) for r in rows] == [("c-emea", "EMEA"), ("c-na", "NA")]

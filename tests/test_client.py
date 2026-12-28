@@ -147,3 +147,16 @@ def test_request_log_is_structured(caplog):
     assert fields["ratelimit_remaining"] == 19 and fields["ratelimit_limit"] == 20
     assert isinstance(fields["latency_ms"], float)
     json.dumps(fields, default=str)  # serialisable for the JSON formatter
+
+
+def test_a_200_that_is_not_a_json_object_is_retried_not_read_as_an_empty_answer():
+    """An edge's HTML page with status 200 read as a page of no items, so the listing looked complete."""
+    bodies = iter([httpx.Response(200, headers=RL, text="<html>be right back</html>"), httpx.Response(200, headers=RL, json=[1]),
+                   httpx.Response(200, headers=RL, json={"items": [{"i": 1}]})])
+    client, slept = make_client(lambda request: next(bodies))
+    assert client.list_all("/championships/c1/matches").items == [{"i": 1}]
+    assert len(slept) == 2
+
+    client, _ = make_client(lambda request: httpx.Response(200, headers=RL, text="<html>be right back</html>"))
+    with pytest.raises(FaceitRetryExhausted):
+        client.get("/matches/m1")

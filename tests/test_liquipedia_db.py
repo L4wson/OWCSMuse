@@ -117,11 +117,25 @@ def test_a_covered_page_is_unfinished_while_any_match_on_it_is_and_a_placement_n
     a, b = "Overwatch_Champions_Series/2026/NA/Stage_3/Regular_Season", "Overwatch_Champions_Series/2026/NA/Stage_2"
     rid = _store_answer(store, [{"pagename": a.replace("_", " "), "finished": 1}, {"pagename": a, "finished": 0},
                                 {"pagename": b, "finished": 1}, {"pagename": b, "placement": "1"}])
-    store.mark_covered("match", "pagename", [{"value": a}, {"value": b}], [rid])
+    store.mark_covered("match", "pagename", [{"value": a, "rows_seen": 2}, {"value": b, "rows_seen": 2}], [rid])
     assert store.unfinished("match", "pagename", [a, b, "not covered"]) == {a}
     later = _store_answer(store, [{"pagename": a, "finished": 1}, {"pagename": a, "finished": 1}], T0 + timedelta(days=1))
-    store.mark_covered("match", "pagename", [{"value": a}], [later])
+    store.mark_covered("match", "pagename", [{"value": a, "rows_seen": 2}], [later])
     assert store.unfinished("match", "pagename", [a, b]) == set()
+
+
+def test_a_page_nothing_came_back_for_and_a_page_just_played_are_asked_for_again(store):
+    """Both were held for good: a page fetched before it was written, and one fetched between two rounds."""
+    empty, fresh, settled = "OWCS/2026/NA/Stage_4", "OWCS/2026/NA/Stage_3/Playoffs", "OWCS/2026/NA/Stage_2"
+    day = lambda n: (datetime.now(timezone.utc) - timedelta(days=n)).strftime("%Y-%m-%d 18:00:00")  # noqa: E731
+    rid = _store_answer(store, [{"pagename": fresh, "finished": 1, "date": day(40)}, {"pagename": fresh, "finished": 1, "date": day(2)},
+                                {"pagename": settled, "finished": 1, "date": day(40)}])
+    store.mark_covered("match", "pagename", [{"value": empty, "rows_seen": None}, {"value": fresh, "rows_seen": 2},
+                                             {"value": settled, "rows_seen": 1}], [rid])
+    assert store.unfinished("match", "pagename", [empty, fresh, settled]) == {empty, fresh}
+    # it settles by itself: once a fetch finds nothing newer, the page is left alone
+    store.conn.execute("UPDATE liquipedia_coverage SET fetched_at = now() + interval '20 days' WHERE value = %s", (fresh,))
+    assert store.unfinished("match", "pagename", [fresh]) == set()
 
 
 def test_reconciliation_reads_a_refetched_page_from_its_newest_answer_only(store):

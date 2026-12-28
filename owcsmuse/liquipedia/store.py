@@ -15,6 +15,9 @@ from psycopg.types.json import Jsonb
 from ..db import RawPayloadStore
 from .attribution import page_url
 
+# A page is asked for again until a fetch finds its newest match at least this old (PgStore.unfinished).
+SETTLED_AFTER_DAYS = 14
+
 
 class Store(Protocol):
     def cached(self, endpoint: str, params: dict[str, Any]) -> Optional[dict[str, Any]]: ...
@@ -89,9 +92,14 @@ class PgStore:
             return {r["value"]: dict(r) for r in cur.fetchall()}
 
     def unfinished(self, endpoint: str, field: str, values: Iterable[str]) -> set[str]:
-        """The covered values whose held answer still has an unfinished record on them: a stage being played, a bracket
-        whose later slots are still to be decided. Only a record that carries `finished` (a match) can be unfinished;
-        a placement never is. These are re-requested every run until Liquipedia shows every record on them finished."""
+        """The covered values to ask for again. Three kinds:
+
+          * nothing came back for it: the page was not written yet, or its name is not the one Liquipedia uses;
+          * its held answer still has an unfinished match on it: a stage being played, a bracket to be decided;
+          * its newest match was less than SETTLED_AFTER_DAYS old when it was fetched: a page can show every match on it
+            finished between two rounds, before the next round's matches are added.
+
+        Only a record that carries `finished` (a match) is read for the last two; a placement never is."""
         values = list(values)
         if not values:
             return set()
@@ -100,14 +108,16 @@ class PgStore:
                 """
                 SELECT c.value FROM liquipedia_coverage c
                  WHERE c.endpoint = %s AND c.field = %s AND c.value = ANY(%s)
-                   AND EXISTS (
+                   AND (coalesce(c.rows_seen, 0) = 0 OR EXISTS (
                        SELECT 1 FROM raw_payloads r
                         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(r.payload -> 'result') = 'array'
                                                                      THEN r.payload -> 'result' ELSE '[]'::jsonb END) x
                         WHERE r.id = ANY(c.raw_ids) AND replace(x ->> %s, ' ', '_') = c.value
-                          AND x ? 'finished' AND (x ->> 'finished') NOT IN ('1', 'true'))
+                          AND x ? 'finished'
+                          AND ((x ->> 'finished') NOT IN ('1', 'true')
+                               OR left(x ->> 'date', 10) > to_char(c.fetched_at - make_interval(days => %s), 'YYYY-MM-DD'))))
                 """,
-                (endpoint, field, values, field),
+                (endpoint, field, values, field, SETTLED_AFTER_DAYS),
             )
             return {r["value"] for r in cur.fetchall()}
 

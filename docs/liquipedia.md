@@ -45,6 +45,10 @@ python -m owcsmuse liquipedia verify                 # ONE request: confirms the
   its headers (`endpoint = 'liquipedia:<endpoint>'`), an identical request is answered
   from there, and the `liquipedia_coverage` ledger records which pages have been
   fetched in full so that changing the set a run wants does not repeat old requests.
+  Three kinds of held page are asked for again, as one batch where they fit: a page with
+  an unfinished match on it, a page nothing came back for, and a page whose newest match
+  was under 14 days old when it was fetched (`store.SETTLED_AFTER_DAYS`), since a bracket
+  can show every match finished before the next round is added.
   A stored answer that carried an error is never reused as data.
 - **A 429 stops everything.** The run ends on that request with no retry and no
   backoff, the 429 is stored with its headers, and nothing more is sent until its
