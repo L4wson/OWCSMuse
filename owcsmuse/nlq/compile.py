@@ -80,10 +80,14 @@ def _min_maps(v: Validated) -> tuple[int, Optional[int]]:
 
 def _primary_role(clauses: list, role: Optional[str]) -> None:
     """A role leaderboard ranks the players whose role it is: a map counts only when the role is the player's primary
-    role that season (migration 036). A single player's stat "as tank" keeps every map he played as tank."""
+    role that season (migration 036). A single player's stat "as tank" keeps every map he played as tank.
+
+    The roles are read once, as an array, like the group below: as an EXISTS the view, which counts every player's maps,
+    was worked out again row by row, and on production "best K/D for a support" spent 19 s in one statement."""
     if role:
-        clauses.append("EXISTS (SELECT 1 FROM player_primary_roles pr WHERE pr.player_id = fp.player_id "
-                       "AND pr.season = fp.season AND pr.role = fp.role)")
+        clauses.append("fp.season || ':' || fp.role || ':' || fp.player_id = ANY (ARRAY("
+                       "SELECT pr.season || ':' || pr.role || ':' || pr.player_id FROM player_primary_roles pr))")
+
 
 def _group(clauses: list[str], params: list[Any], alias: str, group: Optional[str]) -> None:
     """Rows of a team in the group in the row's own season (043): partner status changes year to year. Every shape a
