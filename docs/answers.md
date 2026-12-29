@@ -38,6 +38,10 @@ Coverage-aware functions, always use them for leaderboards:
 - `stat_coverage_summary(stat, season, championship)` returns maps total, maps
   with the stat, coverage %, the seasons with and without the stat, and the
   first/last time it was seen.
+  The Python wrapper `owcsmuse.aggregates.stat_coverage_summary`, which answers
+  use, reads the same rows straight from the tables: the function goes through
+  `fact_player_maps` and its team-identity lookups, about 2 s for the whole
+  warehouse against 0.03 s. A test holds the two equal.
 - `stat_leaderboard(stat, season, championship, min_maps, limit, order)`
   returns rows with `maps_with_stat`, `maps_played`, `coverage_pct` and
   `seasons` per player, omitting players with no data for the stat. The Python
