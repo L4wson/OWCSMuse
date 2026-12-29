@@ -279,29 +279,76 @@ main {
   border-bottom: 1px dotted var(--muted);
 }
 
+/* one quiet line, unless part of the answer is missing the stat it is about */
 .context {
   margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.context--partial {
   padding: 12px 14px;
+  color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
   border-left: 3px solid var(--warn);
   border-radius: var(--radius);
-  font-size: 0.92rem;
 }
 
 .context > p {
+  margin: 0 0 6px;
+}
+
+.context-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+/* opened, an explanation takes the full width under the line it came from */
+.context-line > details[open] {
+  flex: 1 0 100%;
+}
+
+.missing-events > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.missing-events > summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.missing-events > p {
+  margin: 6px 0;
+}
+
+.missing-events dl {
   margin: 0 0 8px;
 }
 
-.context > p:last-child {
-  margin-bottom: 0;
+.missing-events dl > div {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
 }
 
-/* nothing but the "why?": no box around one word until it is opened */
-.context:not(:has(> p)):not(:has(> [open])) {
-  padding: 0;
-  background: none;
-  border-color: transparent;
+.missing-events dt {
+  flex: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.missing-events dd {
+  margin: 0;
 }
 
 /* the service writes these as fragments ("every map behind this record") */
@@ -316,17 +363,12 @@ table.data caption::first-letter {
   font-weight: 600;
 }
 
-.note {
-  color: var(--ink);
-}
-
 .limitation {
   color: var(--muted);
 }
 
 .limitations {
   margin: 0;
-  font-size: 0.88rem;
 }
 
 .limitations > summary {
@@ -434,6 +476,23 @@ table.data tbody tr:last-child td {
   border-bottom: 0;
 }
 
+/* the number that was asked about */
+table.data td.primary {
+  font-weight: 700;
+}
+
+table.data th.primary {
+  color: var(--ink);
+}
+
+.cell-rank {
+  color: var(--muted);
+}
+
+.row-more {
+  display: none;
+}
+
 .row--expanded {
   background: var(--accent-soft);
 }
@@ -470,6 +529,10 @@ table.data tbody tr:last-child td {
 
 .source-link {
   color: var(--accent);
+}
+
+.evidence {
+  scroll-margin-top: 8px;
 }
 
 .evidence-head h2 {
@@ -809,6 +872,104 @@ table.data tbody tr:last-child td {
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
+
+  /* A ranked card is one line - rank, name, the number asked about - until it is tapped. The <details> in the name
+     cell holds that state and the rest of the row follows it; a browser without :has() keeps the full cards. */
+  @supports selector(:has(a)) {
+    table.data--ranked tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(1.4em, auto) minmax(0, 1fr) auto;
+      column-gap: 10px;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 4px 40px 4px 12px;
+    }
+
+    table.data--ranked td {
+      grid-column: 1 / -1;
+    }
+
+    table.data--ranked .cell-rank,
+    table.data--ranked .cell-name,
+    table.data--ranked .primary {
+      grid-column: auto;
+      grid-row: 1;
+      width: auto;
+      min-height: 40px;
+      align-items: center;
+    }
+
+    table.data--ranked .cell-rank::before,
+    table.data--ranked .cell-name::before,
+    table.data--ranked .primary::before {
+      content: none;
+    }
+
+    table.data--ranked .cell-name {
+      font-weight: 600;
+      text-align: left;
+    }
+
+    table.data--ranked .primary {
+      font-size: 1.05rem;
+    }
+
+    table.data--ranked tr:not(:has(.row-more[open])) td:not(.cell-rank, .cell-name, .primary) {
+      display: none;
+    }
+
+    table.data--ranked tr:has(.row-more[open]) {
+      padding-bottom: 10px;
+    }
+
+    .row-more {
+      display: block;
+    }
+
+    /* the whole line is the control, not just the arrow */
+    .row-more > summary {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .row-more[open] > summary {
+      bottom: auto;
+      height: 48px;
+    }
+
+    .row-more > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .row-more > summary:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+
+    .row-more > summary::after {
+      content: "";
+      position: absolute;
+      top: 19px;
+      right: 17px;
+      width: 8px;
+      height: 8px;
+      border: solid var(--muted);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .row-more[open] > summary::after {
+      top: 23px;
+      transform: rotate(-135deg);
+    }
+
+    table.data--ranked .cell-expand {
+      margin-top: 6px;
+    }
+  }
 }
 
 .pager .page-size {
@@ -892,7 +1053,8 @@ table.data tbody tr:last-child td {
   .pager button,
   .pager select,
   .grain-toggle__option,
-  .limitations > summary {
+  .limitations > summary,
+  .missing-events > summary {
     min-height: 44px;
   }
 
@@ -913,6 +1075,10 @@ table.data tbody tr:last-child td {
     min-width: 44px;
   }
 
+  .missing-events > summary {
+    align-content: center;
+  }
+
   /* the target grows, the row does not */
   .source-link {
     display: inline-block;
@@ -926,6 +1092,16 @@ table.data tbody tr:last-child td {
 }
 
 @media (max-width: 480px) {
+  .context-line {
+    align-items: center;
+  }
+
+  /* what is covered and "why?" on one line, the missing events on the next */
+  .context-line > .missing-events {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
   /* rows per page on its own line; then Newer, the page, Older across the width */
   .pager .page-size {
     flex: 1 0 100%;

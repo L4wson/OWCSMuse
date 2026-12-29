@@ -40,7 +40,7 @@ export default function Refusal({ answer, suggestions = [], onAsk, onPage, busy,
       ) : null}
 
       <ReadAs readAs={answer.read_as} />
-      <Context coverage={answer.coverage} notes={otherNotes(answer.notes, answer.read_as)} limitations={answer.limitations} />
+      <Context coverage={answer.coverage} notes={otherNotes(answer.notes, answer.read_as)} resultsOnly={answer.results_only} limitations={answer.limitations} />
 
       {evidence?.available ? (
         <>

@@ -37,9 +37,10 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
     "spans": [ {"start": 0, "end": 9, "kind": "player", "text": "sug2rfree", "entity_id": "..."} ]
   },
   "aggregate": {
-    "description": "player vs player, map grain",
+    "description": "head-to-head, by map",
     "columns": [{"key": "map_wins", "label": "Map wins", "type": "integer"}, ...],
-    "rows": [ ... ]
+    "rows": [ ... ],
+    "ranked_by": null      // the column a ranking is ordered by ("total"); null when the rows are not a ranking
   },
   "evidence": {
     "available": true, "grain": "map", "description": "every map behind this record",
@@ -54,6 +55,7 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
                "match_url": "https://www.faceit.com/en/ow2/room/1-1985af81-..."} ]
   },
   "coverage": { ... }, "limitations": [ ... ], "notes": [ ... ],
+  "results_only": null,    // the note naming events without player stats, in parts: {missing, note, events: [{name, season}]}
   "attribution": null,     // {source, license, license_url, pages[]} whenever a Liquipedia value fed the answer
   "entities": { ... }, "query": { ... },   // the structured query it understood
   "code": null, "reason": null,
@@ -80,7 +82,10 @@ values as well as the name, so a Postgres `numeric` holding whole numbers is an
 `integer` column and a damage total does not render as `9730.00`. Join keys
 (`match_id`, `player_id`, `org_key`) stay in the rows and are never described as
 columns: a client needs them, a reader does not. A column that is empty at this
-grain is left out, which is how a series answer has no "Map #".
+grain is left out, which is how a series answer has no "Map #". So is one that
+repeats another: `coverage_pct` and `maps_with_stat` when every row is at 100%,
+`sources` beside a `match_url`, and a `stat_value` the row already holds under
+the stat's own column. The values are still in the rows.
 
 A ranked row also carries `entity: {id, type, name, column}`, so expanding it is
 mechanical rather than a guess about which column holds the id.

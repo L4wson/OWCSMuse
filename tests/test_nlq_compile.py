@@ -1,5 +1,6 @@
 """Validator and compiler tests with a hand-built SchemaInfo: no database, no model."""
 
+import re
 
 from owcsmuse.nlq.compile import LEADERBOARD_MIN_MAPS, Compiled, Resolved, compile_query
 from owcsmuse.nlq.parser import parse_question
@@ -128,6 +129,17 @@ def test_leaderboard_reuses_stat_leaderboard_function():
 def test_leaderboard_ascending_wraps_the_function():
     c = _sql(val("worst 5 players by deaths"), Resolved())
     assert "stat_leaderboard(" in c.sql and "ORDER BY total ASC" in c.sql and c.params[-1] == 5
+
+
+def test_a_ranking_names_the_column_it_is_ordered_by_and_nothing_else_does():
+    for q, r, column in [("top 5 by eliminations in 2024", Resolved(), "total"),
+                         ("highest average healing per map", Resolved(), "avg_per_map"),
+                         ("best K/D in 2026", Resolved(), "kd_ratio"),
+                         ("which team has the best win rate in EMEA", Resolved(), "win_pct"),
+                         ("what are the most played maps in 2024", Resolved(), "maps")]:
+        c = _sql(val(q), r)
+        assert c.ranked_by == column and re.search(rf"ORDER BY {column} |stat_leaderboard\(", c.sql), (q, c.ranked_by, c.sql)
+    assert _sql(val("KSAA eliminations"), R_PLAYER).ranked_by is None
 
 
 def test_leaderboard_average_orders_by_avg():

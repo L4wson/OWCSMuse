@@ -10,7 +10,7 @@ import DataTable from "./DataTable.jsx";
  */
 export const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-export default function Evidence({ evidence, busy = false, refreshing = false, onPage = null, onAsk = null, pageSize = null, onPageSize = null }) {
+export default function Evidence({ evidence, busy = false, refreshing = false, onPage = null, onAsk = null, pageSize = null, onPageSize = null, sectionRef = null }) {
   if (!evidence) return null;
 
   if (!evidence.available) {
@@ -31,6 +31,7 @@ export default function Evidence({ evidence, busy = false, refreshing = false, o
 
   return (
     <section
+      ref={sectionRef}
       className={refreshing ? "evidence evidence--refreshing" : "evidence"}
       data-testid="evidence"
       aria-busy={busy || refreshing ? "true" : "false"}

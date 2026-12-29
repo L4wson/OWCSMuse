@@ -57,6 +57,10 @@ class Answer:
     evidence: Optional[dict] = None     # the rows that produce the aggregate
     coverage: Optional[dict] = None
     notes: list[str] = field(default_factory=list)
+    # the one of `notes` that lists events with no player stats, taken apart so a page can say "18 events" and fold the
+    # list away: {"missing", "note", "events": [{"name", "season"}]}. Set only when that sentence is in `notes`.
+    results_only: Optional[dict] = None
+    ranked_by: Optional[str] = None     # the column `rows` are ranked by, when the answer is a ranking
     limitations: list[dict] = field(default_factory=list)   # known gaps this slice lands in
     attribution: Optional[dict] = None   # CC-BY-SA credit + page URLs, whenever any Liquipedia value fed the answer (else None)
     # every name resolved by anything but an exact name, an alias or an id: what was typed and who it was read as, so a
@@ -666,7 +670,8 @@ def _bans_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, r:
     what = (f"teams that never banned {s.hero}" if never else f"teams that ban {s.hero}") if q.entity == "team" else \
         ("heroes never banned" if never else "hero bans")
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows,
-               notes=bans.notes(conn, s, rows, facts), description=f"{what} (Liquipedia, per map)", parser=used)
+               notes=bans.notes(conn, s, rows, facts), description=f"{what}, per map", parser=used,
+               ranked_by="bans" if not never and (q.entity == "team" or not s.hero) else None)
     a.sentence = bans.sentence(s, rows, facts).as_dict()
     if with_evidence:
         try:
@@ -745,8 +750,10 @@ def ask(conn: psycopg.Connection, question: str, parser: str = "rules", info: Op
     """question -> Answer. A relative period ("this stage") is read against the data, and whatever the answer turns
     out to be, it says first what the period was read as."""
     period_notes: list[str] = []
+    gaps: list[dict] = []
     a = _ask(conn, question, parser, info, debug, with_evidence, evidence_for, evidence_page, evidence_page_size,
-             period_notes)
+             period_notes, gaps)
+    a.results_only = next((g for g in gaps if g["note"] in (a.notes or [])), None)
     if period_notes:
         a.notes = period_notes + [n for n in (a.notes or []) if n not in period_notes]
     a.read_as = read_as(a)
@@ -809,7 +816,7 @@ def other_grain(a: Answer) -> Optional[dict]:
 
 def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[SchemaInfo], debug: bool,
          with_evidence: bool, evidence_for: Optional[str], evidence_page: int, evidence_page_size: int,
-         period_notes: list[str]) -> Answer:
+         period_notes: list[str], gaps: list[dict]) -> Answer:
     # 1. parse
     used = "rules"
     parsed = None
@@ -869,6 +876,9 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
         if v.code == "results_only":
             alts += _results_only_alternatives(question, q, r)
         return _cannot(question, v, q, used, pre.entities if r else None, alts)
+
+    if v.results_only:
+        gaps.append(v.results_only)
 
     # 4. compile
     c = compile_query(v, r)
@@ -1007,7 +1017,7 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
             if entity:
                 row["entity"] = entity
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows, coverage=coverage,
-               notes=notes, limitations=limitations, description=c.description, parser=used)
+               notes=notes, limitations=limitations, description=c.description, ranked_by=c.ranked_by, parser=used)
     if q.filters.group:
         # name every team the restriction included, season by season: a group answer that hides its members is a
         # ranking of an unknown set

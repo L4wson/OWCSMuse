@@ -228,8 +228,11 @@ def applicable(conn: Optional[psycopg.Connection], intent: str, metric: Optional
         out.append(BY_ID["scope_na_emea"].as_dict())
 
     if results_only_parts:
+        # the answer's own note names every one of them; past a few, saying the whole list twice buries the reason
+        where = (", ".join(results_only_parts) if len(results_only_parts) <= 3
+                 else f"{len(results_only_parts)} events in this slice")
         out.append(BY_ID["results_only_source"].as_dict(
-            "No source records player stats for " + ", ".join(results_only_parts) + ": results only there. "
+            f"No source records player stats for {where}: results only there. "
             + ("That part is not in this answer." if grain == "map" else "Series-grain answers still count it.")))
 
     if not lp_event and any(s in CRAWLED_SEASONS for s in seasons):
