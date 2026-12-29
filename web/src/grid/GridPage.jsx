@@ -1,28 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { GridError, getArchive, getPuzzle, getReveal, postGuess, searchPlayers } from "./api.js";
+import { GridError, getArchive, getPuzzle, getReveal, postGuess, postResult, searchPlayers } from "./api.js";
 import {
   alreadyMissed,
   applyGuess,
   cellOf,
+  comparisonLines,
   giveUp,
   guessesLeft,
   isOver,
   loadGame,
   loadStats,
+  newGameId,
   recordFinish,
   saveGame,
   score,
   shareText,
+  tierSummary,
 } from "./game.js";
 import "./grid.css";
+
+const RESULT_RETRY_MS = 4000; // long enough for a throttled client to have a request to spend again
 
 /**
  * OWCS Grid: a daily 3x3. Rows are roles, columns are a season, a region or "all three seasons"; a cell takes one
  * player who fits both. Nine guesses, one cell per player.
  *
- * The page asks the service three things only: the clues, whether one guess is right, and (after the game) a few
- * example answers. It never holds an answer it was not told one guess at a time.
+ * The page asks the service for the clues, whether one guess is right, and, after the game, a few example answers and
+ * how the board compares with others. It never holds an answer it was not told one guess at a time.
  */
 export default function GridPage({ route, navigate }) {
   const go = useCallback(
@@ -62,6 +67,8 @@ function Game({ number, go }) {
   const [selected, setSelected] = useState(null);
   const [notice, setNotice] = useState(null); // {kind: "wrong" | "cannot_verify" | "error", text}
   const [reveal, setReveal] = useState(null);
+  const [result, setResult] = useState(null); // the finished board: its rarity, each answer's, and the comparison
+  const gameId = useRef(null);
   const [stats, setStats] = useState(() => loadStats());
   const [info, setInfo] = useState(null); // the clue whose definition is open: "row0", "col2", ...
 
@@ -93,6 +100,28 @@ function Game({ number, go }) {
       .then(setReveal)
       .catch(() => setReveal(null)); // the examples are a nicety: the score stands without them
     return () => controller.abort();
+  }, [over, puzzle]);
+
+  // And send the finished board, once per game: its id is kept with it, so a reload compares it again without counting
+  // it again. Only on the game's end: the board cannot change after it.
+  useEffect(() => {
+    if (!over || !puzzle) return undefined;
+    gameId.current = game.gameId ?? gameId.current ?? newGameId();
+    const finished = { ...game, gameId: gameId.current };
+    setGame(finished);
+    const controller = new AbortController();
+    let retry;
+    const send = (onError) =>
+      postResult(puzzle.number, finished, { signal: controller.signal }).then(setResult).catch(onError);
+    // Like the examples, a nicety: one more try when the service was busy or out of reach, then the score stands alone.
+    send((thrown) => {
+      if (["rate_limited", "offline", "server"].includes(thrown?.kind)) retry = setTimeout(() => send(() => {}), RESULT_RETRY_MS);
+    });
+    return () => {
+      clearTimeout(retry);
+      controller.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [over, puzzle]);
 
   const onVerdict = useCallback(
@@ -132,6 +161,9 @@ function Game({ number, go }) {
   }
 
   const left = guessesLeft(game, puzzle.guesses);
+  // the finished board's rarities win: a game saved before players had one carries none of its own
+  const rarities = Object.fromEntries(Object.entries(game.filled).map(([cell, answer]) => [cell, answer.rarity]));
+  for (const answer of result?.answers ?? []) rarities[answer.cell] = answer.rarity;
   return (
     <>
       <header className="grid-head">
@@ -157,14 +189,15 @@ function Game({ number, go }) {
         info={info}
         onInfo={(place) => setInfo((open) => (open === place ? null : place))}
         counts={over && reveal ? Object.fromEntries(reveal.cells.map((entry) => [entry.cell, entry.count])) : null}
+        rarities={rarities}
       />
       <ClueInfo puzzle={puzzle} info={info} onClose={() => setInfo(null)} />
 
       {over ? (
-        <EndScreen puzzle={puzzle} game={game} reveal={reveal} stats={stats} go={go} />
+        <EndScreen puzzle={puzzle} game={game} reveal={reveal} result={result} rarities={rarities} stats={stats} go={go} />
       ) : (
         <>
-          <YourAnswers puzzle={puzzle} game={game} />
+          <YourAnswers puzzle={puzzle} game={game} rarities={rarities} />
           <p className="grid-status" role="status" data-testid="grid-status">
             <strong>{left}</strong> {left === 1 ? "guess" : "guesses"} left · <strong>{score(game)}</strong>/9 filled
           </p>
@@ -197,8 +230,8 @@ function Game({ number, go }) {
         {puzzle.coverage}
       </p>
       <p className="grid-coverage">
-        Your guesses, score and streak are stored only in this browser. Nothing about you is sent to or kept by the
-        server.
+        Your guesses and streak are stored only in this browser. When a game ends, its score, board rarity and number of
+        guesses are kept anonymously to compare boards: no names, account, cookie or IP address with them.
       </p>
     </>
   );
@@ -225,7 +258,7 @@ function Header({ clue, place, role, className, info, onInfo }) {
   );
 }
 
-function Board({ puzzle, game, selected, onSelect, info, onInfo, counts }) {
+function Board({ puzzle, game, selected, onSelect, info, onInfo, counts, rarities }) {
   // a role grid's row labels are one short word; a mixed grid's can be "Teammate of sHockWave" and need the room
   const wide = puzzle.rows.some((row) => row.label.length > 8);
   return (
@@ -240,13 +273,13 @@ function Board({ puzzle, game, selected, onSelect, info, onInfo, counts }) {
         <Header key={col.key} clue={col} place={`col${c}`} role="columnheader" className="grid-colhead" info={info} onInfo={onInfo} />
       ))}
       {puzzle.rows.map((row, r) => (
-        <Row key={row.key} row={row} r={r} puzzle={puzzle} game={game} selected={selected} onSelect={onSelect} info={info} onInfo={onInfo} counts={counts} />
+        <Row key={row.key} row={row} r={r} puzzle={puzzle} game={game} selected={selected} onSelect={onSelect} info={info} onInfo={onInfo} counts={counts} rarities={rarities} />
       ))}
     </div>
   );
 }
 
-function Row({ row, r, puzzle, game, selected, onSelect, info, onInfo, counts }) {
+function Row({ row, r, puzzle, game, selected, onSelect, info, onInfo, counts, rarities }) {
   return (
     <>
       <Header clue={row} place={`row${r}`} role="rowheader" className="grid-rowhead" info={info} onInfo={onInfo} />
@@ -262,11 +295,12 @@ function Row({ row, r, puzzle, game, selected, onSelect, info, onInfo, counts })
           ) : null;
         if (answer) {
           return (
-            // only the name on the board: the reason is written out under it, in "Your answers"
+            // only the name and its rarity on the board: the reason is written out under it, in "Your answers"
             <div key={col.key} className="grid-cell grid-cell--filled" role="gridcell" data-testid={`cell-${cell}`}>
               <span className="grid-cell-name" style={{ "--chars": Math.max(6, answer.name.length) }}>
                 {answer.name}
               </span>
+              <RarityBadge rarity={rarities[cell]} />
               {possible}
             </div>
           );
@@ -292,8 +326,20 @@ function Row({ row, r, puzzle, game, selected, onSelect, info, onInfo, counts })
   );
 }
 
+// How niche the player is, from their record and never from how often they were picked. A player without a rating
+// (known only from outside NA and EMEA) has no badge.
+function RarityBadge({ rarity, withPoints = false }) {
+  if (!rarity) return null;
+  return (
+    <span className={`grid-rarity grid-rarity--${rarity.tier.toLowerCase()}`} data-testid="grid-rarity">
+      {rarity.tier}
+      {withPoints ? ` +${rarity.points}` : ""}
+    </span>
+  );
+}
+
 // A cell is small and a mixed clue's reason can be two sentences, so each answer's reason is also written out in full.
-function YourAnswers({ puzzle, game }) {
+function YourAnswers({ puzzle, game, rarities }) {
   const filled = Object.keys(game.filled)
     .map(Number)
     .sort((x, y) => x - y);
@@ -305,7 +351,8 @@ function YourAnswers({ puzzle, game }) {
           <strong>{game.filled[cell].name}</strong>{" "}
           <span className="muted">
             {puzzle.rows[Math.floor(cell / 3)].label} × {puzzle.cols[cell % 3].label}
-          </span>
+          </span>{" "}
+          <RarityBadge rarity={rarities[cell]} withPoints />
           <span className="grid-yours-why">{game.filled[cell].explanation}</span>
           <MuseLink link={game.filled[cell].link} name={game.filled[cell].name} />
         </li>
@@ -446,7 +493,7 @@ function GuessBox({ puzzle, game, cell, onVerdict, onError, onCancel }) {
   );
 }
 
-function EndScreen({ puzzle, game, reveal, stats, go }) {
+function EndScreen({ puzzle, game, reveal, result, rarities, stats, go }) {
   const [shared, setShared] = useState(null); // "copied" | "shared" | "manual"
   const url = `${window.location.origin}/grid/${puzzle.number}`;
   const text = useMemo(() => shareText(puzzle.number, game, url), [puzzle.number, game, url]);
@@ -475,6 +522,7 @@ function EndScreen({ puzzle, game, reveal, stats, go }) {
         {filled === 9 ? "A perfect grid." : filled >= 6 ? "Nicely done." : "Tough one."}
         {puzzle.is_today && stats.streak > 1 ? ` ${stats.streak} days in a row.` : ""}
       </p>
+      {result ? <BoardRarity result={result} isToday={puzzle.is_today} /> : null}
       <pre className="grid-share-text" data-testid="grid-share-text">
         {text}
       </pre>
@@ -484,7 +532,7 @@ function EndScreen({ puzzle, game, reveal, stats, go }) {
       {shared === "manual" ? <p className="muted">Copy the text above to share it.</p> : null}
 
       {/* after the score, not before it: nine answers with their reasons are a phone screen and a half */}
-      <YourAnswers puzzle={puzzle} game={game} />
+      <YourAnswers puzzle={puzzle} game={game} rarities={rarities} />
 
       {reveal ? (
         <div className="grid-reveal" data-testid="grid-reveal">
@@ -535,6 +583,26 @@ function EndScreen({ puzzle, game, reveal, stats, go }) {
   );
 }
 
+function BoardRarity({ result, isToday }) {
+  const tiers = tierSummary(result.answers);
+  const lines = comparisonLines(result.comparison, isToday);
+  return (
+    <div className="grid-board-rarity" data-testid="grid-board-rarity">
+      <p>
+        Board rarity <strong>{result.board_rarity}</strong>
+      </p>
+      {tiers ? <p className="muted">{tiers}</p> : null}
+      {lines.length ? (
+        <ul data-testid="grid-comparison">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 function HowToPlay({ puzzle }) {
   return (
     <details className="grid-how">
@@ -560,6 +628,10 @@ function HowToPlay({ puzzle }) {
         <li>
           If the data that would settle a guess is missing, the guess "can't be verified": the cell stays open and no
           guess is spent.
+        </li>
+        <li>
+          Rarity is how little known a player is, from their teams, results, playing time and seasons, not how often
+          they are picked. Rarer answers add more to your board's rarity. It does not change your score.
         </li>
         <li>Pick the player from the list: it shows their last team and seasons, to tell same-named players apart.</li>
       </ul>

@@ -130,6 +130,7 @@ and [docs/grid/BETA.md](../../docs/grid/BETA.md).
 | `clues.py` | the mixed-clue types |
 | `mixed.py` | the clue pool, the quality rules, the day search |
 | `build_facts.py` | stage results and awards into `scope/` |
+| `build_rarity.py` | every NA/EMEA player's notability score and tier into `scope/grid_rarity.json` ([RARITY.md](../../docs/grid/RARITY.md)) |
 | `../../tests/grid/test_conditions.py` | the semantics above on a hand-built warehouse; no database |
 | `../../tests/grid/test_beta.py`, `test_categories.py` | the generator, every clue type, every rule, both puzzle formats through the routes |
 

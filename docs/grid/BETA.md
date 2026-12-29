@@ -4,6 +4,8 @@ A small, playable beta of the daily grid, built on branch `grid/beta` on 2026-11
 nothing to the database, and stores nothing about visitors. Background: [AUDIT.md](AUDIT.md),
 [CELL_COUNTS.md](CELL_COUNTS.md), [PLAN.md](PLAN.md).
 
+Player rarity and comparison came later and do store finished games, anonymously: [RARITY.md](RARITY.md) (2026-12-29).
+
 ## Tester fixes (2026-12-03)
 
 The latest state. Where a later section disagrees, this one is right.
@@ -343,7 +345,8 @@ matches the date (puzzle 1 is 2026-11-17), and the response contains no `answers
 
 ## Known limitations
 
-- **The guess limit and the one-cell-per-player rule are enforced in the browser only.** The server is stateless:
+- **During a game, the guess limit and the one-cell-per-player rule are enforced in the browser only** (a finished
+  board is checked again before it is compared, [RARITY.md](RARITY.md)). The server is stateless:
   it checks one player against one cell and remembers nothing. Clearing site data resets a game. Acceptable while
   there is no leaderboard and nothing to win.
 - **The reveal endpoint works at any time.** The page calls it only after a game ends, but anyone can request it
