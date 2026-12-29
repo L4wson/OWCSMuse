@@ -57,11 +57,45 @@ def stat_coverage_summary(conn: psycopg.Connection, stat: str, season: Optional[
                           championship_id: Optional[str] = None, player_id: Optional[str] = None,
                           team_id: Optional[str] = None, map_name: Optional[str] = None,
                           game_mode: Optional[str] = None, region: Optional[str] = None) -> dict[str, Any]:
-    """Coverage of `stat` within exactly the slice given, not the whole warehouse."""
+    """Coverage of `stat` within exactly the slice given, not the whole warehouse.
+
+    The same answer as the SQL function stat_coverage_summary() (a test holds the two equal), read once from the tables
+    under fact_player_maps. The function reads the view, which looks up both teams' identity for every row, and keeps
+    every column of it, to count one stat: 1.9 s of every player leaderboard, against 0.05 s here.
+    """
+    clauses, params, words = [], [], []
+    for word, column, value in (("season", "c.season", season), ("championship", "m.championship_id", championship_id),
+                                ("player", "mp.player_id", player_id), ("team", "mp.team_id", team_id),
+                                ("map", "r.map_name", map_name), ("mode", "r.game_mode", game_mode),
+                                ("region", "c.scope_region", region)):
+        if value is not None:
+            clauses.append(f"AND {column} = %s")
+            params.append(value)
+            words.append(f"{word} {value}")
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT * FROM stat_coverage_summary(%s, %s, %s, %s, %s, %s, %s, %s)",
-            (stat, season, championship_id, player_id, team_id, map_name, game_mode, region),
+            f"""WITH scope AS (
+                    SELECT c.season, match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) AS at,
+                           stat_num(mp.stats ->> %s) IS NOT NULL AS has
+                      FROM match_players mp
+                      JOIN match_rounds r ON r.match_id = mp.match_id AND r.round_number = mp.round_number
+                      JOIN matches m ON m.match_id = mp.match_id
+                      JOIN championships c ON c.championship_id = m.championship_id
+                     WHERE m.ingest_state = 'complete' AND c.include
+                       AND NOT EXISTS (SELECT 1 FROM phantom_maps p
+                                        WHERE p.match_id = mp.match_id AND p.round_number = mp.round_number)
+                       {' '.join(clauses)}),
+                 seasons AS (SELECT season, bool_or(has) AS has FROM scope WHERE season IS NOT NULL GROUP BY season)
+                SELECT %s::text AS stat_key, stat_kind(%s) AS stat_kind,
+                       count(*) AS maps_total, count(*) FILTER (WHERE has) AS maps_with_stat,
+                       CASE WHEN count(*) > 0 THEN round(100.0 * count(*) FILTER (WHERE has) / count(*), 1) ELSE 0 END
+                           AS coverage_pct,
+                       (SELECT array_agg(season ORDER BY season) FROM seasons WHERE has) AS seasons_with_stat,
+                       (SELECT array_agg(season ORDER BY season) FROM seasons WHERE NOT has) AS seasons_without_stat,
+                       min(at) FILTER (WHERE has) AS first_at, max(at) FILTER (WHERE has) AS last_at,
+                       %s::text AS slice
+                  FROM scope""",
+            [stat, *params, stat, stat, ", ".join(words)],
         )
         row = cur.fetchone()
     conn.commit()

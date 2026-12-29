@@ -148,6 +148,25 @@ def test_coverage_reports_the_queried_slice_not_the_whole_warehouse(agg_db):
 
 
 @dbonly
+def test_coverage_read_from_the_tables_is_the_sql_functions_own_answer(agg_db):
+    """The Python query skips the view for speed: its result must stay the function's, column for column."""
+    from owcsmuse.aggregates import stat_coverage_summary
+    row = agg_db.execute("SELECT * FROM fact_player_maps WHERE season = 2024 ORDER BY match_id, player_id LIMIT 1").fetchone()
+    slices = [{}, {"season": 2024}, {"season": 1999}, {"championship_id": row["championship_id"]},
+              {"player_id": row["player_id"]}, {"team_id": row["team_id"], "map_name": row["map_name"]},
+              {"game_mode": row["game_mode"], "region": row["region"]},
+              {"season": 2024, "championship_id": row["championship_id"], "player_id": row["player_id"],
+               "team_id": row["team_id"], "map_name": row["map_name"], "game_mode": row["game_mode"], "region": row["region"]}]
+    names = ("season", "championship_id", "player_id", "team_id", "map_name", "game_mode", "region")
+    for stat in ("Eliminations", "Final Blows", "K/D Ratio", "Role", "No Such Stat"):
+        for cut in slices:
+            theirs = agg_db.execute("SELECT * FROM stat_coverage_summary(%s, %s, %s, %s, %s, %s, %s, %s)",
+                                    [stat, *(cut.get(n) for n in names)]).fetchone()
+            assert stat_coverage_summary(agg_db, stat, **cut) == dict(theirs), (stat, cut)
+    agg_db.commit()
+
+
+@dbonly
 def test_a_championship_without_a_season_still_appears_in_coverage(agg_db):
     """A NULL season used to drop every row of that championship from availability."""
     n_before = agg_db.execute("select count(*) n from stat_coverage_season").fetchone()["n"]

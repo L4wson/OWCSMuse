@@ -27,6 +27,33 @@ def test_leaderboard_with_coverage(agg_db):
     assert "coverage" in render_text(a)
 
 
+@pytest.mark.parametrize("question", ["who had the most eliminations", "team with the most series wins",
+                                      "team with the highest map win rate", "which map is played the most",
+                                      "Twisted Minds win rate by map", "tank with the most eliminations on control"])
+def test_a_rankings_matches_are_read_in_one_query_and_are_every_rows(agg_db, monkeypatch, question):
+    """One query per ranked row was ten passes over the team-map view: 2 s of a team leaderboard."""
+    from owcsmuse.nlq import evidence, pipeline
+    seen, real = [], evidence.answer_matches
+
+    def spy(conn, v, r, rows, stat_key=None, **kw):
+        compiled = []
+        with monkeypatch.context() as m:
+            m.setattr(evidence, "compile_evidence", lambda *a, _c=evidence.compile_evidence: compiled.append(1) or _c(*a))
+            out = real(conn, v, r, rows, stat_key, **kw)
+        seen.append((out, len(compiled), v, r, rows, stat_key))
+        return out
+
+    monkeypatch.setattr(pipeline, "answer_matches", spy)
+    assert ask(agg_db, question).status == "ok"
+    (out, queries, v, r, rows, stat_key), = seen
+    assert len(rows) > 1 and queries == 1
+    one_by_one: dict = {}
+    for row in rows:
+        for grain, ids in real(agg_db, v, r, [row], stat_key).items():
+            one_by_one.setdefault(grain, set()).update(ids)
+    assert out == one_by_one and any(out.values())
+
+
 def test_partial_coverage_is_stated_not_silent(agg_db):
     a = ask(agg_db, "who had the most final blows")
     assert a.status == "ok"

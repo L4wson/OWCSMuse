@@ -155,6 +155,11 @@ def _paged(select: str, from_where: str, select_params: list[Any], where_params:
     return sql, select_params + where_params + [page_size, (page - 1) * page_size]
 
 
+def _is(column: str, value: Any) -> str:
+    """This entity's rows; for a list of them (answer_matches), all of theirs at once."""
+    return f"{column} = ANY(%s)" if isinstance(value, list) else f"{column} = %s"
+
+
 def _filters(v: Validated, alias: str, *, season: bool = True, champ: bool = True,
              map_mode: bool = True, region: bool = True) -> tuple[list[str], list[Any]]:
     clauses: list[str] = []
@@ -186,7 +191,7 @@ def _player_maps(v: Validated, player_id: str, extra: list[str], extra_params: l
         select = select + ", stat_num(s.stats ->> %s) AS stat_value, %s AS stat_key"
         select_params = [stat_key, stat_key]
     clauses, params = _filters(v, "s")
-    clauses = ["s.player_id = %s"] + clauses + extra
+    clauses = [_is("s.player_id", player_id)] + clauses + extra
     params = [player_id] + params + extra_params
     # the map's score, oriented to the player's side, straight from its round: fact_team_maps carries the same two
     # numbers but is a view over the whole series view, built once per query (3-5 s for a player on an org's team).
@@ -229,7 +234,7 @@ def _slice_clauses(v: Validated, r: Resolved, by_player: bool) -> tuple[list[str
 def _team_maps(v: Validated, org_key: str, extra: list[str], extra_params: list[Any],
                page: int, page_size: int) -> tuple[str, list[Any]]:
     clauses, params = _filters(v, "s")
-    clauses = ["s.org_key = %s"] + clauses + extra
+    clauses = [_is("s.org_key", org_key)] + clauses + extra
     params = [org_key] + params + extra_params
     from_where = ("fact_team_maps s JOIN championships c ON c.championship_id = s.championship_id "
                   "WHERE " + " AND ".join(clauses))
@@ -247,7 +252,7 @@ def _neutral_maps(v: Validated, extra: list[str], extra_params: list[Any],
 def _team_series(v: Validated, column: str, value: str, extra: list[str], extra_params: list[Any],
                  page: int, page_size: int) -> tuple[str, list[Any]]:
     clauses, params = _filters(v, "s", map_mode=False)
-    clauses = [f"s.{column} = %s"] + clauses + extra
+    clauses = [_is(f"s.{column}", value)] + clauses + extra
     params = [value] + params + extra_params
     from_where = ("fact_team_matches s JOIN championships c ON c.championship_id = s.championship_id "
                   "WHERE " + " AND ".join(clauses))
@@ -371,7 +376,7 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
         extra, extra_params = [], []
         if expand and expand.get("type") in ("map", "mode") and expand.get("id"):
             column = "map_name" if expand["type"] == "map" else "game_mode"
-            extra, extra_params = [f"s.{column} = %s"], [expand["id"]]
+            extra, extra_params = [_is(f"s.{column}", expand["id"])], [expand["id"]]
         if kind == "player" and subject_id:
             sql, params = _player_maps(v, subject_id, extra, extra_params, page, page_size, stat_key)
         elif subject_id:
@@ -524,12 +529,16 @@ def answer_matches(conn: psycopg.Connection, v: Validated, r: Resolved, rows: li
     """
     queries: list[EvidenceQuery] = []
     if v.query.intent in ("leaderboard", "map_stats"):
+        # every ranked row in one query: one each was ten passes over fact_team_maps, 2 s of a team leaderboard
+        ids: dict[str, list[str]] = {}
         for row in rows:
             target = row.get("entity") or entity_of(row)
             if target:
-                q = compile_evidence(v, r, target, 1, ALL_ROWS, stat_key)
-                if q:
-                    queries.append(q)
+                ids.setdefault(target["type"], []).append(target["id"])
+        for kind, each in ids.items():
+            q = compile_evidence(v, r, {"type": kind, "id": each}, 1, ALL_ROWS, stat_key)
+            if q:
+                queries.append(q)
     else:
         q = compile_evidence(v, r, None, 1, ALL_ROWS, stat_key)
         if q:
