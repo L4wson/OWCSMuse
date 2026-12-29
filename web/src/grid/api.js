@@ -46,4 +46,15 @@ export const getArchive = ({ signal } = {}) => request("/archive", { signal });
 export const searchPlayers = (q, { signal } = {}) => request(`/players?q=${encodeURIComponent(q)}`, { signal });
 export const postGuess = (number, cell, playerId) =>
   request(`/${number}/guess`, { method: "POST", body: { cell, player_id: playerId } });
+// A finished game: its board rarity, and how it compares. `gameId` is random and used for this one game only.
+export const postResult = (number, { gameId, used, filled }, { signal } = {}) =>
+  request(`/${number}/result`, {
+    method: "POST",
+    signal,
+    body: {
+      game_id: gameId,
+      guesses_used: used,
+      filled: Object.entries(filled).map(([cell, answer]) => ({ cell: Number(cell), player_id: answer.id })),
+    },
+  });
 export const getReveal = (number, { signal } = {}) => request(`/${number}/reveal`, { signal });

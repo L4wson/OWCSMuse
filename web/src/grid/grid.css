@@ -686,6 +686,91 @@ button.grid-rowhead:focus-visible {
   white-space: nowrap;
 }
 
+/* ----------------------------------------------------------------- rarity */
+
+.grid-page {
+  --rarity-common: var(--muted);
+  --rarity-uncommon: #0f6b41;
+  --rarity-rare: #1b4dd8;
+  --rarity-epic: #7a2bbf;
+  --rarity-legendary: #8f4700;
+}
+
+@media (prefers-color-scheme: dark) {
+  .grid-page {
+    --rarity-uncommon: #63d39b;
+    --rarity-rare: #8fb0ff;
+    --rarity-epic: #d3a4ff;
+    --rarity-legendary: #ffb454;
+  }
+}
+
+/* the word says the tier; the colour only repeats it */
+.grid-rarity {
+  --tier: var(--rarity-common);
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--tier);
+  background: var(--panel);
+  border: 1px solid var(--tier);
+  border-radius: 999px;
+}
+
+/* on the board it is sized to the cell: "Uncommon" and "Legendary" must fit a 360px phone's */
+.grid-cell .grid-rarity {
+  padding-inline: 4px;
+  font-size: clamp(0.5rem, 14cqw, 0.68rem);
+}
+
+.grid-rarity--uncommon {
+  --tier: var(--rarity-uncommon);
+}
+
+.grid-rarity--rare {
+  --tier: var(--rarity-rare);
+}
+
+.grid-rarity--epic {
+  --tier: var(--rarity-epic);
+}
+
+.grid-rarity--legendary {
+  --tier: var(--rarity-legendary);
+}
+
+.grid-board-rarity {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.grid-board-rarity p {
+  margin: 0;
+}
+
+.grid-board-rarity strong {
+  font-size: 1.3rem;
+}
+
+.grid-board-rarity ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.grid-board-rarity li:first-child {
+  font-weight: 600;
+}
+
 /* ------------------------------------------- the entry on Muse's landing page */
 
 .grid-entry {

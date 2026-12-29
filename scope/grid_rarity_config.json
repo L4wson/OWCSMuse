@@ -1,0 +1,87 @@
+{
+  "note": "Grid's player rarity, edited by hand. After any change run `python scripts/grid/build_rarity.py`, which rewrites scope/grid_rarity.json; nothing changes on the site until that file is deployed. 'weights' are the points each part is worth and must sum to 100. 'full_marks' is what earns a part in full. 'result_points' are per event: a player gets the best one that applies. 'tier_percentiles' is each tier's share, in percent, of the players who are a correct answer in scope/grid_puzzles.json, best known first. 'tier_spot_weight' says how those players are counted: 0 counts each once, 1 counts each once for every cell they fit, 0.5 is half of each. The script turns the shares into score cutoffs, and every rated player gets a tier from those same cutoffs. They must sum to 100. 'tier_overrides' sets a player's tier by hand, after scoring: player id (from scope/grid_rarity.json) to name and tier; the score and the points do not change. A team counts as notable for all its seasons. Teams match on org_key; 'name' is for the reader (two different Geekay Esports rosters have their own keys).",
+  "rated_regions": [
+    "na",
+    "emea"
+  ],
+  "weights": {
+    "team": 26.25,
+    "results": 26.25,
+    "playing_time": 16.25,
+    "career": 16.25,
+    "experience": 15
+  },
+  "team_values": {
+    "notable": 1.0,
+    "main": 0.5,
+    "open": 0.0
+  },
+  "full_marks": {
+    "team_series": 10,
+    "result_points": 30,
+    "series": 120,
+    "maps": 450,
+    "stages": 18,
+    "seasons": 3,
+    "experience_points": 8
+  },
+  "result_points": {
+    "lan_title": 5,
+    "lan_top4": 2.5,
+    "lan": 1.5,
+    "stage_title": 2,
+    "stage_final": 1.25,
+    "playoffs": 0.5
+  },
+  "experience_points": {
+    "league": 2,
+    "contenders": 1
+  },
+  "tier_percentiles": {
+    "Common": 20,
+    "Uncommon": 25,
+    "Rare": 25,
+    "Epic": 20,
+    "Legendary": 10
+  },
+  "tier_spot_weight": 0.5,
+  "tier_overrides": {
+    "19298c75-9d48-4dc5-9970-75509c11246c": {"name": "Kellan", "tier": "Uncommon"},
+    "f55f084e-23ae-47a4-a3ba-efbda8194bd7": {"name": "xomba", "tier": "Epic"}
+  },
+  "partner_teams": [
+    {"org_key": "team:2b9f2e7a-f91a-4597-b2fa-d413eaed605e", "name": "Twisted Minds"},
+    {"org_key": "spacestation-gaming", "name": "SpaceStation Gaming"},
+    {"org_key": "virtus-pro", "name": "Virtus pro"},
+    {"org_key": "team-liquid", "name": "Team Liquid"},
+    {"org_key": "team-peps", "name": "Team Peps"},
+    {"org_key": "dallas-fuel", "name": "Dallas Fuel"},
+    {"org_key": "gen-g", "name": "Gen.G Esports"},
+    {"org_key": "disguised", "name": "Disguised"},
+    {"org_key": "crazy-raccoon", "name": "Crazy Raccoon"},
+    {"org_key": "team-falcons", "name": "Team Falcons"},
+    {"org_key": "t1", "name": "T1"},
+    {"org_key": "zeta-division", "name": "ZETA DIVISION"},
+    {"org_key": "weibo-gaming", "name": "Weibo Gaming"},
+    {"org_key": "all-gamers-global", "name": "All Gamers Global"},
+    {"org_key": "jd-gaming", "name": "JD Gaming"}
+  ],
+  "big_orgs": [
+    {"org_key": "qadsiah", "name": "Al Qadsiah"},
+    {"org_key": "ntmr", "name": "NTMR"},
+    {"org_key": "team:8f632648-b26f-4554-bae4-40f9aee1773b", "name": "Toronto Defiant"},
+    {"org_key": "team:62f7752b-0b79-4fa8-9a23-78800e2b4539", "name": "ENCE"},
+    {"org_key": "team:590b7d3b-a200-47b9-a967-f02274c1977b", "name": "Geekay Esports"},
+    {"org_key": "team:46f8e560-76fe-4b5f-85e7-397957e0dc74", "name": "Geekay Esports"},
+    {"org_key": "team:3aca5abd-ee5d-4542-92e9-392b6f5d0dbc", "name": "M80"},
+    {"org_key": "tsm", "name": "TSM"},
+    {"org_key": "team:d4ec89d7-7d41-4c0e-9834-fbf87a199347", "name": "Luminosity"},
+    {"org_key": "gaimin-gladiators", "name": "Gaimin Gladiators"},
+    {"org_key": "fnatic", "name": "Fnatic"},
+    {"org_key": "team-secret", "name": "Team Secret"},
+    {"org_key": "team-cc", "name": "Team CC"}
+  ],
+  "academy_teams": [
+    {"org_key": "timeless-ethereal", "name": "Timeless Ethereal"}
+  ]
+}

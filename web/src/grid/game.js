@@ -1,6 +1,6 @@
 // OWCS Grid's game state: everything about a visitor's play lives here and in this browser's localStorage.
-// The server keeps nothing about who is playing, so the nine-guess budget and the one-cell-per-player rule are
-// enforced in this file and nowhere else.
+// The server keeps nothing about who is playing, so during a game the nine-guess budget and the one-cell-per-player
+// rule are enforced in this file. A finished game is sent once, anonymously, to be compared (see `gameId`).
 
 const PREFIX = "owcs-grid:v1";
 const puzzleKey = (number) => `${PREFIX}:puzzle:${number}`;
@@ -77,7 +77,13 @@ export function applyGuess(game, budget, verdict) {
           used,
           filled: {
             ...game.filled,
-            [cell]: { id: player.id, name: player.name, explanation: verdict.explanation, link: verdict.link ?? null },
+            [cell]: {
+              id: player.id,
+              name: player.name,
+              explanation: verdict.explanation,
+              link: verdict.link ?? null,
+              rarity: verdict.rarity ?? null,
+            },
           },
         }
       : { ...game, used, misses: [...game.misses, { cell, id: player.id, name: player.name, result: "wrong" }] };
@@ -85,6 +91,44 @@ export function applyGuess(game, budget, verdict) {
 }
 
 export const giveUp = (game) => ({ ...game, over: true });
+
+/**
+ * A random id (UUID v4) for one finished game, so that reloading its end screen does not count it twice. Each game
+ * gets its own: nothing ties one puzzle's id to another's. Not crypto.randomUUID, which only https pages have.
+ */
+export function newGameId() {
+  const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+
+export const TIERS = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
+
+/** "2 Rare · 4 Common": how many of a finished board's answers are in each tier, rarest first. */
+export function tierSummary(answers) {
+  return [...TIERS]
+    .reverse()
+    .map((tier) => [tier, answers.filter((answer) => answer.rarity?.tier === tier).length])
+    .filter(([, count]) => count)
+    .map(([tier, count]) => `${count} ${tier}`)
+    .join(" · ");
+}
+
+/** The end screen's comparison, as short lines. Empty when there is nothing to compare with. */
+export function comparisonLines(comparison, isToday) {
+  if (!comparison || !comparison.finished) return [];
+  const { finished, rarer_than: rarer, scored_higher_than: higher, recorded } = comparison;
+  const when = isToday ? " today" : "";
+  if (finished === 1 && recorded) return [`You are the first to finish${when}`];
+  const lines = [];
+  if (rarer === 100) lines.push(`The rarest board so far${when}`);
+  else if (rarer !== null) lines.push(`Rarer board than ${rarer}% of players${when}`);
+  if (higher !== null) lines.push(`Higher score than ${higher}% of players${when}`);
+  lines.push(`${finished.toLocaleString("en-US")} ${finished === 1 ? "player" : "players"} finished${when}`);
+  return lines;
+}
 
 /** "OWCS Grid #12  7/9", three rows of squares and the link. Never a name: sharing must not spoil the puzzle. */
 export function shareText(number, game, url) {

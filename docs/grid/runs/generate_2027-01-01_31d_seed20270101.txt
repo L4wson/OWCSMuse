@@ -1,0 +1,2382 @@
+OWCS Grid generation (mixed clues), 2026-12-29T22:28:53Z
+start 2027-01-01, 31 days, seed 20270101; every cell 3+ answers, at most 2 cells with 3-4; 4+ clue families; no clue within 7 days, no teammate anchor within 14
+difficulty by median answers a cell: Easy 9+, Hard under 7, Medium between
+warehouse as read 2026-12-29T22:28:53Z; last series played 2026-11-01; 14467 player-map rows and 7032 line-up rows in scope (OWCS NA and EMEA main series (stages and playoffs); relegation and international events are not counted)
+stages used: 20; awards used: 0 (reviewed only); approved teammate anchors: 35
+new puzzles: 31
+
+#46  2027-01-01 Fri  Medium (wanted Medium)  mixed grid  median 8  smallest cell 4
+    columns: Rostered at an international LAN | Stage grand finalist | Teammate of WMaimone
+    Played for Gen.G Esports                  8    6    4    can't verify:   0   0   0
+    Played for Al Qadsiah                    12   10    6    can't verify:   0   0   0
+    Top 25% fewest deaths/10, 2026 NA/EMEA   13   13    5    can't verify:  13  11   5
+#47  2027-01-02 Sat  Hard (wanted Hard)  mixed grid  median 6  smallest cell 4
+    columns: 100+ OWCS maps | Stage finalist in 2026 | Rostered at Esports World Cup 2024
+    Top 25% damage/10, 2026 NA/EMEA          12   10    4    can't verify:  17   8   6
+    Teammate of TR33                          6    6    9    can't verify:   5   0   0
+    Played for Team Peps                      5    6    5    can't verify:   9   0   0
+#48  2027-01-03 Sun  Hard (wanted Hard)  mixed grid  median 6  smallest cell 4
+    columns: Rostered at 2026 Midseason Championship | Top 25% elims/10, 2025 NA/EMEA | 125+ OWCS maps
+    Teammate of Rokit                         4    5    6    can't verify:   0   1  10
+    Won an EMEA stage                        14   17   15    can't verify:   0   0  11
+    Played for Team Liquid                    7    6    6    can't verify:   0   0   1
+#49  2027-01-04 Mon  Easy (wanted Easy)  mixed grid  median 10  smallest cell 6
+    columns: 75+ OWCS maps | Played all 3 seasons | Played in 2026
+    Played for Extinction                     6    6    8    can't verify:   6   0   0
+    Teammate of Seicoe                       10    8   10    can't verify:   3   0   0
+    Won an NA stage                          15   14   15    can't verify:   3   0   0
+#50  2027-01-05 Tue  Easy (wanted Easy)  mixed grid  median 9  smallest cell 5
+    columns: Played in NA | Teammate of Vestola | 150+ OWCS maps
+    Won a stage in 2024                       6    6    9    can't verify:   0   0  11
+    Top 25% damage/10, 2025 NA/EMEA          15    5   11    can't verify:   5   0  11
+    Rostered at a 2026 LAN                   23    5   18    can't verify:   0   0  14
+#51  2027-01-06 Wed  Medium (wanted Medium)  mixed grid  median 8  smallest cell 6
+    columns: Teammate of Lukemino | Played in EMEA | Teammate of Rupal
+    25+ OWCS maps                            21   88    8    can't verify:   2  60   0
+    Rostered at 2025 Midseason Championshi    6   25    7    can't verify:   0   0   0
+    Stage finalist in 2024                    7   27    7    can't verify:   0   0   0
+#52  2027-01-07 Thu  Medium (wanted Medium)  mixed grid  median 11  smallest cell 4
+    columns: 50+ OWCS maps | Teammate of Galaa | Played in 2025
+    Played in NA and EMEA                    11    5   16    can't verify:   8   0   0
+    Played for Quick Esports                  7    4   14    can't verify:   6   0   0
+    EMEA stage finalist                      34   10   34    can't verify:   7   0   0
+#53  2027-01-08 Fri  Medium (wanted Medium)  mixed grid  median 10  smallest cell 4
+    columns: Teammate of sHockWave | Teammate of zeruhh | Top 25% elims/10, 2026 NA/EMEA
+    Rostered at 2026 Champions Clash          4    5   11    can't verify:   0   0   1
+    Won a stage in 2025                       6    9   11    can't verify:   0   0   3
+    Played in 2024                           15   23   10    can't verify:   0   0  18
+#54  2027-01-09 Sat  Hard (wanted Hard)  mixed grid  median 6  smallest cell 3
+    columns: Teammate of FiXa | Teammate of Landon | Played for NTMR
+    Won a stage in 2026                       5    6    3    can't verify:   0   0   0
+    Top 25% fewest deaths/10, 2025 NA/EMEA    6    7    6    can't verify:   0   0   1
+    Rostered at 2025 Champions Clash          5    6    7    can't verify:   0   0   0
+#55  2027-01-10 Sun  Hard (wanted Hard)  mixed grid  median 6  smallest cell 4
+    columns: Stage finalist in 2025 | Stage finalist in 2026 | Rostered at 2024 World Finals
+    Played for Students of the Game           4    4    6    can't verify:   0   0   0
+    Top 25% damage/10, 2026 NA/EMEA           7   10    5    can't verify:   4   8   0
+    Teammate of kevster                      10    7    6    can't verify:   0   0   0
+#56  2027-01-11 Mon  Easy (wanted Easy)  mixed grid  median 9  smallest cell 5
+    columns: Teammate of Lethal | Played for Al Qadsiah | Played for Team Peps
+    Rostered at 2025 World Finals             9    5    5    can't verify:   0   0   0
+    Stage grand finalist                     13   10    7    can't verify:   0   0   0
+    Rostered at a 2025 LAN                   11   11    7    can't verify:   0   0   0
+#57  2027-01-12 Tue  Easy (wanted Easy)  mixed grid  median 9  smallest cell 5
+    columns: 75+ OWCS maps | Rostered at an international LAN | Played in 2026
+    Played for Gen.G Esports                  5    8    5    can't verify:   4   0   0
+    Teammate of Quartz                       11   15   10    can't verify:   3   0   0
+    Teammate of Vega                          6   12    9    can't verify:   4   0   0
+#58  2027-01-13 Wed  Medium (wanted Medium)  mixed grid  median 11  smallest cell 4
+    columns: Rostered at a 2024 LAN | Top 25% damage/10, 2025 NA/EMEA | 175+ OWCS maps
+    Teammate of cjay                         11    6    5    can't verify:   0   1  10
+    Won an EMEA stage                        19   11    4    can't verify:   1   0  17
+    Played in NA                             32   15    8    can't verify:   1   5  27
+#59  2027-01-14 Thu  Medium (wanted Medium)  mixed grid  median 8  smallest cell 6
+    columns: Rostered at 2025 Midseason Championship | 100+ OWCS maps | Played all 3 seasons
+    Won an NA stage                          15   15   14    can't verify:   0   3   0
+    Teammate of Simple                        6    6    7    can't verify:   0   2   0
+    Played for Virtus pro                     7   10    8    can't verify:   0   2   0
+#60  2027-01-15 Fri  Medium (wanted Medium)  mixed grid  median 8  smallest cell 5
+    columns: Played in 2025 | 25+ OWCS maps | Won an OWCS stage
+    Teammate of CheckMate                    10    9    6    can't verify:   0   1   0
+    Played for Team Liquid                    8    8    6    can't verify:   0   2   0
+    Played in NA and EMEA                    16   18    5    can't verify:   0   2   0
+#61  2027-01-16 Sat  Hard (wanted Hard)  mixed grid  median 6  smallest cell 3
+    columns: Played in EMEA | Teammate of Le7 | 50+ OWCS maps
+    Played for Disguised                      3    4    6    can't verify:   0   0   1
+    Rostered at 2026 Champions Clash         16    6   22    can't verify:   0   0   1
+    NA stage finalist                         5   16   25    can't verify:   0   0  13
+#62  2027-01-17 Sun  Hard (wanted Hard)  mixed grid  median 6  smallest cell 4
+    columns: Teammate of UltraViolet | Played for NTMR | Won a stage in 2026
+    Teammate of Kronik                        6    8    4    can't verify:   0   0   0
+    Top 25% elims/10, 2025 NA/EMEA            5    6   12    can't verify:   1   1   0
+    Rostered at Esports World Cup 2024       11    7    6    can't verify:   0   0   0
+#63  2027-01-18 Mon  Medium (wanted Easy)  mixed grid  median 7  smallest cell 4
+    columns: Rostered at 2026 Midseason Championship | Top 25% fewest deaths/10, 2025 NA/EMEA | Played for SpaceStation Gaming
+    Won a stage in 2024                      11    9    8    can't verify:   0   0   0
+    Teammate of WMaimone                      7    7    5    can't verify:   0   0   0
+    Teammate of TR33                          7    6    4    can't verify:   0   1   0
+    note: no valid Easy grid in 14936 candidates; relabelled Medium, the nearest valid difficulty
+#64  2027-01-19 Tue  Easy (wanted Easy)  mixed grid  median 9  smallest cell 6
+    columns: Stage finalist in 2026 | EMEA stage finalist | Rostered at a 2025 LAN
+    Played for Team Peps                      6    7    7    can't verify:   0   0   0
+    Top 25% fewest deaths/10, 2026 NA/EMEA   12    6   12    can't verify:   8   8   9
+    Teammate of Admiral                      10    9   16    can't verify:   0   0   0
+#65  2027-01-20 Wed  Medium (wanted Medium)  mixed grid  median 8  smallest cell 5
+    columns: Played for Al Qadsiah | Stage finalist in 2024 | Top 25% damage/10, 2026 NA/EMEA
+    Teammate of Vestola                       8   10    5    can't verify:   0   0   2
+    125+ OWCS maps                            6   25   12    can't verify:   4  21  13
+    Rostered at 2025 World Finals             5   20    6    can't verify:   0   0   6
+#66  2027-01-21 Thu  Medium (wanted Medium)  mixed grid  median 8  smallest cell 4
+    columns: Teammate of Rokit | Teammate of Seicoe | Played for Students of the Game
+    Stage finalist in 2025                    5    8    4    can't verify:   0   0   0
+    Played in 2026                           13   10    6    can't verify:   0   0   0
+    Rostered at a 2024 LAN                    5    9    8    can't verify:   0   1   1
+#67  2027-01-22 Fri  Medium (wanted Medium)  role grid  median 8  smallest cell 5
+    columns: Teammate of Lukemino | Played for Quick Esports | Rostered at 2025 Midseason Championship
+    Tank                                      7    5    8    can't verify:   1   1  50
+    DPS                                       8    8   18    can't verify:   1   1  50
+    Support                                   7    6   14    can't verify:   1   1  50
+#68  2027-01-23 Sat  Hard (wanted Hard)  mixed grid  median 6  smallest cell 3
+    columns: Won a stage in 2025 | Rostered at 2024 World Finals | Rostered at a 2026 LAN
+    Teammate of FunnyAstro                    7    6    7    can't verify:   0   0   0
+    Played for Team Liquid                    6    6    7    can't verify:   0   0   0
+    Played in NA and EMEA                     5    3    5    can't verify:   0   0   0
+#69  2027-01-24 Sun  Hard (wanted Hard)  mixed grid  median 6  smallest cell 3
+    columns: Teammate of Landon | Teammate of LBBD7 | Won an NA stage
+    75+ OWCS maps                            11   11   15    can't verify:   5   6   3
+    Top 25% damage/10, 2025 NA/EMEA           4    3    6    can't verify:   0   0   0
+    Rostered at 2026 Champions Clash          5    6    9    can't verify:   0   0   0
+#70  2027-01-25 Mon  Easy (wanted Easy)  mixed grid  median 10  smallest cell 5
+    columns: 25+ OWCS maps | Played all 3 seasons | Played in 2025
+    Played for Team Z                        10    5   10    can't verify:   3   0   0
+    Teammate of Infekted                     19   10   16    can't verify:   3   0   0
+    Teammate of Kai                          16    9   14    can't verify:   3   0   0
+#71  2027-01-26 Tue  Easy (wanted Easy)  mixed grid  median 9  smallest cell 5
+    columns: Teammate of ZIYAD | Teammate of sHockWave | NA stage finalist
+    Rostered at an international LAN          8   12   33    can't verify:   0   0   1
+    Top 25% elims/10, 2025 NA/EMEA            5    7   14    can't verify:   0   1   1
+    Won an OWCS stage                         5    9   18    can't verify:   0   0   0
+#72  2027-01-27 Wed  Medium (wanted Medium)  mixed grid  median 8  smallest cell 5
+    columns: Stage grand finalist | Rostered at Esports World Cup 2024 | 100+ OWCS maps
+    Played for Team Peps                      7    5    5    can't verify:   0   0   9
+    Teammate of kevster                      16    8   12    can't verify:   0   0   3
+    Played for NTMR                          14    7   14    can't verify:   0   0   3
+#73  2027-01-28 Thu  Medium (wanted Medium)  mixed grid  median 8  smallest cell 5
+    columns: Played for Al Qadsiah | Top 25% damage/10, 2026 NA/EMEA | Teammate of Galaa
+    Rostered at 2025 Champions Clash          8    5    7    can't verify:   0   2   0
+    Played in NA                              5    6    8    can't verify:   0  10   0
+    EMEA stage finalist                      10    9   10    can't verify:   0   8   0
+#74  2027-01-29 Fri  Medium (wanted Medium)  mixed grid  median 9  smallest cell 4
+    columns: 125+ OWCS maps | Rostered at a 2024 LAN | Stage finalist in 2024
+    Top 25% elims/10, 2026 NA/EMEA           11    9    6    can't verify:  14   7   4
+    Played for Gen.G Esports                  4    7    4    can't verify:   4   0   0
+    Teammate of cjay                         12   11   17    can't verify:   7   0   0
+#75  2027-01-30 Sat  Hard (wanted Hard)  mixed grid  median 6  smallest cell 3
+    columns: Stage finalist in 2026 | Rostered at 2025 Midseason Championship | Top 25% fewest deaths/10, 2025 NA/EMEA
+    Teammate of Hawk                          6    7    5    can't verify:   0   0   1
+    Teammate of CheckMate                     5    4    3    can't verify:   0   0   0
+    Played for Virtus pro                     6    7    7    can't verify:   0   0   0
+#76  2027-01-31 Sun  Hard (wanted Hard)  mixed grid  median 6  smallest cell 3
+    columns: Played for Team Liquid | Played in NA and EMEA | Teammate of eisgnom
+    Stage finalist in 2025                    7    7    7    can't verify:   0   0   0
+    150+ OWCS maps                            6    3    7    can't verify:   1   6   5
+    Rostered at 2025 World Finals             6    5    5    can't verify:   0   0   0
+
+Rejected candidates. Each day judges 40 random grids, then grids built so that every cell already has
+3+ answers and neither clue implies the other; the counts are grids failing each rule (a grid can
+fail several), and a few rejected grids are listed in full.
+
+2027-01-01 Fri: 10241 candidates judged
+      9779  one player fits too many cells
+      2606  too many thin cells
+        43  not fillable by 9 players
+        39  an empty cell
+        34  a cell under 3 answers
+        19  too few families
+        14  one clue implies the other
+        10  more than two 'Teammate of' clues
+         2  more than one 'N+ maps' clue
+         2  three clues shared with a puzzle of the last 21 days
+    rejected: rows Played for Vision Esports / Teammate of WMaimone / Rostered at Esports World Cup 2024  x  cols Played for Supernova / Rostered at 2026 Midseason Championship / Played in 2025  counts [[0, 2, 11], [1, 7, 20], [0, 43, 36]]
+        Played for Vision Esports x Played for Supernova is empty (same family: they cannot overlap)
+        Played for Vision Esports x Rostered at 2026 Midseason Championship has 2 answers (needs 3)
+        Played for Vision Esports x Played in 2025 holds 11 of the 11 'Played for Vision Esports' answers: one clue all but implies the other
+        Teammate of WMaimone x Played for Supernova has 1 answers (needs 3)
+        Rostered at Esports World Cup 2024 x Played for Supernova is empty
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of eisgnom / Played for Gen.G Esports / Rostered at an international LAN  x  cols Teammate of Rupal / Teammate of Rokit / Played for Supernova  counts [[0, 0, 0], [0, 1, 0], [8, 10, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of eisgnom x Teammate of Rupal is empty (same family: they cannot overlap)
+        Teammate of eisgnom x Teammate of Rokit is empty (same family: they cannot overlap)
+        Teammate of eisgnom x Played for Supernova is empty
+        Played for Gen.G Esports x Teammate of Rupal is empty
+        ... and 4 more reasons
+    rejected: rows Played for Students of the Game / Teammate of eisgnom / Played for Sheer Cold  x  cols Stage finalist in 2026 / Played for SpaceStation Gaming / Teammate of WMaimone  counts [[4, 4, 1], [8, 3, 3], [1, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Students of the Game x Teammate of WMaimone has 1 answers (needs 3)
+        Played for Sheer Cold x Stage finalist in 2026 has 1 answers (needs 3)
+        Played for Sheer Cold x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of WMaimone is empty
+        4 cells have only 3-4 answers (at most 2)
+        ... and 1 more reasons
+    rejected: rows Teammate of Simple / Teammate of CheckMate / Teammate of Rupal  x  cols Played for Dhillducks / Played for Vision Esports / Teammate of Seicoe  counts [[0, 5, 5], [0, 1, 2], [0, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of Simple x Played for Dhillducks is empty
+        Teammate of CheckMate x Played for Dhillducks is empty
+        Teammate of CheckMate x Played for Vision Esports has 1 answers (needs 3)
+        Teammate of CheckMate x Teammate of Seicoe has 2 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows Played for SpaceStation Gaming / Top 25% elims/10, 2025 NA/EMEA / Teammate of TR33  x  cols Played for Al Qadsiah / Played for Team Z / 25+ OWCS maps  counts [[2, 0, 22], [8, 0, 32], [0, 0, 12]]
+        Played for SpaceStation Gaming x Played for Al Qadsiah has 2 answers (needs 3)
+        Played for SpaceStation Gaming x Played for Team Z is empty (same family: they cannot overlap)
+        Played for SpaceStation Gaming x 25+ OWCS maps holds 22 of the 22 'Played for SpaceStation Gaming' answers: one clue all but implies the other
+        Top 25% elims/10, 2025 NA/EMEA x Played for Team Z is empty
+        Top 25% elims/10, 2025 NA/EMEA x 25+ OWCS maps holds 32 of the 32 'Top 25% elims/10, 2025 NA/EMEA' answers: one clue all but implies the other
+        Teammate of TR33 x Played for Al Qadsiah is empty
+        ... and 2 more reasons
+    rejected: rows Teammate of CheckMate / Teammate of Seicoe / Played in 2025  x  cols Stage finalist in 2026 / Stage grand finalist / Played for Disguised  counts [[5, 8, 1], [9, 13, 0], [31, 59, 6]]
+        Teammate of CheckMate x Played for Disguised has 1 answers (needs 3)
+        Teammate of Seicoe x Stage grand finalist holds 13 of the 14 'Teammate of Seicoe' answers: one clue all but implies the other
+        Teammate of Seicoe x Played for Disguised is empty
+        TVNT fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows 175+ OWCS maps / Teammate of Lukemino / Teammate of kellex  x  cols Played for Supernova / 100+ OWCS maps / Rostered at 2026 Midseason Championship  counts [[0, 12, 12], [1, 8, 5], [0, 11, 10]]
+        2 'N+ maps' clues (at most 1)
+        175+ OWCS maps x Played for Supernova is empty
+        175+ OWCS maps x 100+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        175+ OWCS maps x Rostered at 2026 Midseason Championship holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Teammate of Lukemino x Played for Supernova has 1 answers (needs 3)
+        Teammate of kellex x Played for Supernova is empty
+        ... and 1 more reasons
+    rejected: rows Rostered at Esports World Cup 2024 / Played for SpaceStation Gaming / Teammate of Simple  x  cols Teammate of CheckMate / Played for Sakura / Teammate of Hawk  counts [[4, 2, 7], [1, 0, 10], [2, 0, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Rostered at Esports World Cup 2024 x Played for Sakura has 2 answers (needs 3)
+        Played for SpaceStation Gaming x Teammate of CheckMate has 1 answers (needs 3)
+        Played for SpaceStation Gaming x Played for Sakura is empty (same family: they cannot overlap)
+        Teammate of Simple x Teammate of CheckMate has 2 answers (needs 3)
+        ... and 3 more reasons
+
+2027-01-02 Sat: 10704 candidates judged
+     10315  one player fits too many cells
+      1783  too many thin cells
+        40  not fillable by 9 players
+        38  an empty cell
+        33  a cell under 3 answers
+        22  too few families
+        13  one clue implies the other
+         8  more than two 'Teammate of' clues
+         4  more than one 'N+ maps' clue
+         1  two stat clues on one axis
+    rejected: rows Stage finalist in 2026 / 100+ OWCS maps / Played for Ataraxia  x  cols Top 25% elims/10, 2026 NA/EMEA / Played for Quick Esports / Played for Disguised  counts [[15, 1, 0], [14, 0, 3], [0, 4, 0]]
+        Stage finalist in 2026 x Top 25% elims/10, 2026 NA/EMEA holds 15 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Stage finalist in 2026 x Played for Quick Esports has 1 answers (needs 3)
+        Stage finalist in 2026 x Played for Disguised is empty
+        100+ OWCS maps x Top 25% elims/10, 2026 NA/EMEA holds 14 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        100+ OWCS maps x Played for Quick Esports is empty
+        Played for Ataraxia x Top 25% elims/10, 2026 NA/EMEA is empty
+        ... and 2 more reasons
+    rejected: rows Teammate of kellex / Rostered at Esports World Cup 2024 / Played for Vision Esports  x  cols Played for Sheer Cold / Played for Quick Esports / Teammate of Hawk  counts [[0, 0, 1], [1, 0, 7], [0, 0, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Teammate of kellex x Played for Sheer Cold is empty
+        Teammate of kellex x Played for Quick Esports is empty
+        Teammate of kellex x Teammate of Hawk has 1 answers (needs 3)
+        Rostered at Esports World Cup 2024 x Played for Sheer Cold has 1 answers (needs 3)
+        Rostered at Esports World Cup 2024 x Played for Quick Esports is empty
+        ... and 4 more reasons
+    rejected: rows Played for ROCstars / Played for Sheer Cold / Stage finalist in 2026  x  cols Played for Team Peps / Teammate of Simple / Played for Disguised  counts [[0, 2, 1], [3, 0, 0], [6, 6, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for ROCstars x Played for Team Peps is empty (same family: they cannot overlap)
+        Played for ROCstars x Teammate of Simple has 2 answers (needs 3)
+        Played for ROCstars x Played for Disguised has 1 answers (needs 3)
+        Played for Sheer Cold x Teammate of Simple is empty
+        Played for Sheer Cold x Played for Disguised is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Played for Dhillducks / Played in NA / Played for Sheer Cold  x  cols Stage finalist in 2026 / Top 25% damage/10, 2026 NA/EMEA / Teammate of Lukemino  counts [[0, 0, 0], [15, 6, 24], [1, 0, 0]]
+        Played for Dhillducks x Stage finalist in 2026 is empty
+        Played for Dhillducks x Top 25% damage/10, 2026 NA/EMEA is empty
+        Played for Dhillducks x Teammate of Lukemino is empty
+        Played in NA x Teammate of Lukemino holds 24 of the 24 'Teammate of Lukemino' answers: one clue all but implies the other
+        Played for Sheer Cold x Stage finalist in 2026 has 1 answers (needs 3)
+        Played for Sheer Cold x Top 25% damage/10, 2026 NA/EMEA is empty
+        ... and 2 more reasons
+    rejected: rows 175+ OWCS maps / Played in 2025 / Teammate of kellex  x  cols 100+ OWCS maps / Played for Dhillducks / 125+ OWCS maps  counts [[12, 0, 12], [46, 9, 37], [11, 0, 9]]
+        3 'N+ maps' clues (at most 1)
+        175+ OWCS maps x 100+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        175+ OWCS maps x Played for Dhillducks is empty
+        175+ OWCS maps x 125+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Played in 2025 x 100+ OWCS maps holds 46 of the 46 '100+ OWCS maps' answers: one clue all but implies the other
+        Played in 2025 x 125+ OWCS maps holds 37 of the 37 '125+ OWCS maps' answers: one clue all but implies the other
+        ... and 3 more reasons
+    rejected: rows Teammate of Vestola / Teammate of Lukemino / Won an EMEA stage  x  cols Played for Team Peps / Played for Dhillducks / Played for 1234  counts [[1, 0, 2], [0, 0, 0], [1, 0, 2]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Teammate of Vestola x Played for Team Peps has 1 answers (needs 3)
+        Teammate of Vestola x Played for Dhillducks is empty
+        Teammate of Vestola x Played for 1234 has 2 answers (needs 3)
+        Teammate of Lukemino x Played for Team Peps is empty
+        Teammate of Lukemino x Played for Dhillducks is empty
+        ... and 5 more reasons
+    rejected: rows Rostered at a 2026 LAN / 100+ OWCS maps / Played in NA  x  cols Played for SpaceStation Gaming / Played for Sheer Cold / Rostered at 2025 World Finals  counts [[12, 0, 51], [16, 1, 27], [15, 2, 18]]
+        Rostered at a 2026 LAN x Played for Sheer Cold is empty
+        100+ OWCS maps x Played for Sheer Cold has 1 answers (needs 3)
+        Played in NA x Played for Sheer Cold has 2 answers (needs 3)
+        Hawk fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Teammate of Hawk / Played for Dhillducks / Teammate of Rupal  x  cols Teammate of Simple / Played for Sheer Cold / Played for Vision Esports  counts [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Hawk x Teammate of Simple is empty (same family: they cannot overlap)
+        Teammate of Hawk x Played for Sheer Cold is empty
+        Teammate of Hawk x Played for Vision Esports is empty
+        Played for Dhillducks x Teammate of Simple is empty
+        ... and 6 more reasons
+
+2027-01-03 Sun: 11292 candidates judged
+     10845  one player fits too many cells
+      1653  too many thin cells
+        39  not fillable by 9 players
+        38  an empty cell
+        31  a cell under 3 answers
+        22  one clue implies the other
+        12  too few families
+         9  more than two 'Teammate of' clues
+         1  more than one 'N+ maps' clue
+         1  three clues shared with a puzzle of the last 21 days
+         1  two stat clues on one axis
+    rejected: rows Played for Virtus pro / Played for Team Liquid / Played all 3 seasons  x  cols Teammate of Rokit / Teammate of Lukemino / Top 25% elims/10, 2025 NA/EMEA  counts [[0, 0, 8], [0, 0, 6], [10, 9, 19]]
+        Played for Virtus pro x Teammate of Rokit is empty
+        Played for Virtus pro x Teammate of Lukemino is empty
+        Played for Team Liquid x Teammate of Rokit is empty
+        Played for Team Liquid x Teammate of Lukemino is empty
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Teammate of kellex / Top 25% elims/10, 2025 NA/EMEA / Teammate of CheckMate  x  cols Teammate of FiXa / Teammate of Rokit / Teammate of Lukemino  counts [[3, 0, 0], [7, 5, 7], [1, 1, 0]]
+        only 2 clue families (stats, teammate); needs 4
+        5 'Teammate of' clues (at most 2)
+        Teammate of kellex x Teammate of Rokit is empty (same family: they cannot overlap)
+        Teammate of kellex x Teammate of Lukemino is empty (same family: they cannot overlap)
+        Teammate of CheckMate x Teammate of FiXa has 1 answers (needs 3)
+        Teammate of CheckMate x Teammate of Rokit has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Teammate of Simple / Played for Sakura / Won an EMEA stage  x  cols Teammate of Rokit / Played for Dhillducks / Teammate of ZIYAD  counts [[0, 0, 0], [0, 1, 0], [0, 0, 5]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Simple x Teammate of Rokit is empty (same family: they cannot overlap)
+        Teammate of Simple x Played for Dhillducks is empty
+        Teammate of Simple x Teammate of ZIYAD is empty (same family: they cannot overlap)
+        Played for Sakura x Teammate of Rokit is empty
+        ... and 5 more reasons
+    rejected: rows Played for Sheer Cold / Played for Dhillducks / Teammate of Vestola  x  cols 25+ OWCS maps / Rostered at 2025 World Finals / Won a stage in 2025  counts [[3, 0, 0], [5, 0, 0], [17, 2, 6]]
+        Played for Sheer Cold x Rostered at 2025 World Finals is empty
+        Played for Sheer Cold x Won a stage in 2025 is empty
+        Played for Dhillducks x Rostered at 2025 World Finals is empty
+        Played for Dhillducks x Won a stage in 2025 is empty
+        Teammate of Vestola x Rostered at 2025 World Finals has 2 answers (needs 3)
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Played for Team Liquid / 175+ OWCS maps / Teammate of Lethal  x  cols Played for Extinction / Teammate of Vestola / Played for Disguised  counts [[0, 0, 0], [0, 1, 0], [0, 2, 1]]
+        only 3 clue families (experience, org, teammate); needs 4
+        Played for Team Liquid x Played for Extinction is empty (same family: they cannot overlap)
+        Played for Team Liquid x Teammate of Vestola is empty
+        Played for Team Liquid x Played for Disguised is empty (same family: they cannot overlap)
+        175+ OWCS maps x Played for Extinction is empty
+        175+ OWCS maps x Teammate of Vestola has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Played for 1234 / Played in NA / Top 25% elims/10, 2025 NA/EMEA  x  cols Teammate of eisgnom / 175+ OWCS maps / Played all 3 seasons  counts [[0, 0, 5], [2, 8, 33], [7, 9, 19]]
+        Played for 1234 x Teammate of eisgnom is empty
+        Played for 1234 x 175+ OWCS maps is empty
+        Played in NA x Teammate of eisgnom has 2 answers (needs 3)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Won a stage in 2024 / Teammate of Lethal / Teammate of Rokit  x  cols Teammate of kellex / Played for ROCstars / 125+ OWCS maps  counts [[11, 0, 11], [2, 1, 11], [0, 1, 6]]
+        3 'Teammate of' clues (at most 2)
+        Won a stage in 2024 x Played for ROCstars is empty
+        Teammate of Lethal x Teammate of kellex has 2 answers (needs 3)
+        Teammate of Lethal x Played for ROCstars has 1 answers (needs 3)
+        Teammate of Rokit x Teammate of kellex is empty (same family: they cannot overlap)
+        Teammate of Rokit x Played for ROCstars has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Played in NA / Played for Supernova / Teammate of kellex  x  cols Rostered at 2025 World Finals / Teammate of eisgnom / Teammate of Seicoe  counts [[18, 2, 0], [0, 0, 0], [8, 3, 5]]
+        3 'Teammate of' clues (at most 2)
+        Played in NA x Teammate of eisgnom has 2 answers (needs 3)
+        Played in NA x Teammate of Seicoe is empty
+        Played for Supernova x Rostered at 2025 World Finals is empty
+        Played for Supernova x Teammate of eisgnom is empty
+        Played for Supernova x Teammate of Seicoe is empty
+        ... and 1 more reasons
+
+2027-01-04 Mon: 11586 candidates judged
+     11095  one player fits too many cells
+      2088  too many thin cells
+        39  not fillable by 9 players
+        37  an empty cell
+        32  a cell under 3 answers
+        20  one clue implies the other
+        16  too few families
+        13  more than two 'Teammate of' clues
+         2  three clues shared with a puzzle of the last 21 days
+         1  more than one 'N+ maps' clue
+    rejected: rows Teammate of Lukemino / Won a stage in 2025 / Teammate of FiXa  x  cols Teammate of kevster / Teammate of eisgnom / Played for Students of the Game  counts [[0, 0, 1], [9, 7, 3], [7, 7, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of Lukemino x Teammate of kevster is empty (same family: they cannot overlap)
+        Teammate of Lukemino x Teammate of eisgnom is empty (same family: they cannot overlap)
+        Teammate of Lukemino x Played for Students of the Game has 1 answers (needs 3)
+        Teammate of FiXa x Played for Students of the Game is empty
+        ... and 1 more reasons
+    rejected: rows Played in NA / Played for 1234 / Rostered at 2025 Midseason Championship  x  cols Teammate of Lethal / Won an NA stage / Played for Quick Esports  counts [[22, 18, 3], [1, 1, 0], [7, 15, 0]]
+        Played in NA x Teammate of Lethal holds 22 of the 22 'Teammate of Lethal' answers: one clue all but implies the other
+        Played in NA x Won an NA stage holds 18 of the 18 'Won an NA stage' answers: one clue all but implies the other
+        Played for 1234 x Teammate of Lethal has 1 answers (needs 3)
+        Played for 1234 x Won an NA stage has 1 answers (needs 3)
+        Played for 1234 x Played for Quick Esports is empty (same family: they cannot overlap)
+        Rostered at 2025 Midseason Championship x Played for Quick Esports is empty
+        ... and 2 more reasons
+    rejected: rows Teammate of Vestola / Played in NA / Played for Rad  x  cols Won a stage in 2025 / Played for Sheer Cold / Teammate of Lukemino  counts [[6, 0, 0], [11, 2, 24], [0, 0, 5]]
+        Teammate of Vestola x Played for Sheer Cold is empty
+        Teammate of Vestola x Teammate of Lukemino is empty (same family: they cannot overlap)
+        Played in NA x Played for Sheer Cold has 2 answers (needs 3)
+        Played in NA x Teammate of Lukemino holds 24 of the 24 'Teammate of Lukemino' answers: one clue all but implies the other
+        Played for Rad x Won a stage in 2025 is empty
+        Played for Rad x Played for Sheer Cold is empty (same family: they cannot overlap)
+        ... and 1 more reasons
+    rejected: rows Teammate of Vestola / Teammate of sugarfree / 175+ OWCS maps  x  cols Played for Sheer Cold / Played in EMEA / Rostered at a 2025 LAN  counts [[0, 19, 9], [0, 4, 16], [0, 6, 11]]
+        Teammate of Vestola x Played for Sheer Cold is empty
+        Teammate of Vestola x Played in EMEA holds 19 of the 19 'Teammate of Vestola' answers: one clue all but implies the other
+        Teammate of sugarfree x Played for Sheer Cold is empty
+        175+ OWCS maps x Played for Sheer Cold is empty
+        175+ OWCS maps x Rostered at a 2025 LAN holds 11 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Played for Team Z / Played for Sakura / Teammate of eisgnom  x  cols Rostered at 2025 Midseason Championship / Teammate of Landon / Top 25% damage/10, 2025 NA/EMEA  counts [[1, 0, 1], [0, 0, 1], [7, 3, 6]]
+        Played for Team Z x Rostered at 2025 Midseason Championship has 1 answers (needs 3)
+        Played for Team Z x Teammate of Landon is empty
+        Played for Team Z x Top 25% damage/10, 2025 NA/EMEA has 1 answers (needs 3)
+        Played for Sakura x Rostered at 2025 Midseason Championship is empty
+        Played for Sakura x Teammate of Landon is empty
+        Played for Sakura x Top 25% damage/10, 2025 NA/EMEA has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Won an NA stage / Played for Sakura / Played in 2025  x  cols Won a stage in 2024 / Played for ROCstars / Teammate of Lukemino  counts [[6, 0, 5], [0, 0, 1], [18, 3, 17]]
+        Won an NA stage x Played for ROCstars is empty
+        Played for Sakura x Won a stage in 2024 is empty
+        Played for Sakura x Played for ROCstars is empty (same family: they cannot overlap)
+        Played for Sakura x Teammate of Lukemino has 1 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows 75+ OWCS maps / Played in NA and EMEA / Played for Dhillducks  x  cols Played in NA / Teammate of kellex / Teammate of Vestola  counts [[32, 13, 10], [22, 2, 4], [11, 0, 0]]
+        Played in NA and EMEA x Played in NA holds 22 of the 22 'Played in NA and EMEA' answers: one clue all but implies the other
+        Played in NA and EMEA x Teammate of kellex has 2 answers (needs 3)
+        Played for Dhillducks x Played in NA holds 11 of the 11 'Played for Dhillducks' answers: one clue all but implies the other
+        Played for Dhillducks x Teammate of kellex is empty
+        Played for Dhillducks x Teammate of Vestola is empty
+        WMaimone fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Teammate of Seicoe / Played for Team Z / Teammate of FiXa  x  cols Teammate of kellex / Won an NA stage / 175+ OWCS maps  counts [[5, 0, 4], [0, 0, 0], [3, 0, 2]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of Seicoe x Won an NA stage is empty
+        Played for Team Z x Teammate of kellex is empty
+        Played for Team Z x Won an NA stage is empty
+        Played for Team Z x 175+ OWCS maps is empty
+        Teammate of FiXa x Won an NA stage is empty
+        ... and 2 more reasons
+
+2027-01-05 Tue: 10784 candidates judged
+     10381  one player fits too many cells
+      2111  too many thin cells
+        40  not fillable by 9 players
+        39  an empty cell
+        36  a cell under 3 answers
+        22  one clue implies the other
+        13  too few families
+        12  more than two 'Teammate of' clues
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows Played for LuneX / Rostered at 2025 Midseason Championship / Played for ROCstars  x  cols Played for Students of the Game / Played in 2024 / Teammate of eisgnom  counts [[0, 4, 0], [4, 36, 7], [0, 6, 1]]
+        Played for LuneX x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for LuneX x Teammate of eisgnom is empty
+        Played for ROCstars x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for ROCstars x Played in 2024 holds 6 of the 6 'Played for ROCstars' answers: one clue all but implies the other
+        Played for ROCstars x Teammate of eisgnom has 1 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Played for ROCstars / Teammate of Vestola / Won a stage in 2025  x  cols Teammate of CheckMate / Played in 2024 / Won a stage in 2024  counts [[3, 6, 0], [2, 14, 6], [5, 22, 10]]
+        Played for ROCstars x Played in 2024 holds 6 of the 6 'Played for ROCstars' answers: one clue all but implies the other
+        Played for ROCstars x Won a stage in 2024 is empty
+        Teammate of Vestola x Teammate of CheckMate has 2 answers (needs 3)
+        kellex fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Teammate of Landon / Played for ROCstars / Played for Sakura  x  cols Played in EMEA / Top 25% damage/10, 2025 NA/EMEA / Teammate of Vestola  counts [[17, 4, 5], [6, 1, 0], [1, 1, 0]]
+        Teammate of Landon x Played in EMEA holds 17 of the 17 'Teammate of Landon' answers: one clue all but implies the other
+        Played for ROCstars x Played in EMEA holds 6 of the 6 'Played for ROCstars' answers: one clue all but implies the other
+        Played for ROCstars x Top 25% damage/10, 2025 NA/EMEA has 1 answers (needs 3)
+        Played for ROCstars x Teammate of Vestola is empty
+        Played for Sakura x Played in EMEA has 1 answers (needs 3)
+        Played for Sakura x Top 25% damage/10, 2025 NA/EMEA has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Rostered at 2025 Champions Clash / Played in EMEA / Teammate of zeruhh  x  cols Played for Sakura / Played for SpaceStation Gaming / Played for LuneX  counts [[0, 10, 0], [1, 11, 0], [2, 7, 1]]
+        Rostered at 2025 Champions Clash x Played for Sakura is empty
+        Rostered at 2025 Champions Clash x Played for LuneX is empty
+        Played in EMEA x Played for Sakura has 1 answers (needs 3)
+        Played in EMEA x Played for LuneX is empty
+        Teammate of zeruhh x Played for Sakura has 2 answers (needs 3)
+        Teammate of zeruhh x Played for LuneX has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Teammate of Vega / Teammate of Lukemino / Played in 2024  x  cols Played for LuneX / Played for Virtus pro / Played for Sheer Cold  counts [[0, 0, 0], [2, 0, 0], [4, 11, 12]]
+        only 3 clue families (org, season, teammate); needs 4
+        Teammate of Vega x Played for LuneX is empty
+        Teammate of Vega x Played for Virtus pro is empty
+        Teammate of Vega x Played for Sheer Cold is empty
+        Teammate of Lukemino x Played for LuneX has 2 answers (needs 3)
+        Teammate of Lukemino x Played for Virtus pro is empty
+        ... and 3 more reasons
+    rejected: rows Played for Ataraxia / Teammate of CheckMate / Played in NA and EMEA  x  cols Played for Sakura / Played in 2025 / Teammate of Lethal  counts [[0, 2, 1], [0, 10, 0], [1, 16, 6]]
+        Played for Ataraxia x Played for Sakura is empty (same family: they cannot overlap)
+        Played for Ataraxia x Played in 2025 has 2 answers (needs 3)
+        Played for Ataraxia x Teammate of Lethal has 1 answers (needs 3)
+        Teammate of CheckMate x Played for Sakura is empty
+        Teammate of CheckMate x Teammate of Lethal is empty (same family: they cannot overlap)
+        Played in NA and EMEA x Played for Sakura has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Teammate of Simple / 25+ OWCS maps / Teammate of kellex  x  cols Teammate of CheckMate / Teammate of zeruhh / Top 25% damage/10, 2025 NA/EMEA  counts [[2, 0, 3], [9, 21, 31], [5, 2, 6]]
+        only 3 clue families (experience, stats, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of Simple x Teammate of CheckMate has 2 answers (needs 3)
+        Teammate of Simple x Teammate of zeruhh is empty (same family: they cannot overlap)
+        25+ OWCS maps x Top 25% damage/10, 2025 NA/EMEA holds 31 of the 32 'Top 25% damage/10, 2025 NA/EMEA' answers: one clue all but implies the other
+        Teammate of kellex x Teammate of zeruhh has 2 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Rostered at 2025 Midseason Championship / Won a stage in 2025 / Teammate of Vega  x  cols Played for Dhillducks / Teammate of zeruhh / Played for Disguised  counts [[0, 12, 2], [0, 9, 0], [0, 10, 0]]
+        Rostered at 2025 Midseason Championship x Played for Dhillducks is empty
+        Rostered at 2025 Midseason Championship x Played for Disguised has 2 answers (needs 3)
+        Won a stage in 2025 x Played for Dhillducks is empty
+        Won a stage in 2025 x Played for Disguised is empty
+        Teammate of Vega x Played for Dhillducks is empty
+        Teammate of Vega x Played for Disguised is empty
+        ... and 1 more reasons
+
+2027-01-06 Wed: 11047 candidates judged
+     10807  one player fits too many cells
+      1476  too many thin cells
+        39  not fillable by 9 players
+        39  an empty cell
+        32  a cell under 3 answers
+        17  one clue implies the other
+        17  too few families
+        14  more than two 'Teammate of' clues
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows Teammate of Vega / 50+ OWCS maps / Played in NA and EMEA  x  cols Teammate of zeruhh / Played for 1234 / Played for Disguised  counts [[10, 0, 0], [13, 5, 6], [8, 1, 3]]
+        shares 3 of its 6 clues with the puzzle of 2026-12-21, within 21 days (at most 2)
+        Teammate of Vega x Played for 1234 is empty
+        Teammate of Vega x Played for Disguised is empty
+        Played in NA and EMEA x Played for 1234 has 1 answers (needs 3)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Played for Quick Esports / Played for Rad / Teammate of sHockWave  x  cols Played in EMEA / NA stage finalist / Played for Sheer Cold  counts [[22, 0, 3], [0, 3, 0], [20, 2, 0]]
+        Played for Quick Esports x Played in EMEA holds 22 of the 22 'Played for Quick Esports' answers: one clue all but implies the other
+        Played for Quick Esports x NA stage finalist is empty
+        Played for Rad x Played in EMEA is empty
+        Played for Rad x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Teammate of sHockWave x Played in EMEA holds 20 of the 20 'Teammate of sHockWave' answers: one clue all but implies the other
+        Teammate of sHockWave x NA stage finalist has 2 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Teammate of Simple / Teammate of Lukemino / Played in 2025  x  cols Played for ROCstars / 50+ OWCS maps / Played for 1234  counts [[2, 8, 0], [0, 16, 0], [3, 81, 5]]
+        Teammate of Simple x Played for ROCstars has 2 answers (needs 3)
+        Teammate of Simple x Played for 1234 is empty
+        Teammate of Lukemino x Played for ROCstars is empty
+        Teammate of Lukemino x Played for 1234 is empty
+        Played in 2025 x 50+ OWCS maps holds 81 of the 85 '50+ OWCS maps' answers: one clue all but implies the other
+        only 6 of 9 cells can be filled with different players
+    rejected: rows NA stage finalist / Rostered at a 2024 LAN / Played for SpaceStation Gaming  x  cols Rostered at 2025 World Finals / Played for LuneX / Teammate of ZIYAD  counts [[17, 1, 0], [39, 1, 7], [12, 0, 1]]
+        NA stage finalist x Played for LuneX has 1 answers (needs 3)
+        NA stage finalist x Teammate of ZIYAD is empty
+        Rostered at a 2024 LAN x Played for LuneX has 1 answers (needs 3)
+        Played for SpaceStation Gaming x Played for LuneX is empty (same family: they cannot overlap)
+        Played for SpaceStation Gaming x Teammate of ZIYAD has 1 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2024 / Played for Dhillducks / Played in EMEA  x  cols Played for Virtus pro / Teammate of eisgnom / Played for Team Z  counts [[10, 6, 0], [0, 0, 0], [13, 26, 1]]
+        Stage finalist in 2024 x Played for Team Z is empty
+        Played for Dhillducks x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for Dhillducks x Teammate of eisgnom is empty
+        Played for Dhillducks x Played for Team Z is empty (same family: they cannot overlap)
+        Played in EMEA x Played for Virtus pro holds 13 of the 13 'Played for Virtus pro' answers: one clue all but implies the other
+        Played in EMEA x Teammate of eisgnom holds 26 of the 26 'Teammate of eisgnom' answers: one clue all but implies the other
+        ... and 2 more reasons
+    rejected: rows Teammate of sHockWave / Played for Dhillducks / Played for Virtus pro  x  cols Teammate of Simple / Teammate of Lethal / Teammate of LBBD7  counts [[1, 3, 1], [0, 0, 0], [2, 1, 1]]
+        only 2 clue families (org, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of sHockWave x Teammate of Simple has 1 answers (needs 3)
+        Teammate of sHockWave x Teammate of LBBD7 has 1 answers (needs 3)
+        Played for Dhillducks x Teammate of Simple is empty
+        Played for Dhillducks x Teammate of Lethal is empty
+        ... and 5 more reasons
+    rejected: rows 25+ OWCS maps / Top 25% elims/10, 2026 NA/EMEA / Teammate of kevster  x  cols Played for Rad / Teammate of sugarfree / Teammate of zeruhh  counts [[7, 18, 21], [0, 0, 0], [0, 1, 1]]
+        3 'Teammate of' clues (at most 2)
+        25+ OWCS maps x Played for Rad holds 7 of the 7 'Played for Rad' answers: one clue all but implies the other
+        25+ OWCS maps x Teammate of sugarfree holds 18 of the 19 'Teammate of sugarfree' answers: one clue all but implies the other
+        Top 25% elims/10, 2026 NA/EMEA x Played for Rad is empty
+        Top 25% elims/10, 2026 NA/EMEA x Teammate of sugarfree is empty
+        Top 25% elims/10, 2026 NA/EMEA x Teammate of zeruhh is empty
+        ... and 4 more reasons
+    rejected: rows Teammate of Rupal / Teammate of sHockWave / Teammate of kellex  x  cols Teammate of sugarfree / NA stage finalist / Teammate of eisgnom  counts [[5, 8, 0], [1, 2, 5], [1, 2, 3]]
+        only 2 clue families (stage, teammate); needs 4
+        5 'Teammate of' clues (at most 2)
+        Teammate of Rupal x Teammate of eisgnom is empty (same family: they cannot overlap)
+        Teammate of sHockWave x Teammate of sugarfree has 1 answers (needs 3)
+        Teammate of sHockWave x NA stage finalist has 2 answers (needs 3)
+        Teammate of kellex x Teammate of sugarfree has 1 answers (needs 3)
+        ... and 2 more reasons
+
+2027-01-07 Thu: 11252 candidates judged
+     10919  one player fits too many cells
+      1466  too many thin cells
+        38  not fillable by 9 players
+        36  an empty cell
+        32  a cell under 3 answers
+        16  one clue implies the other
+        15  too few families
+         9  more than two 'Teammate of' clues
+         1  three clues shared with a puzzle of the last 21 days
+         1  more than one 'N+ maps' clue
+    rejected: rows Teammate of CheckMate / Played for Sheer Cold / Teammate of zeruhh  x  cols Played in 2025 / Won a stage in 2026 / EMEA stage finalist  counts [[10, 2, 8], [4, 0, 1], [18, 1, 1]]
+        Teammate of CheckMate x Won a stage in 2026 has 2 answers (needs 3)
+        Played for Sheer Cold x Won a stage in 2026 is empty
+        Played for Sheer Cold x EMEA stage finalist has 1 answers (needs 3)
+        Teammate of zeruhh x Won a stage in 2026 has 1 answers (needs 3)
+        Teammate of zeruhh x EMEA stage finalist has 1 answers (needs 3)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Teammate of UltraViolet / Played for Sakura / Won an OWCS stage  x  cols Teammate of sugarfree / Played in 2025 / Played for SpaceStation Gaming  counts [[7, 14, 7], [0, 9, 0], [12, 39, 16]]
+        Played for Sakura x Teammate of sugarfree is empty
+        Played for Sakura x Played in 2025 holds 9 of the 9 'Played for Sakura' answers: one clue all but implies the other
+        Played for Sakura x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        Lethal fits 6 cells (at most 5)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Top 25% fewest deaths/10, 2025 NA/EMEA / EMEA stage finalist / Played for Ataraxia  x  cols Played for Virtus pro / Teammate of Hawk / 50+ OWCS maps  counts [[7, 5, 28], [13, 1, 34], [2, 1, 1]]
+        shares 3 of its 6 clues with the puzzle of 2026-12-21, within 21 days (at most 2)
+        EMEA stage finalist x Played for Virtus pro holds 13 of the 13 'Played for Virtus pro' answers: one clue all but implies the other
+        EMEA stage finalist x Teammate of Hawk has 1 answers (needs 3)
+        Played for Ataraxia x Played for Virtus pro has 2 answers (needs 3)
+        Played for Ataraxia x Teammate of Hawk has 1 answers (needs 3)
+        Played for Ataraxia x 50+ OWCS maps has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows 175+ OWCS maps / Teammate of LBBD7 / Teammate of FiXa  x  cols Played for Sheer Cold / Played in 2024 / Played for Supernova  counts [[0, 12, 0], [0, 16, 0], [0, 7, 0]]
+        175+ OWCS maps x Played for Sheer Cold is empty
+        175+ OWCS maps x Played in 2024 holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        175+ OWCS maps x Played for Supernova is empty
+        Teammate of LBBD7 x Played for Sheer Cold is empty
+        Teammate of LBBD7 x Played for Supernova is empty
+        Teammate of FiXa x Played for Sheer Cold is empty
+        ... and 2 more reasons
+    rejected: rows Rostered at 2026 Champions Clash / Teammate of ZIYAD / Played for Quick Esports  x  cols Played for Vision Esports / 50+ OWCS maps / Teammate of Vega  counts [[2, 22, 3], [0, 9, 0], [0, 7, 0]]
+        Rostered at 2026 Champions Clash x Played for Vision Esports has 2 answers (needs 3)
+        Teammate of ZIYAD x Played for Vision Esports is empty
+        Teammate of ZIYAD x 50+ OWCS maps holds 9 of the 10 'Teammate of ZIYAD' answers: one clue all but implies the other
+        Teammate of ZIYAD x Teammate of Vega is empty (same family: they cannot overlap)
+        Played for Quick Esports x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for Quick Esports x Teammate of Vega is empty
+        ... and 1 more reasons
+    rejected: rows Played for Quick Esports / Played in NA and EMEA / Teammate of kevster  x  cols Teammate of CheckMate / NA stage finalist / Won a stage in 2026  counts [[0, 0, 0], [1, 5, 0], [3, 1, 6]]
+        Played for Quick Esports x Teammate of CheckMate is empty
+        Played for Quick Esports x NA stage finalist is empty
+        Played for Quick Esports x Won a stage in 2026 is empty
+        Played in NA and EMEA x Teammate of CheckMate has 1 answers (needs 3)
+        Played in NA and EMEA x Won a stage in 2026 is empty
+        Teammate of kevster x NA stage finalist has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Teammate of kevster / Top 25% fewest deaths/10, 2025 NA/EMEA / Played for Dhillducks  x  cols Teammate of sHockWave / Played for ROCstars / Rostered at 2025 Champions Clash  counts [[7, 1, 6], [8, 2, 10], [0, 0, 0]]
+        Teammate of kevster x Played for ROCstars has 1 answers (needs 3)
+        Top 25% fewest deaths/10, 2025 NA/EMEA x Played for ROCstars has 2 answers (needs 3)
+        Played for Dhillducks x Teammate of sHockWave is empty
+        Played for Dhillducks x Played for ROCstars is empty (same family: they cannot overlap)
+        Played for Dhillducks x Rostered at 2025 Champions Clash is empty
+        only 6 of 9 cells can be filled with different players
+    rejected: rows 50+ OWCS maps / Rostered at 2025 Champions Clash / Teammate of LBBD7  x  cols 175+ OWCS maps / Played for SpaceStation Gaming / Top 25% elims/10, 2026 NA/EMEA  counts [[12, 20, 15], [7, 10, 5], [3, 4, 6]]
+        2 'N+ maps' clues (at most 1)
+        50+ OWCS maps x 175+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        50+ OWCS maps x Played for SpaceStation Gaming holds 20 of the 22 'Played for SpaceStation Gaming' answers: one clue all but implies the other
+        50+ OWCS maps x Top 25% elims/10, 2026 NA/EMEA holds 15 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Landon fits 9 cells (at most 5)
+
+2027-01-08 Fri: 14366 candidates judged
+     10860  one player fits too many cells
+      3407  three clues shared with a puzzle of the last 21 days
+      1841  too few families
+      1810  too many thin cells
+        39  not fillable by 9 players
+        38  an empty cell
+        31  a cell under 3 answers
+        12  more than two 'Teammate of' clues
+         7  one clue implies the other
+         1  two stat clues on one axis
+    rejected: rows Played for Team Z / Teammate of eisgnom / Stage finalist in 2025  x  cols Teammate of FiXa / Teammate of Hawk / Rostered at 2026 Champions Clash  counts [[0, 0, 0], [7, 1, 5], [6, 9, 18]]
+        3 'Teammate of' clues (at most 2)
+        Played for Team Z x Teammate of FiXa is empty
+        Played for Team Z x Teammate of Hawk is empty
+        Played for Team Z x Rostered at 2026 Champions Clash is empty
+        Teammate of eisgnom x Teammate of Hawk has 1 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Played for Dhillducks / Teammate of ZIYAD / Rostered at 2025 World Finals  x  cols Played for Supernova / Played for Ataraxia / Rostered at 2024 World Finals  counts [[0, 0, 0], [0, 0, 3], [0, 0, 27]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Played for Dhillducks x Played for Supernova is empty (same family: they cannot overlap)
+        Played for Dhillducks x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Dhillducks x Rostered at 2024 World Finals is empty
+        Teammate of ZIYAD x Played for Supernova is empty
+        Teammate of ZIYAD x Played for Ataraxia is empty
+        ... and 3 more reasons
+    rejected: rows Rostered at a 2024 LAN / Teammate of Landon / Won an OWCS stage  x  cols Teammate of CheckMate / Rostered at 2025 World Finals / Top 25% fewest deaths/10, 2025 NA/EMEA  counts [[6, 39, 18], [7, 6, 7], [6, 26, 20]]
+        kellex fits 9 cells (at most 5)
+    rejected: rows Rostered at a 2025 LAN / Rostered at a 2024 LAN / Played for Sheer Cold  x  cols Rostered at 2025 Champions Clash / Teammate of Lethal / 175+ OWCS maps  counts [[43, 11, 11], [29, 11, 10], [0, 0, 0]]
+        Rostered at a 2025 LAN x Rostered at 2025 Champions Clash holds 43 of the 43 'Rostered at 2025 Champions Clash' answers: one clue all but implies the other
+        Rostered at a 2025 LAN x 175+ OWCS maps holds 11 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Played for Sheer Cold x Rostered at 2025 Champions Clash is empty
+        Played for Sheer Cold x Teammate of Lethal is empty
+        Played for Sheer Cold x 175+ OWCS maps is empty
+        zeruhh fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Teammate of UltraViolet / Played for SpaceStation Gaming / Teammate of CheckMate  x  cols NA stage finalist / Played for Sheer Cold / Played for LuneX  counts [[21, 0, 0], [13, 0, 0], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Teammate of UltraViolet x Played for Sheer Cold is empty
+        Teammate of UltraViolet x Played for LuneX is empty
+        Played for SpaceStation Gaming x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Played for SpaceStation Gaming x Played for LuneX is empty (same family: they cannot overlap)
+        Teammate of CheckMate x NA stage finalist is empty
+        ... and 3 more reasons
+    rejected: rows Teammate of sugarfree / Played for Team Z / Rostered at 2024 World Finals  x  cols Played for Sheer Cold / Played for Rad / Top 25% fewest deaths/10, 2025 NA/EMEA  counts [[0, 2, 10], [0, 2, 0], [0, 0, 14]]
+        Teammate of sugarfree x Played for Sheer Cold is empty
+        Teammate of sugarfree x Played for Rad has 2 answers (needs 3)
+        Played for Team Z x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Played for Team Z x Played for Rad has 2 answers (needs 3)
+        Played for Team Z x Top 25% fewest deaths/10, 2025 NA/EMEA is empty
+        Rostered at 2024 World Finals x Played for Sheer Cold is empty
+        ... and 2 more reasons
+    rejected: rows Top 25% fewest deaths/10, 2025 NA/EMEA / Played for NTMR / Played for Virtus pro  x  cols Played for Sakura / Teammate of Hawk / Teammate of LBBD7  counts [[0, 5, 5], [2, 7, 1], [0, 1, 1]]
+        only 3 clue families (org, stats, teammate); needs 4
+        Top 25% fewest deaths/10, 2025 NA/EMEA x Played for Sakura is empty
+        Played for NTMR x Played for Sakura has 2 answers (needs 3)
+        Played for NTMR x Teammate of LBBD7 has 1 answers (needs 3)
+        Played for Virtus pro x Played for Sakura is empty (same family: they cannot overlap)
+        Played for Virtus pro x Teammate of Hawk has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Won a stage in 2026 / Played for Disguised / Played for Supernova  x  cols Rostered at 2026 Champions Clash / Played for LuneX / Teammate of eisgnom  counts [[15, 0, 5], [0, 0, 0], [0, 0, 0]]
+        Won a stage in 2026 x Rostered at 2026 Champions Clash holds 15 of the 16 'Won a stage in 2026' answers: one clue all but implies the other
+        Won a stage in 2026 x Played for LuneX is empty
+        Played for Disguised x Rostered at 2026 Champions Clash is empty
+        Played for Disguised x Played for LuneX is empty (same family: they cannot overlap)
+        Played for Disguised x Teammate of eisgnom is empty
+        Played for Supernova x Rostered at 2026 Champions Clash is empty
+        ... and 3 more reasons
+
+2027-01-09 Sat: 10571 candidates judged
+     10436  one player fits too many cells
+      2090  too many thin cells
+        42  not fillable by 9 players
+        38  a cell under 3 answers
+        37  an empty cell
+        27  too few families
+         9  one clue implies the other
+         8  more than two 'Teammate of' clues
+         2  three clues shared with a puzzle of the last 21 days
+    rejected: rows Played for Sheer Cold / Played for Gen.G Esports / Teammate of sugarfree  x  cols Teammate of kevster / Played for Rad / Teammate of seeker  counts [[0, 0, 0], [1, 0, 1], [1, 2, 9]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Played for Sheer Cold x Teammate of kevster is empty
+        Played for Sheer Cold x Played for Rad is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of seeker is empty
+        Played for Gen.G Esports x Teammate of kevster has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows 175+ OWCS maps / Played for Ataraxia / Played for Virtus pro  x  cols Played for Students of the Game / Teammate of LBBD7 / Teammate of eisgnom  counts [[1, 3, 2], [0, 1, 1], [0, 1, 8]]
+        only 3 clue families (experience, org, teammate); needs 4
+        175+ OWCS maps x Played for Students of the Game has 1 answers (needs 3)
+        175+ OWCS maps x Teammate of eisgnom has 2 answers (needs 3)
+        Played for Ataraxia x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for Ataraxia x Teammate of LBBD7 has 1 answers (needs 3)
+        Played for Ataraxia x Teammate of eisgnom has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Won an OWCS stage / Played for ROCstars / Played for Al Qadsiah  x  cols Top 25% fewest deaths/10, 2025 NA/EMEA / Played for Dhillducks / Teammate of kellex  counts [[20, 0, 15], [2, 0, 0], [4, 0, 7]]
+        Won an OWCS stage x Played for Dhillducks is empty
+        Played for ROCstars x Top 25% fewest deaths/10, 2025 NA/EMEA has 2 answers (needs 3)
+        Played for ROCstars x Played for Dhillducks is empty (same family: they cannot overlap)
+        Played for ROCstars x Teammate of kellex is empty
+        Played for Al Qadsiah x Played for Dhillducks is empty (same family: they cannot overlap)
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Won an OWCS stage / Played for ROCstars / Teammate of kevster  x  cols Teammate of kellex / Teammate of UltraViolet / Played for Rad  counts [[15, 9, 1], [0, 0, 0], [7, 1, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Won an OWCS stage x Played for Rad has 1 answers (needs 3)
+        Played for ROCstars x Teammate of kellex is empty
+        Played for ROCstars x Teammate of UltraViolet is empty
+        Played for ROCstars x Played for Rad is empty (same family: they cannot overlap)
+        ... and 3 more reasons
+    rejected: rows Rostered at 2025 World Finals / Won a stage in 2026 / Teammate of ZIYAD  x  cols Played for Vision Esports / Played for Team Z / Rostered at an international LAN  counts [[1, 0, 65], [1, 0, 16], [0, 0, 8]]
+        Rostered at 2025 World Finals x Played for Vision Esports has 1 answers (needs 3)
+        Rostered at 2025 World Finals x Played for Team Z is empty
+        Rostered at 2025 World Finals x Rostered at an international LAN holds 65 of the 65 'Rostered at 2025 World Finals' answers: one clue all but implies the other
+        Won a stage in 2026 x Played for Vision Esports has 1 answers (needs 3)
+        Won a stage in 2026 x Played for Team Z is empty
+        Won a stage in 2026 x Rostered at an international LAN holds 16 of the 16 'Won a stage in 2026' answers: one clue all but implies the other
+        ... and 3 more reasons
+    rejected: rows Teammate of UltraViolet / Played for Gen.G Esports / Played for NTMR  x  cols Played for Virtus pro / Played for SpaceStation Gaming / Teammate of CheckMate  counts [[0, 7, 0], [2, 1, 1], [0, 9, 0]]
+        only 2 clue families (org, teammate); needs 4
+        Teammate of UltraViolet x Played for Virtus pro is empty
+        Teammate of UltraViolet x Teammate of CheckMate is empty (same family: they cannot overlap)
+        Played for Gen.G Esports x Played for Virtus pro has 2 answers (needs 3)
+        Played for Gen.G Esports x Played for SpaceStation Gaming has 1 answers (needs 3)
+        Played for Gen.G Esports x Teammate of CheckMate has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Teammate of eisgnom / Played for Ataraxia / Won an OWCS stage  x  cols Played for Students of the Game / Played for Al Qadsiah / Teammate of Lethal  counts [[0, 4, 1], [0, 1, 1], [4, 8, 9]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Teammate of eisgnom x Played for Students of the Game is empty
+        Teammate of eisgnom x Teammate of Lethal has 1 answers (needs 3)
+        Played for Ataraxia x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for Ataraxia x Played for Al Qadsiah has 1 answers (needs 3)
+        Played for Ataraxia x Teammate of Lethal has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Stage grand finalist / Played for Ataraxia / Teammate of Lethal  x  cols Played for Gen.G Esports / Teammate of CheckMate / Played for ROCstars  counts [[6, 8, 1], [1, 0, 0], [0, 0, 1]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Stage grand finalist x Played for ROCstars has 1 answers (needs 3)
+        Played for Ataraxia x Played for Gen.G Esports has 1 answers (needs 3)
+        Played for Ataraxia x Teammate of CheckMate is empty
+        Played for Ataraxia x Played for ROCstars is empty (same family: they cannot overlap)
+        Teammate of Lethal x Played for Gen.G Esports is empty
+        ... and 3 more reasons
+
+2027-01-10 Sun: 10879 candidates judged
+     10563  one player fits too many cells
+      2251  too many thin cells
+        38  not fillable by 9 players
+        37  an empty cell
+        32  a cell under 3 answers
+        26  too few families
+        15  more than two 'Teammate of' clues
+        10  one clue implies the other
+         4  three clues shared with a puzzle of the last 21 days
+         1  more than one 'N+ maps' clue
+    rejected: rows Rostered at 2025 World Finals / Teammate of CheckMate / Played for LuneX  x  cols Teammate of eisgnom / Teammate of sugarfree / 175+ OWCS maps  counts [[5, 12, 11], [1, 0, 1], [0, 0, 0]]
+        3 'Teammate of' clues (at most 2)
+        Rostered at 2025 World Finals x 175+ OWCS maps holds 11 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Teammate of CheckMate x Teammate of eisgnom has 1 answers (needs 3)
+        Teammate of CheckMate x Teammate of sugarfree is empty (same family: they cannot overlap)
+        Teammate of CheckMate x 175+ OWCS maps has 1 answers (needs 3)
+        Played for LuneX x Teammate of eisgnom is empty
+        ... and 3 more reasons
+    rejected: rows Played for Virtus pro / Played for 1234 / Top 25% fewest deaths/10, 2026 NA/EMEA  x  cols Played for Rad / Rostered at a 2024 LAN / Rostered at an international LAN  counts [[0, 9, 12], [0, 3, 4], [0, 11, 13]]
+        only 3 clue families (lan, org, stats); needs 4
+        Played for Virtus pro x Played for Rad is empty (same family: they cannot overlap)
+        Played for Virtus pro x Rostered at an international LAN holds 12 of the 13 'Played for Virtus pro' answers: one clue all but implies the other
+        Played for 1234 x Played for Rad is empty (same family: they cannot overlap)
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for Rad is empty
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Teammate of kellex / Played for Sheer Cold / Teammate of Quartz  x  cols Played for Virtus pro / Rostered at 2025 World Finals / Played for Sakura  counts [[3, 8, 0], [0, 0, 0], [2, 9, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Teammate of kellex x Played for Sakura is empty
+        Played for Sheer Cold x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Rostered at 2025 World Finals is empty
+        Played for Sheer Cold x Played for Sakura is empty (same family: they cannot overlap)
+        Teammate of Quartz x Played for Virtus pro has 2 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Rostered at a 2024 LAN / Teammate of LBBD7 / 100+ OWCS maps  x  cols Stage finalist in 2026 / Teammate of sugarfree / Played for LuneX  counts [[21, 13, 1], [9, 2, 0], [29, 13, 2]]
+        Rostered at a 2024 LAN x Played for LuneX has 1 answers (needs 3)
+        Teammate of LBBD7 x Teammate of sugarfree has 2 answers (needs 3)
+        Teammate of LBBD7 x Played for LuneX is empty
+        100+ OWCS maps x Played for LuneX has 2 answers (needs 3)
+        Admiral fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2025 / Played for ROCstars / Played for 1234  x  cols Teammate of Vega / Top 25% fewest deaths/10, 2026 NA/EMEA / Teammate of LBBD7  counts [[7, 12, 12], [0, 1, 1], [0, 2, 0]]
+        Played for ROCstars x Teammate of Vega is empty
+        Played for ROCstars x Top 25% fewest deaths/10, 2026 NA/EMEA has 1 answers (needs 3)
+        Played for ROCstars x Teammate of LBBD7 has 1 answers (needs 3)
+        Played for 1234 x Teammate of Vega is empty
+        Played for 1234 x Top 25% fewest deaths/10, 2026 NA/EMEA has 2 answers (needs 3)
+        Played for 1234 x Teammate of LBBD7 is empty
+        ... and 1 more reasons
+    rejected: rows Rostered at 2025 World Finals / Teammate of UltraViolet / Rostered at a 2025 LAN  x  cols Teammate of Kellan / Played for Supernova / Played for Students of the Game  counts [[5, 0, 3], [7, 1, 7], [10, 0, 5]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Rostered at 2025 World Finals x Played for Supernova is empty
+        Teammate of UltraViolet x Played for Supernova has 1 answers (needs 3)
+        Rostered at a 2025 LAN x Played for Supernova is empty
+        TR33 fits 6 cells (at most 5)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Played for LuneX / Rostered at 2024 World Finals / Played for Virtus pro  x  cols Rostered at Esports World Cup 2024 / Teammate of eisgnom / Teammate of seeker  counts [[1, 0, 2], [34, 4, 9], [9, 8, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Played for LuneX x Rostered at Esports World Cup 2024 has 1 answers (needs 3)
+        Played for LuneX x Teammate of eisgnom is empty
+        Played for LuneX x Teammate of seeker has 2 answers (needs 3)
+        Played for Virtus pro x Teammate of seeker is empty
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of seeker / Rostered at an international LAN / Played for Team Z  x  cols Played for Disguised / Stage finalist in 2026 / Played for LuneX  counts [[2, 7, 2], [3, 35, 1], [1, 0, 1]]
+        Teammate of seeker x Played for Disguised has 2 answers (needs 3)
+        Teammate of seeker x Played for LuneX has 2 answers (needs 3)
+        Rostered at an international LAN x Stage finalist in 2026 holds 35 of the 36 'Stage finalist in 2026' answers: one clue all but implies the other
+        Rostered at an international LAN x Played for LuneX has 1 answers (needs 3)
+        Played for Team Z x Played for Disguised has 1 answers (needs 3)
+        Played for Team Z x Stage finalist in 2026 is empty
+        ... and 2 more reasons
+
+2027-01-11 Mon: 13981 candidates judged
+     11005  one player fits too many cells
+      2756  three clues shared with a puzzle of the last 21 days
+      1815  too many thin cells
+      1342  too few families
+        38  not fillable by 9 players
+        37  a cell under 3 answers
+        36  an empty cell
+        14  more than two 'Teammate of' clues
+         2  one clue implies the other
+         1  more than one 'N+ maps' clue
+    rejected: rows Teammate of Infekted / Teammate of Vega / Played for Team Liquid  x  cols Played for Vision Esports / Teammate of eisgnom / Played for Dhillducks  counts [[0, 1, 0], [0, 0, 0], [0, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Infekted x Played for Vision Esports is empty
+        Teammate of Infekted x Teammate of eisgnom has 1 answers (needs 3)
+        Teammate of Infekted x Played for Dhillducks is empty
+        Teammate of Vega x Played for Vision Esports is empty
+        ... and 6 more reasons
+    rejected: rows Teammate of sugarfree / Stage grand finalist / Teammate of ZIYAD  x  cols Teammate of Simple / Played for ROCstars / Played for 1234  counts [[0, 0, 0], [7, 1, 3], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of sugarfree x Teammate of Simple is empty (same family: they cannot overlap)
+        Teammate of sugarfree x Played for ROCstars is empty
+        Teammate of sugarfree x Played for 1234 is empty
+        Stage grand finalist x Played for ROCstars has 1 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows Teammate of ZIYAD / Played for SpaceStation Gaming / Played for Disguised  x  cols Played for LuneX / Played for 1234 / Teammate of sugarfree  counts [[0, 0, 0], [0, 0, 14], [0, 0, 1]]
+        only 2 clue families (org, teammate); needs 4
+        Teammate of ZIYAD x Played for LuneX is empty
+        Teammate of ZIYAD x Played for 1234 is empty
+        Teammate of ZIYAD x Teammate of sugarfree is empty (same family: they cannot overlap)
+        Played for SpaceStation Gaming x Played for LuneX is empty (same family: they cannot overlap)
+        Played for SpaceStation Gaming x Played for 1234 is empty (same family: they cannot overlap)
+        ... and 4 more reasons
+    rejected: rows Teammate of seeker / Played for Dhillducks / Teammate of Quartz  x  cols Rostered at 2025 World Finals / Rostered at Esports World Cup 2024 / Played for Sakura  counts [[9, 11, 2], [0, 0, 1], [9, 9, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Teammate of seeker x Played for Sakura has 2 answers (needs 3)
+        Played for Dhillducks x Rostered at 2025 World Finals is empty
+        Played for Dhillducks x Rostered at Esports World Cup 2024 is empty
+        Played for Dhillducks x Played for Sakura has 1 answers (needs 3)
+        Teammate of Quartz x Played for Sakura is empty
+        ... and 1 more reasons
+    rejected: rows Played for SpaceStation Gaming / Played for ROCstars / Played for LuneX  x  cols Rostered at Esports World Cup 2024 / Teammate of Quartz / Rostered at a 2024 LAN  counts [[13, 6, 16], [1, 1, 1], [1, 0, 1]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Played for ROCstars x Rostered at Esports World Cup 2024 has 1 answers (needs 3)
+        Played for ROCstars x Teammate of Quartz has 1 answers (needs 3)
+        Played for ROCstars x Rostered at a 2024 LAN has 1 answers (needs 3)
+        Played for LuneX x Rostered at Esports World Cup 2024 has 1 answers (needs 3)
+        Played for LuneX x Teammate of Quartz is empty
+        ... and 2 more reasons
+    rejected: rows Teammate of Simple / Played for Dhillducks / Rostered at Esports World Cup 2024  x  cols Played for Ataraxia / 175+ OWCS maps / Teammate of Quartz  counts [[0, 2, 6], [0, 0, 0], [2, 9, 9]]
+        Teammate of Simple x Played for Ataraxia is empty
+        Teammate of Simple x 175+ OWCS maps has 2 answers (needs 3)
+        Played for Dhillducks x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Dhillducks x 175+ OWCS maps is empty
+        Played for Dhillducks x Teammate of Quartz is empty
+        Rostered at Esports World Cup 2024 x Played for Ataraxia has 2 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Teammate of Vega / Played for Sakura / Played for Gen.G Esports  x  cols Played for Sheer Cold / Won an EMEA stage / Stage grand finalist  counts [[0, 0, 11], [0, 0, 2], [1, 2, 6]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Teammate of Vega x Played for Sheer Cold is empty
+        Teammate of Vega x Won an EMEA stage is empty
+        Played for Sakura x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Played for Sakura x Won an EMEA stage is empty
+        Played for Sakura x Stage grand finalist has 2 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Teammate of Hawk / Teammate of eisgnom / Played for Virtus pro  x  cols Teammate of Kellan / Rostered at a 2025 LAN / Teammate of Simple  counts [[5, 9, 0], [0, 10, 2], [0, 8, 2]]
+        only 3 clue families (lan, org, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of Hawk x Teammate of Simple is empty (same family: they cannot overlap)
+        Teammate of eisgnom x Teammate of Kellan is empty (same family: they cannot overlap)
+        Teammate of eisgnom x Teammate of Simple has 2 answers (needs 3)
+        Played for Virtus pro x Teammate of Kellan is empty
+        ... and 2 more reasons
+
+2027-01-12 Tue: 14426 candidates judged
+     11182  one player fits too many cells
+      3012  three clues shared with a puzzle of the last 21 days
+      1845  too many thin cells
+      1297  too few families
+        35  not fillable by 9 players
+        34  an empty cell
+        31  a cell under 3 answers
+        13  one clue implies the other
+         9  more than two 'Teammate of' clues
+         4  more than one 'N+ maps' clue
+    rejected: rows Played for Extinction / Played for Dhillducks / Teammate of CheckMate  x  cols Played for 1234 / Top 25% fewest deaths/10, 2026 NA/EMEA / Played for Ataraxia  counts [[0, 1, 0], [0, 0, 0], [0, 1, 0]]
+        only 3 clue families (org, stats, teammate); needs 4
+        Played for Extinction x Played for 1234 is empty (same family: they cannot overlap)
+        Played for Extinction x Top 25% fewest deaths/10, 2026 NA/EMEA has 1 answers (needs 3)
+        Played for Extinction x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Dhillducks x Played for 1234 is empty (same family: they cannot overlap)
+        Played for Dhillducks x Top 25% fewest deaths/10, 2026 NA/EMEA is empty
+        ... and 5 more reasons
+    rejected: rows Teammate of seeker / Top 25% fewest deaths/10, 2026 NA/EMEA / 175+ OWCS maps  x  cols Won an EMEA stage / Teammate of LBBD7 / Played for ROCstars  counts [[1, 3, 0], [6, 2, 1], [4, 3, 0]]
+        Teammate of seeker x Won an EMEA stage has 1 answers (needs 3)
+        Teammate of seeker x Played for ROCstars is empty
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Teammate of LBBD7 has 2 answers (needs 3)
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for ROCstars has 1 answers (needs 3)
+        175+ OWCS maps x Played for ROCstars is empty
+        3 cells have only 3-4 answers (at most 2)
+        ... and 1 more reasons
+    rejected: rows Played for Disguised / Rostered at 2026 Midseason Championship / Played for Sheer Cold  x  cols Teammate of Le7 / Won an EMEA stage / Teammate of kellex  counts [[4, 0, 0], [8, 14, 10], [0, 0, 0]]
+        Played for Disguised x Won an EMEA stage is empty
+        Played for Disguised x Teammate of kellex is empty
+        Played for Sheer Cold x Teammate of Le7 is empty
+        Played for Sheer Cold x Won an EMEA stage is empty
+        Played for Sheer Cold x Teammate of kellex is empty
+        only 4 of 9 cells can be filled with different players
+    rejected: rows NA stage finalist / 125+ OWCS maps / Teammate of cjay  x  cols Teammate of ZIYAD / 100+ OWCS maps / Won an OWCS stage  counts [[0, 20, 18], [3, 37, 27], [0, 13, 9]]
+        only 3 clue families (experience, stage, teammate); needs 4
+        2 'N+ maps' clues (at most 1)
+        NA stage finalist x Teammate of ZIYAD is empty
+        125+ OWCS maps x 100+ OWCS maps holds 37 of the 37 '125+ OWCS maps' answers: one clue all but implies the other
+        Teammate of cjay x Teammate of ZIYAD is empty (same family: they cannot overlap)
+        Lethal fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Teammate of JaeWoo / Teammate of sugarfree / Played for Supernova  x  cols Played for Disguised / Teammate of CheckMate / Played for Gen.G Esports  counts [[0, 1, 0], [1, 0, 0], [1, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of JaeWoo x Played for Disguised is empty
+        Teammate of JaeWoo x Teammate of CheckMate has 1 answers (needs 3)
+        Teammate of JaeWoo x Played for Gen.G Esports is empty
+        Teammate of sugarfree x Played for Disguised has 1 answers (needs 3)
+        ... and 6 more reasons
+    rejected: rows Played for Team Liquid / Won an OWCS stage / Teammate of sugarfree  x  cols Rostered at an international LAN / Teammate of Infekted / Top 25% fewest deaths/10, 2026 NA/EMEA  counts [[10, 10, 2], [42, 9, 12], [17, 10, 5]]
+        Played for Team Liquid x Top 25% fewest deaths/10, 2026 NA/EMEA has 2 answers (needs 3)
+        Won an OWCS stage x Rostered at an international LAN holds 42 of the 44 'Won an OWCS stage' answers: one clue all but implies the other
+        Rupal fits 6 cells (at most 5)
+    rejected: rows Top 25% elims/10, 2025 NA/EMEA / Played for Vision Esports / Teammate of CheckMate  x  cols Teammate of seeker / Teammate of JaeWoo / 125+ OWCS maps  counts [[7, 9, 21], [0, 1, 1], [0, 1, 4]]
+        3 'Teammate of' clues (at most 2)
+        Played for Vision Esports x Teammate of seeker is empty
+        Played for Vision Esports x Teammate of JaeWoo has 1 answers (needs 3)
+        Played for Vision Esports x 125+ OWCS maps has 1 answers (needs 3)
+        Teammate of CheckMate x Teammate of seeker is empty (same family: they cannot overlap)
+        Teammate of CheckMate x Teammate of JaeWoo has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Rostered at a 2024 LAN / Played for Virtus pro / Played in 2026  x  cols Teammate of seeker / Teammate of cjay / Won an OWCS stage  counts [[15, 11, 31], [0, 0, 9], [14, 13, 34]]
+        Played for Virtus pro x Teammate of seeker is empty
+        Played for Virtus pro x Teammate of cjay is empty
+        zeruhh fits 6 cells (at most 5)
+        only 7 of 9 cells can be filled with different players
+
+2027-01-13 Wed: 15064 candidates judged
+     11187  one player fits too many cells
+      3733  three clues shared with a puzzle of the last 21 days
+      2104  too many thin cells
+      1512  too few families
+        37  not fillable by 9 players
+        36  an empty cell
+        33  a cell under 3 answers
+        19  more than two 'Teammate of' clues
+         9  one clue implies the other
+         4  more than one 'N+ maps' clue
+         2  two stat clues on one axis
+    rejected: rows Rostered at a 2024 LAN / Teammate of Simple / Teammate of ZIYAD  x  cols Teammate of Kellan / Played for Rad / Teammate of Le7  counts [[9, 1, 10], [0, 0, 0], [0, 0, 1]]
+        only 3 clue families (lan, org, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Rostered at a 2024 LAN x Played for Rad has 1 answers (needs 3)
+        Teammate of Simple x Teammate of Kellan is empty (same family: they cannot overlap)
+        Teammate of Simple x Played for Rad is empty
+        Teammate of Simple x Teammate of Le7 is empty (same family: they cannot overlap)
+        ... and 4 more reasons
+    rejected: rows Teammate of JaeWoo / Played all 3 seasons / Rostered at Esports World Cup 2024  x  cols Teammate of Kai / Played for SpaceStation Gaming / Teammate of Infekted  counts [[3, 3, 1], [9, 15, 10], [5, 13, 15]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of JaeWoo x Teammate of Infekted has 1 answers (needs 3)
+        Galaa fits 6 cells (at most 5)
+    rejected: rows Teammate of ZIYAD / Teammate of Le7 / Played for LuneX  x  cols Teammate of Infekted / Rostered at a 2026 LAN / 100+ OWCS maps  counts [[0, 6, 5], [8, 8, 12], [1, 0, 2]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of ZIYAD x Teammate of Infekted is empty (same family: they cannot overlap)
+        Played for LuneX x Teammate of Infekted has 1 answers (needs 3)
+        Played for LuneX x Rostered at a 2026 LAN is empty
+        Played for LuneX x 100+ OWCS maps has 2 answers (needs 3)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of UltraViolet / Teammate of FunnyAstro / Won an EMEA stage  x  cols Played for LuneX / NA stage finalist / Played for Ataraxia  counts [[0, 21, 0], [0, 0, 0], [0, 1, 1]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Teammate of UltraViolet x Played for LuneX is empty
+        Teammate of UltraViolet x Played for Ataraxia is empty
+        Teammate of FunnyAstro x Played for LuneX is empty
+        Teammate of FunnyAstro x NA stage finalist is empty
+        Teammate of FunnyAstro x Played for Ataraxia is empty
+        ... and 4 more reasons
+    rejected: rows Teammate of kellex / 100+ OWCS maps / Teammate of ZIYAD  x  cols 175+ OWCS maps / Played for Ataraxia / Played for Disguised  counts [[4, 0, 0], [12, 1, 3], [1, 0, 1]]
+        only 3 clue families (experience, org, teammate); needs 4
+        2 'N+ maps' clues (at most 1)
+        Teammate of kellex x Played for Ataraxia is empty
+        Teammate of kellex x Played for Disguised is empty
+        100+ OWCS maps x 175+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        100+ OWCS maps x Played for Ataraxia has 1 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows NA stage finalist / Played for SpaceStation Gaming / 100+ OWCS maps  x  cols Teammate of FunnyAstro / Played for Extinction / Rostered at 2026 Midseason Championship  counts [[0, 0, 21], [6, 0, 12], [7, 1, 26]]
+        NA stage finalist x Teammate of FunnyAstro is empty
+        NA stage finalist x Played for Extinction is empty
+        Played for SpaceStation Gaming x Played for Extinction is empty (same family: they cannot overlap)
+        100+ OWCS maps x Played for Extinction has 1 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Won an NA stage / Played for Sakura / 150+ OWCS maps  x  cols Rostered at 2026 Midseason Championship / Played for LuneX / Played for Vision Esports  counts [[15, 0, 0], [1, 4, 0], [18, 0, 0]]
+        Won an NA stage x Played for LuneX is empty
+        Won an NA stage x Played for Vision Esports is empty
+        Played for Sakura x Rostered at 2026 Midseason Championship has 1 answers (needs 3)
+        Played for Sakura x Played for Vision Esports is empty (same family: they cannot overlap)
+        150+ OWCS maps x Played for LuneX is empty
+        150+ OWCS maps x Played for Vision Esports is empty
+        ... and 1 more reasons
+    rejected: rows Played for Sheer Cold / Played for LuneX / Played for Extinction  x  cols Teammate of seeker / Teammate of Kai / Teammate of CheckMate  counts [[0, 0, 0], [2, 0, 0], [1, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Played for Sheer Cold x Teammate of seeker is empty
+        Played for Sheer Cold x Teammate of Kai is empty
+        Played for Sheer Cold x Teammate of CheckMate is empty
+        Played for LuneX x Teammate of seeker has 2 answers (needs 3)
+        ... and 6 more reasons
+
+2027-01-14 Thu: 14986 candidates judged
+     11080  one player fits too many cells
+      3707  three clues shared with a puzzle of the last 21 days
+      2103  too many thin cells
+      1508  too few families
+        41  not fillable by 9 players
+        39  an empty cell
+        33  a cell under 3 answers
+        13  one clue implies the other
+        11  more than two 'Teammate of' clues
+         5  more than one 'N+ maps' clue
+    rejected: rows 100+ OWCS maps / Teammate of Kai / Teammate of Le7  x  cols Played for Virtus pro / Won a stage in 2024 / Played for Vision Esports  counts [[10, 13, 1], [3, 7, 2], [0, 2, 1]]
+        100+ OWCS maps x Played for Vision Esports has 1 answers (needs 3)
+        Teammate of Kai x Played for Vision Esports has 2 answers (needs 3)
+        Teammate of Le7 x Played for Virtus pro is empty
+        Teammate of Le7 x Won a stage in 2024 has 2 answers (needs 3)
+        Teammate of Le7 x Played for Vision Esports has 1 answers (needs 3)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows NA stage finalist / Played for Supernova / Won an NA stage  x  cols Played for SpaceStation Gaming / Played for Rad / Played for LuneX  counts [[13, 3, 1], [0, 0, 0], [8, 1, 0]]
+        only 2 clue families (org, stage); needs 4
+        NA stage finalist x Played for LuneX has 1 answers (needs 3)
+        Played for Supernova x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        Played for Supernova x Played for Rad is empty (same family: they cannot overlap)
+        Played for Supernova x Played for LuneX is empty (same family: they cannot overlap)
+        Won an NA stage x Played for Rad has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Rostered at 2025 Midseason Championship / Teammate of UltraViolet / Teammate of Kai  x  cols Played all 3 seasons / 125+ OWCS maps / Teammate of sugarfree  counts [[26, 24, 11], [11, 9, 7], [9, 5, 0]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of Kai x Teammate of sugarfree is empty (same family: they cannot overlap)
+        Le7 fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2024 / Teammate of seeker / Teammate of ZIYAD  x  cols Teammate of Infekted / Rostered at a 2026 LAN / Teammate of LBBD7  counts [[18, 22, 9], [9, 10, 3], [0, 6, 9]]
+        only 3 clue families (lan, stage, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of ZIYAD x Teammate of Infekted is empty (same family: they cannot overlap)
+        Teammate of ZIYAD x Teammate of LBBD7 holds 9 of the 10 'Teammate of ZIYAD' answers: one clue all but implies the other
+        Admiral fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Won an NA stage / Teammate of JaeWoo / Played for Supernova  x  cols Teammate of Infekted / Teammate of Simple / Played for Sakura  counts [[8, 0, 0], [1, 5, 0], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Won an NA stage x Teammate of Simple is empty
+        Won an NA stage x Played for Sakura is empty
+        Teammate of JaeWoo x Teammate of Infekted has 1 answers (needs 3)
+        Teammate of JaeWoo x Played for Sakura is empty
+        ... and 4 more reasons
+    rejected: rows Played for Disguised / Teammate of Simple / 150+ OWCS maps  x  cols Teammate of sugarfree / Teammate of FunnyAstro / 125+ OWCS maps  counts [[1, 0, 3], [0, 6, 3], [10, 3, 25]]
+        only 3 clue families (experience, org, teammate); needs 4
+        2 'N+ maps' clues (at most 1)
+        3 'Teammate of' clues (at most 2)
+        Played for Disguised x Teammate of sugarfree has 1 answers (needs 3)
+        Played for Disguised x Teammate of FunnyAstro is empty
+        Teammate of Simple x Teammate of sugarfree is empty (same family: they cannot overlap)
+        ... and 3 more reasons
+    rejected: rows Teammate of Kellan / Played for Extinction / Teammate of Kai  x  cols Played for Team Liquid / 100+ OWCS maps / NA stage finalist  counts [[3, 7, 14], [0, 1, 0], [0, 7, 1]]
+        Teammate of Kellan x NA stage finalist holds 14 of the 15 'Teammate of Kellan' answers: one clue all but implies the other
+        Played for Extinction x Played for Team Liquid is empty (same family: they cannot overlap)
+        Played for Extinction x 100+ OWCS maps has 1 answers (needs 3)
+        Played for Extinction x NA stage finalist is empty
+        Teammate of Kai x Played for Team Liquid is empty
+        Teammate of Kai x NA stage finalist has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows 150+ OWCS maps / 25+ OWCS maps / NA stage finalist  x  cols Played for 1234 / Played for Sakura / Played for Disguised  counts [[0, 0, 2], [5, 9, 7], [1, 2, 3]]
+        only 3 clue families (experience, org, stage); needs 4
+        2 'N+ maps' clues (at most 1)
+        150+ OWCS maps x Played for 1234 is empty
+        150+ OWCS maps x Played for Sakura is empty
+        150+ OWCS maps x Played for Disguised has 2 answers (needs 3)
+        25+ OWCS maps x Played for Sakura holds 9 of the 9 'Played for Sakura' answers: one clue all but implies the other
+        ... and 3 more reasons
+
+2027-01-15 Fri: 14661 candidates judged
+     10259  one player fits too many cells
+      4136  three clues shared with a puzzle of the last 21 days
+      1890  too many thin cells
+      1589  too few families
+        34  a cell under 3 answers
+        33  not fillable by 9 players
+        32  an empty cell
+        14  more than two 'Teammate of' clues
+        13  one clue implies the other
+         2  more than one 'N+ maps' clue
+         1  two stat clues on one axis
+    rejected: rows Teammate of Hawk / Teammate of sugarfree / Played for Sheer Cold  x  cols Teammate of kellex / Teammate of Kai / Won a stage in 2024  counts [[1, 0, 1], [1, 0, 4], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of Hawk x Teammate of kellex has 1 answers (needs 3)
+        Teammate of Hawk x Teammate of Kai is empty (same family: they cannot overlap)
+        Teammate of Hawk x Won a stage in 2024 has 1 answers (needs 3)
+        Teammate of sugarfree x Teammate of kellex has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Played for Sakura / Teammate of Admiral / Teammate of LBBD7  x  cols 50+ OWCS maps / Played in EMEA / Won an OWCS stage  counts [[6, 1, 0], [19, 13, 16], [16, 20, 12]]
+        Played for Sakura x Played in EMEA has 1 answers (needs 3)
+        Played for Sakura x Won an OWCS stage is empty
+        Teammate of LBBD7 x Played in EMEA holds 20 of the 20 'Teammate of LBBD7' answers: one clue all but implies the other
+        kellex fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Teammate of Kellan / Played in NA and EMEA / Played for Dhillducks  x  cols Played for Team Z / Teammate of sugarfree / Teammate of Kronik  counts [[0, 7, 5], [1, 4, 2], [0, 0, 0]]
+        only 3 clue families (org, region, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Kellan x Played for Team Z is empty
+        Played in NA and EMEA x Played for Team Z has 1 answers (needs 3)
+        Played in NA and EMEA x Teammate of Kronik has 2 answers (needs 3)
+        Played for Dhillducks x Played for Team Z is empty (same family: they cannot overlap)
+        ... and 3 more reasons
+    rejected: rows Played for Quick Esports / Played for Dhillducks / Played for Supernova  x  cols Played in EMEA / 150+ OWCS maps / 125+ OWCS maps  counts [[22, 0, 0], [0, 0, 0], [0, 0, 0]]
+        only 3 clue families (experience, org, region); needs 4
+        2 'N+ maps' clues (at most 1)
+        Played for Quick Esports x Played in EMEA holds 22 of the 22 'Played for Quick Esports' answers: one clue all but implies the other
+        Played for Quick Esports x 150+ OWCS maps is empty
+        Played for Quick Esports x 125+ OWCS maps is empty
+        Played for Dhillducks x Played in EMEA is empty
+        ... and 6 more reasons
+    rejected: rows Played for Team Liquid / Teammate of seeker / Rostered at Esports World Cup 2024  x  cols Teammate of sugarfree / Teammate of UltraViolet / Top 25% fewest deaths/10, 2026 NA/EMEA  counts [[5, 5, 2], [9, 11, 6], [10, 11, 9]]
+        3 'Teammate of' clues (at most 2)
+        Played for Team Liquid x Top 25% fewest deaths/10, 2026 NA/EMEA has 2 answers (needs 3)
+        zeruhh fits 6 cells (at most 5)
+    rejected: rows Rostered at Esports World Cup 2024 / Stage finalist in 2024 / Played for Supernova  x  cols Played for Extinction / EMEA stage finalist / Teammate of LBBD7  counts [[0, 25, 12], [0, 25, 9], [2, 0, 0]]
+        Rostered at Esports World Cup 2024 x Played for Extinction is empty
+        Stage finalist in 2024 x Played for Extinction is empty
+        Played for Supernova x Played for Extinction has 2 answers (needs 3)
+        Played for Supernova x EMEA stage finalist is empty
+        Played for Supernova x Teammate of LBBD7 is empty
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Played for Disguised / Played for Team Z / Played for Sakura  x  cols Teammate of Le7 / Teammate of UltraViolet / Played for SpaceStation Gaming  counts [[4, 2, 1], [3, 0, 0], [3, 1, 0]]
+        only 2 clue families (org, teammate); needs 4
+        Played for Disguised x Teammate of UltraViolet has 2 answers (needs 3)
+        Played for Disguised x Played for SpaceStation Gaming has 1 answers (needs 3)
+        Played for Team Z x Teammate of UltraViolet is empty
+        Played for Team Z x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        Played for Sakura x Teammate of UltraViolet has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Teammate of LBBD7 / Played for Dhillducks / Played for Ataraxia  x  cols Stage finalist in 2024 / Rostered at a 2026 LAN / Teammate of Kellan  counts [[9, 12, 1], [0, 0, 0], [2, 0, 0]]
+        Teammate of LBBD7 x Teammate of Kellan has 1 answers (needs 3)
+        Played for Dhillducks x Stage finalist in 2024 is empty
+        Played for Dhillducks x Rostered at a 2026 LAN is empty
+        Played for Dhillducks x Teammate of Kellan is empty
+        Played for Ataraxia x Stage finalist in 2024 has 2 answers (needs 3)
+        Played for Ataraxia x Rostered at a 2026 LAN is empty
+        ... and 2 more reasons
+
+2027-01-16 Sat: 10705 candidates judged
+     10516  one player fits too many cells
+       853  too many thin cells
+        36  an empty cell
+        36  not fillable by 9 players
+        30  a cell under 3 answers
+        12  too few families
+        12  one clue implies the other
+         9  more than two 'Teammate of' clues
+         2  three clues shared with a puzzle of the last 21 days
+         2  two stat clues on one axis
+    rejected: rows Rostered at 2026 Midseason Championship / Teammate of Le7 / Teammate of LBBD7  x  cols Played for Team Z / Played for SpaceStation Gaming / Played for LuneX  counts [[0, 12, 0], [3, 7, 2], [0, 4, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Rostered at 2026 Midseason Championship x Played for Team Z is empty
+        Rostered at 2026 Midseason Championship x Played for LuneX is empty
+        Teammate of Le7 x Played for LuneX has 2 answers (needs 3)
+        Teammate of LBBD7 x Played for Team Z is empty
+        Teammate of LBBD7 x Played for LuneX is empty
+        ... and 1 more reasons
+    rejected: rows Rostered at 2026 Champions Clash / Won a stage in 2025 / Played for Disguised  x  cols Played for 1234 / Played in EMEA / Teammate of ZIYAD  counts [[0, 16, 1], [1, 20, 4], [0, 3, 1]]
+        Rostered at 2026 Champions Clash x Played for 1234 is empty
+        Rostered at 2026 Champions Clash x Teammate of ZIYAD has 1 answers (needs 3)
+        Won a stage in 2025 x Played for 1234 has 1 answers (needs 3)
+        Played for Disguised x Played for 1234 is empty (same family: they cannot overlap)
+        Played for Disguised x Teammate of ZIYAD has 1 answers (needs 3)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Rostered at a 2026 LAN / Rostered at Esports World Cup 2024 / Played for Extinction  x  cols Played for LuneX / Top 25% elims/10, 2025 NA/EMEA / Teammate of UltraViolet  counts [[0, 23, 13], [1, 18, 11], [2, 0, 0]]
+        Rostered at a 2026 LAN x Played for LuneX is empty
+        Rostered at Esports World Cup 2024 x Played for LuneX has 1 answers (needs 3)
+        Played for Extinction x Played for LuneX has 2 answers (needs 3)
+        Played for Extinction x Top 25% elims/10, 2025 NA/EMEA is empty
+        Played for Extinction x Teammate of UltraViolet is empty
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Teammate of JaeWoo / Teammate of FunnyAstro / Rostered at 2026 Midseason Championship  x  cols Teammate of Admiral / Stage finalist in 2024 / 50+ OWCS maps  counts [[4, 8, 12], [3, 8, 10], [12, 22, 31]]
+        shares 3 of its 6 clues with the puzzle of 2026-12-29, within 21 days (at most 2)
+        3 'Teammate of' clues (at most 2)
+        Teammate of JaeWoo x 50+ OWCS maps holds 12 of the 12 'Teammate of JaeWoo' answers: one clue all but implies the other
+        Youbi fits 9 cells (at most 5)
+    rejected: rows Rostered at 2026 Midseason Championship / Teammate of Admiral / 50+ OWCS maps  x  cols Teammate of kellex / Teammate of LBBD7 / Teammate of seeker  counts [[10, 12, 10], [7, 6, 9], [17, 16, 16]]
+        only 3 clue families (experience, lan, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        50+ OWCS maps x Teammate of kellex holds 17 of the 18 'Teammate of kellex' answers: one clue all but implies the other
+        Youbi fits 6 cells (at most 5)
+    rejected: rows Won a stage in 2025 / Rostered at a 2026 LAN / Stage finalist in 2024  x  cols Played for Team Z / Teammate of JaeWoo / Played for Sakura  counts [[0, 9, 0], [0, 8, 1], [0, 8, 2]]
+        Won a stage in 2025 x Played for Team Z is empty
+        Won a stage in 2025 x Played for Sakura is empty
+        Rostered at a 2026 LAN x Played for Team Z is empty
+        Rostered at a 2026 LAN x Played for Sakura has 1 answers (needs 3)
+        Stage finalist in 2024 x Played for Team Z is empty
+        Stage finalist in 2024 x Played for Sakura has 2 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Played for Vision Esports / Teammate of UltraViolet / Top 25% fewest deaths/10, 2026 NA/EMEA  x  cols Played for Sakura / EMEA stage finalist / Teammate of seeker  counts [[0, 1, 0], [1, 1, 11], [0, 6, 6]]
+        Played for Vision Esports x Played for Sakura is empty (same family: they cannot overlap)
+        Played for Vision Esports x EMEA stage finalist has 1 answers (needs 3)
+        Played for Vision Esports x Teammate of seeker is empty
+        Teammate of UltraViolet x Played for Sakura has 1 answers (needs 3)
+        Teammate of UltraViolet x EMEA stage finalist has 1 answers (needs 3)
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for Sakura is empty
+        ... and 1 more reasons
+    rejected: rows Rostered at 2026 Midseason Championship / Played for Ataraxia / Played for Sheer Cold  x  cols Won a stage in 2024 / Played for SpaceStation Gaming / Played for Team Z  counts [[11, 12, 0], [0, 1, 0], [0, 0, 0]]
+        only 3 clue families (lan, org, stage); needs 4
+        Rostered at 2026 Midseason Championship x Played for Team Z is empty
+        Played for Ataraxia x Won a stage in 2024 is empty
+        Played for Ataraxia x Played for SpaceStation Gaming has 1 answers (needs 3)
+        Played for Ataraxia x Played for Team Z is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Won a stage in 2024 is empty
+        ... and 3 more reasons
+
+2027-01-17 Sun: 11012 candidates judged
+     10824  one player fits too many cells
+      1085  too many thin cells
+        37  an empty cell
+        37  not fillable by 9 players
+        31  a cell under 3 answers
+        23  too few families
+        14  more than two 'Teammate of' clues
+         3  three clues shared with a puzzle of the last 21 days
+         3  one clue implies the other
+         1  more than one 'N+ maps' clue
+         1  two stat clues on one axis
+    rejected: rows Teammate of sugarfree / 150+ OWCS maps / Played for Dhillducks  x  cols Won a stage in 2024 / Stage finalist in 2024 / Teammate of UltraViolet  counts [[4, 14, 7], [9, 18, 7], [0, 0, 0]]
+        Played for Dhillducks x Won a stage in 2024 is empty
+        Played for Dhillducks x Stage finalist in 2024 is empty
+        Played for Dhillducks x Teammate of UltraViolet is empty
+        Vega fits 6 cells (at most 5)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Teammate of JaeWoo / Played for LuneX / Rostered at 2025 Champions Clash  x  cols Played in 2024 / Played for Dhillducks / Played for SpaceStation Gaming  counts [[10, 0, 3], [4, 0, 0], [18, 0, 10]]
+        shares 3 of its 6 clues with the puzzle of 2026-12-28, within 21 days (at most 2)
+        Teammate of JaeWoo x Played for Dhillducks is empty
+        Played for LuneX x Played for Dhillducks is empty (same family: they cannot overlap)
+        Played for LuneX x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        Rostered at 2025 Champions Clash x Played for Dhillducks is empty
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Teammate of JaeWoo / Played for Ataraxia / Top 25% elims/10, 2026 NA/EMEA  x  cols Teammate of WMaimone / Played for Extinction / Teammate of UltraViolet  counts [[3, 0, 0], [0, 0, 0], [2, 0, 0]]
+        only 3 clue families (org, stats, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of JaeWoo x Played for Extinction is empty
+        Teammate of JaeWoo x Teammate of UltraViolet is empty (same family: they cannot overlap)
+        Played for Ataraxia x Teammate of WMaimone is empty
+        Played for Ataraxia x Played for Extinction is empty (same family: they cannot overlap)
+        ... and 5 more reasons
+    rejected: rows Played for SpaceStation Gaming / Played for Extinction / Teammate of Hawk  x  cols Played for Vision Esports / Teammate of UltraViolet / Teammate of seeker  counts [[0, 7, 10], [0, 0, 1], [0, 11, 9]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Played for SpaceStation Gaming x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for Extinction x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for Extinction x Teammate of UltraViolet is empty
+        Played for Extinction x Teammate of seeker has 1 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Played for Sheer Cold / Played for Ataraxia / Teammate of FunnyAstro  x  cols 150+ OWCS maps / Rostered at 2026 Midseason Championship / 125+ OWCS maps  counts [[0, 0, 1], [1, 0, 1], [3, 6, 4]]
+        2 'N+ maps' clues (at most 1)
+        Played for Sheer Cold x 150+ OWCS maps is empty
+        Played for Sheer Cold x Rostered at 2026 Midseason Championship is empty
+        Played for Sheer Cold x 125+ OWCS maps has 1 answers (needs 3)
+        Played for Ataraxia x 150+ OWCS maps has 1 answers (needs 3)
+        Played for Ataraxia x Rostered at 2026 Midseason Championship is empty
+        ... and 2 more reasons
+    rejected: rows Played for NTMR / Played for Dhillducks / Top 25% fewest deaths/10, 2025 NA/EMEA  x  cols Played in 2024 / Teammate of Infekted / Teammate of Admiral  counts [[18, 7, 9], [10, 0, 0], [26, 9, 9]]
+        shares 3 of its 6 clues with the puzzle of 2026-12-30, within 21 days (at most 2)
+        Played for NTMR x Played in 2024 holds 18 of the 18 'Played for NTMR' answers: one clue all but implies the other
+        Played for Dhillducks x Played in 2024 holds 10 of the 11 'Played for Dhillducks' answers: one clue all but implies the other
+        Played for Dhillducks x Teammate of Infekted is empty
+        Played for Dhillducks x Teammate of Admiral is empty
+        zeruhh fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Teammate of LBBD7 / Played for Vision Esports / Teammate of seeker  x  cols 150+ OWCS maps / Rostered at a 2026 LAN / Stage finalist in 2024  counts [[4, 12, 9], [0, 2, 0], [9, 10, 13]]
+        Played for Vision Esports x 150+ OWCS maps is empty
+        Played for Vision Esports x Rostered at a 2026 LAN has 2 answers (needs 3)
+        Played for Vision Esports x Stage finalist in 2024 is empty
+        Admiral fits 6 cells (at most 5)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of Hawk / Stage finalist in 2024 / Played for Sheer Cold  x  cols Teammate of LBBD7 / Won a stage in 2025 / Teammate of ZIYAD  counts [[1, 5, 0], [9, 18, 3], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Hawk x Teammate of LBBD7 has 1 answers (needs 3)
+        Teammate of Hawk x Teammate of ZIYAD is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of LBBD7 is empty
+        Played for Sheer Cold x Won a stage in 2025 is empty
+        ... and 2 more reasons
+
+2027-01-18 Mon: 14936 candidates judged
+     10581  one player fits too many cells
+      4180  three clues shared with a puzzle of the last 21 days
+      2957  too many thin cells
+      1692  too few families
+        38  not fillable by 9 players
+        37  an empty cell
+        27  a cell under 3 answers
+        11  more than two 'Teammate of' clues
+         6  one clue implies the other
+         1  two stat clues on one axis
+    rejected: rows Played for Dhillducks / Won a stage in 2024 / Played for ROCstars  x  cols Played for Ataraxia / 125+ OWCS maps / Top 25% damage/10, 2026 NA/EMEA  counts [[0, 0, 0], [0, 11, 3], [0, 0, 0]]
+        Played for Dhillducks x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Dhillducks x 125+ OWCS maps is empty
+        Played for Dhillducks x Top 25% damage/10, 2026 NA/EMEA is empty
+        Won a stage in 2024 x Played for Ataraxia is empty
+        Played for ROCstars x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for ROCstars x 125+ OWCS maps is empty
+        ... and 2 more reasons
+    rejected: rows Played for Supernova / Played for Students of the Game / Teammate of Infekted  x  cols Played for ROCstars / Teammate of seeker / Top 25% damage/10, 2026 NA/EMEA  counts [[0, 1, 0], [0, 4, 0], [0, 9, 2]]
+        only 3 clue families (org, stats, teammate); needs 4
+        Played for Supernova x Played for ROCstars is empty (same family: they cannot overlap)
+        Played for Supernova x Teammate of seeker has 1 answers (needs 3)
+        Played for Supernova x Top 25% damage/10, 2026 NA/EMEA is empty
+        Played for Students of the Game x Played for ROCstars is empty (same family: they cannot overlap)
+        Played for Students of the Game x Top 25% damage/10, 2026 NA/EMEA is empty
+        ... and 3 more reasons
+    rejected: rows Played for LuneX / Teammate of Hawk / Played for Vision Esports  x  cols Played for ROCstars / Played for Ataraxia / Top 25% damage/10, 2026 NA/EMEA  counts [[0, 0, 1], [0, 1, 2], [2, 0, 1]]
+        only 3 clue families (org, stats, teammate); needs 4
+        Played for LuneX x Played for ROCstars is empty (same family: they cannot overlap)
+        Played for LuneX x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for LuneX x Top 25% damage/10, 2026 NA/EMEA has 1 answers (needs 3)
+        Teammate of Hawk x Played for ROCstars is empty
+        Teammate of Hawk x Played for Ataraxia has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Top 25% damage/10, 2026 NA/EMEA / Teammate of Admiral / Played for Quick Esports  x  cols Teammate of JaeWoo / EMEA stage finalist / Played for LuneX  counts [[5, 9, 1], [4, 9, 1], [0, 1, 0]]
+        Top 25% damage/10, 2026 NA/EMEA x Played for LuneX has 1 answers (needs 3)
+        Teammate of Admiral x Played for LuneX has 1 answers (needs 3)
+        Played for Quick Esports x Teammate of JaeWoo is empty
+        Played for Quick Esports x EMEA stage finalist has 1 answers (needs 3)
+        Played for Quick Esports x Played for LuneX is empty (same family: they cannot overlap)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2026 / Stage finalist in 2025 / Top 25% fewest deaths/10, 2026 NA/EMEA  x  cols Rostered at 2025 Champions Clash / Teammate of Kellan / Played for ROCstars  counts [[12, 8, 1], [21, 7, 1], [7, 3, 1]]
+        Stage finalist in 2026 x Played for ROCstars has 1 answers (needs 3)
+        Stage finalist in 2025 x Played for ROCstars has 1 answers (needs 3)
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for ROCstars has 1 answers (needs 3)
+        sugarfree fits 6 cells (at most 5)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of eisgnom / Played for LuneX / Teammate of Rokit  x  cols Teammate of LBBD7 / Teammate of seeker / Top 25% fewest deaths/10, 2025 NA/EMEA  counts [[1, 1, 6], [0, 2, 0], [1, 9, 3]]
+        only 3 clue families (org, stats, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of eisgnom x Teammate of LBBD7 has 1 answers (needs 3)
+        Teammate of eisgnom x Teammate of seeker has 1 answers (needs 3)
+        Played for LuneX x Teammate of LBBD7 is empty
+        Played for LuneX x Teammate of seeker has 2 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Teammate of Kai / Played in 2024 / Rostered at a 2026 LAN  x  cols Teammate of kellex / Teammate of LBBD7 / Stage finalist in 2024  counts [[6, 4, 10], [15, 16, 56], [10, 12, 22]]
+        3 'Teammate of' clues (at most 2)
+        Played in 2024 x Stage finalist in 2024 holds 56 of the 56 'Stage finalist in 2024' answers: one clue all but implies the other
+        kevster fits 6 cells (at most 5)
+    rejected: rows Teammate of Kellan / Rostered at 2025 Champions Clash / Teammate of LBBD7  x  cols Teammate of JaeWoo / Rostered at 2026 Midseason Championship / Played for LuneX  counts [[0, 9, 0], [4, 31, 0], [4, 12, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Kellan x Teammate of JaeWoo is empty (same family: they cannot overlap)
+        Teammate of Kellan x Played for LuneX is empty
+        Rostered at 2025 Champions Clash x Played for LuneX is empty
+        Teammate of LBBD7 x Played for LuneX is empty
+        ... and 1 more reasons
+
+2027-01-19 Tue: 15265 candidates judged
+     10373  one player fits too many cells
+      4723  three clues shared with a puzzle of the last 21 days
+      3269  too many thin cells
+      1975  too few families
+        38  an empty cell
+        38  not fillable by 9 players
+        31  a cell under 3 answers
+        12  more than two 'Teammate of' clues
+         8  one clue implies the other
+    rejected: rows Teammate of JaeWoo / EMEA stage finalist / Rostered at a 2025 LAN  x  cols Stage finalist in 2026 / Played for Supernova / Rostered at a 2026 LAN  counts [[8, 0, 8], [21, 0, 17], [29, 0, 68]]
+        Teammate of JaeWoo x Played for Supernova is empty
+        EMEA stage finalist x Played for Supernova is empty
+        Rostered at a 2025 LAN x Played for Supernova is empty
+        FiXa fits 6 cells (at most 5)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Played for Extinction / Top 25% damage/10, 2026 NA/EMEA / Rostered at 2024 World Finals  x  cols Played for Vision Esports / Played for 1234 / Teammate of Admiral  counts [[0, 0, 0], [1, 2, 4], [0, 1, 10]]
+        Played for Extinction x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for Extinction x Played for 1234 is empty (same family: they cannot overlap)
+        Played for Extinction x Teammate of Admiral is empty
+        Top 25% damage/10, 2026 NA/EMEA x Played for Vision Esports has 1 answers (needs 3)
+        Top 25% damage/10, 2026 NA/EMEA x Played for 1234 has 2 answers (needs 3)
+        Rostered at 2024 World Finals x Played for Vision Esports is empty
+        ... and 2 more reasons
+    rejected: rows Teammate of Admiral / Played for Dhillducks / Played in 2024  x  cols Teammate of seeker / Teammate of Kai / Rostered at 2024 World Finals  counts [[9, 5, 10], [0, 0, 0], [25, 14, 31]]
+        3 'Teammate of' clues (at most 2)
+        Played for Dhillducks x Teammate of seeker is empty
+        Played for Dhillducks x Teammate of Kai is empty
+        Played for Dhillducks x Rostered at 2024 World Finals is empty
+        Played in 2024 x Teammate of seeker holds 25 of the 25 'Teammate of seeker' answers: one clue all but implies the other
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Played for Ataraxia / Played for Al Qadsiah / Teammate of FunnyAstro  x  cols EMEA stage finalist / Rostered at a 2025 LAN / Top 25% fewest deaths/10, 2026 NA/EMEA  counts [[2, 1, 0], [10, 11, 0], [11, 8, 3]]
+        Played for Ataraxia x EMEA stage finalist has 2 answers (needs 3)
+        Played for Ataraxia x Rostered at a 2025 LAN has 1 answers (needs 3)
+        Played for Ataraxia x Top 25% fewest deaths/10, 2026 NA/EMEA is empty
+        Played for Al Qadsiah x Top 25% fewest deaths/10, 2026 NA/EMEA is empty
+        Teammate of FunnyAstro x EMEA stage finalist holds 11 of the 12 'Teammate of FunnyAstro' answers: one clue all but implies the other
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Top 25% elims/10, 2026 NA/EMEA / Stage finalist in 2026 / Teammate of seeker  x  cols Teammate of Admiral / Played in 2024 / Teammate of LBBD7  counts [[3, 10, 6], [10, 28, 9], [9, 25, 3]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of seeker x Played in 2024 holds 25 of the 25 'Teammate of seeker' answers: one clue all but implies the other
+        kellex fits 6 cells (at most 5)
+    rejected: rows Teammate of Hawk / Teammate of JaeWoo / EMEA stage finalist  x  cols Rostered at a 2026 LAN / Played for Quick Esports / Played for Team Z  counts [[7, 0, 0], [8, 0, 0], [17, 1, 0]]
+        Teammate of Hawk x Played for Quick Esports is empty
+        Teammate of Hawk x Played for Team Z is empty
+        Teammate of JaeWoo x Played for Quick Esports is empty
+        Teammate of JaeWoo x Played for Team Z is empty
+        EMEA stage finalist x Played for Quick Esports has 1 answers (needs 3)
+        EMEA stage finalist x Played for Team Z is empty
+        ... and 1 more reasons
+    rejected: rows Top 25% damage/10, 2026 NA/EMEA / Teammate of Kellan / Rostered at 2024 World Finals  x  cols Teammate of Kai / Teammate of eisgnom / Played for Students of the Game  counts [[2, 2, 0], [0, 0, 7], [4, 4, 6]]
+        shares 3 of its 6 clues with the puzzle of 2027-01-10, within 21 days (at most 2)
+        3 'Teammate of' clues (at most 2)
+        Top 25% damage/10, 2026 NA/EMEA x Teammate of Kai has 2 answers (needs 3)
+        Top 25% damage/10, 2026 NA/EMEA x Teammate of eisgnom has 2 answers (needs 3)
+        Top 25% damage/10, 2026 NA/EMEA x Played for Students of the Game is empty
+        Teammate of Kellan x Teammate of Kai is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Teammate of Infekted / Top 25% fewest deaths/10, 2026 NA/EMEA / 150+ OWCS maps  x  cols Played for Rad / Teammate of eisgnom / Played for Team Peps  counts [[1, 1, 0], [0, 3, 0], [2, 7, 1]]
+        Teammate of Infekted x Played for Rad has 1 answers (needs 3)
+        Teammate of Infekted x Teammate of eisgnom has 1 answers (needs 3)
+        Teammate of Infekted x Played for Team Peps is empty
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for Rad is empty
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for Team Peps is empty
+        150+ OWCS maps x Played for Rad has 2 answers (needs 3)
+        ... and 2 more reasons
+
+2027-01-20 Wed: 13755 candidates judged
+     10106  one player fits too many cells
+      3465  three clues shared with a puzzle of the last 21 days
+      2472  too many thin cells
+      1322  too few families
+        39  an empty cell
+        39  not fillable by 9 players
+        35  a cell under 3 answers
+        11  one clue implies the other
+         6  more than two 'Teammate of' clues
+         3  more than one 'N+ maps' clue
+    rejected: rows Stage finalist in 2024 / Rostered at 2024 World Finals / Played for Gen.G Esports  x  cols Teammate of eisgnom / Teammate of FunnyAstro / Played for Sheer Cold  counts [[6, 8, 0], [4, 6, 0], [2, 1, 1]]
+        Stage finalist in 2024 x Played for Sheer Cold is empty
+        Rostered at 2024 World Finals x Played for Sheer Cold is empty
+        Played for Gen.G Esports x Teammate of eisgnom has 2 answers (needs 3)
+        Played for Gen.G Esports x Teammate of FunnyAstro has 1 answers (needs 3)
+        Played for Gen.G Esports x Played for Sheer Cold has 1 answers (needs 3)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of LBBD7 / Played for Al Qadsiah / Teammate of Infekted  x  cols Stage finalist in 2025 / Played for Students of the Game / Teammate of Kellan  counts [[12, 0, 1], [9, 0, 0], [12, 7, 9]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of LBBD7 x Played for Students of the Game is empty
+        Teammate of LBBD7 x Teammate of Kellan has 1 answers (needs 3)
+        Played for Al Qadsiah x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for Al Qadsiah x Teammate of Kellan is empty
+        ... and 1 more reasons
+    rejected: rows Top 25% damage/10, 2026 NA/EMEA / Played for Gen.G Esports / Rostered at a 2026 LAN  x  cols Played in 2026 / 150+ OWCS maps / Teammate of Kai  counts [[15, 8, 2], [5, 0, 3], [32, 18, 2]]
+        Top 25% damage/10, 2026 NA/EMEA x Played in 2026 holds 15 of the 15 'Top 25% damage/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Top 25% damage/10, 2026 NA/EMEA x Teammate of Kai has 2 answers (needs 3)
+        Played for Gen.G Esports x 150+ OWCS maps is empty
+        Rostered at a 2026 LAN x Teammate of Kai has 2 answers (needs 3)
+        kevster fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2025 / Top 25% damage/10, 2026 NA/EMEA / Played for Extinction  x  cols Played for 1234 / Played for Sheer Cold / 125+ OWCS maps  counts [[1, 0, 27], [2, 0, 12], [0, 0, 0]]
+        Stage finalist in 2025 x Played for 1234 has 1 answers (needs 3)
+        Stage finalist in 2025 x Played for Sheer Cold is empty
+        Top 25% damage/10, 2026 NA/EMEA x Played for 1234 has 2 answers (needs 3)
+        Top 25% damage/10, 2026 NA/EMEA x Played for Sheer Cold is empty
+        Played for Extinction x Played for 1234 is empty (same family: they cannot overlap)
+        Played for Extinction x Played for Sheer Cold is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Rostered at a 2026 LAN / 125+ OWCS maps / Played for Students of the Game  x  cols Stage finalist in 2025 / Played for Team Z / Teammate of Infekted  counts [[27, 0, 12], [27, 0, 12], [4, 0, 7]]
+        Rostered at a 2026 LAN x Played for Team Z is empty
+        125+ OWCS maps x Played for Team Z is empty
+        Played for Students of the Game x Played for Team Z is empty (same family: they cannot overlap)
+        TR33 fits 6 cells (at most 5)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2025 / Teammate of Hawk / Rostered at 2025 World Finals  x  cols Rostered at an international LAN / Played for Sakura / Teammate of sugarfree  counts [[38, 0, 14], [14, 0, 9], [65, 0, 12]]
+        Stage finalist in 2025 x Rostered at an international LAN holds 38 of the 38 'Stage finalist in 2025' answers: one clue all but implies the other
+        Stage finalist in 2025 x Played for Sakura is empty
+        Teammate of Hawk x Played for Sakura is empty
+        Rostered at 2025 World Finals x Rostered at an international LAN holds 65 of the 65 'Rostered at 2025 World Finals' answers: one clue all but implies the other
+        Rostered at 2025 World Finals x Played for Sakura is empty
+        Le7 fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Played for Sheer Cold / Played for Vision Esports / Played for Sakura  x  cols Played for Rad / Teammate of Seicoe / Teammate of ZIYAD  counts [[0, 0, 0], [0, 1, 0], [3, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        Played for Sheer Cold x Played for Rad is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of Seicoe is empty
+        Played for Sheer Cold x Teammate of ZIYAD is empty
+        Played for Vision Esports x Played for Rad is empty (same family: they cannot overlap)
+        Played for Vision Esports x Teammate of Seicoe has 1 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows Teammate of sugarfree / Stage finalist in 2025 / Teammate of eisgnom  x  cols Rostered at 2025 World Finals / Teammate of Rokit / Played for Sheer Cold  counts [[12, 5, 0], [26, 5, 0], [5, 0, 1]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of sugarfree x Played for Sheer Cold is empty
+        Stage finalist in 2025 x Played for Sheer Cold is empty
+        Teammate of eisgnom x Teammate of Rokit is empty (same family: they cannot overlap)
+        Teammate of eisgnom x Played for Sheer Cold has 1 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+
+2027-01-21 Thu: 13695 candidates judged
+     10026  one player fits too many cells
+      3480  three clues shared with a puzzle of the last 21 days
+      2312  too many thin cells
+      1387  too few families
+        39  an empty cell
+        39  not fillable by 9 players
+        34  a cell under 3 answers
+        19  one clue implies the other
+        18  more than two 'Teammate of' clues
+         2  more than one 'N+ maps' clue
+    rejected: rows Teammate of Lukemino / Teammate of sugarfree / Teammate of Kellan  x  cols Played for Ataraxia / Teammate of LBBD7 / Teammate of Infekted  counts [[0, 0, 2], [1, 2, 10], [0, 1, 9]]
+        only 2 clue families (org, teammate); needs 4
+        5 'Teammate of' clues (at most 2)
+        Teammate of Lukemino x Played for Ataraxia is empty
+        Teammate of Lukemino x Teammate of LBBD7 is empty (same family: they cannot overlap)
+        Teammate of Lukemino x Teammate of Infekted has 2 answers (needs 3)
+        Teammate of sugarfree x Played for Ataraxia has 1 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows Teammate of JaeWoo / Teammate of Kellan / Played for Sheer Cold  x  cols Played in NA / Played for Extinction / Teammate of kellex  counts [[1, 0, 5], [15, 0, 0], [2, 0, 0]]
+        only 3 clue families (org, region, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of JaeWoo x Played in NA has 1 answers (needs 3)
+        Teammate of JaeWoo x Played for Extinction is empty
+        Teammate of Kellan x Played in NA holds 15 of the 15 'Teammate of Kellan' answers: one clue all but implies the other
+        Teammate of Kellan x Played for Extinction is empty
+        ... and 5 more reasons
+    rejected: rows Teammate of Hawk / Teammate of eisgnom / Played in NA  x  cols Teammate of LBBD7 / Played for Extinction / Rostered at a 2026 LAN  counts [[1, 0, 7], [1, 0, 6], [4, 15, 23]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of Hawk x Teammate of LBBD7 has 1 answers (needs 3)
+        Teammate of Hawk x Played for Extinction is empty
+        Teammate of eisgnom x Teammate of LBBD7 has 1 answers (needs 3)
+        Teammate of eisgnom x Played for Extinction is empty
+        Played in NA x Played for Extinction holds 15 of the 15 'Played for Extinction' answers: one clue all but implies the other
+        ... and 1 more reasons
+    rejected: rows Teammate of Rupal / Played for Extinction / Played for Quick Esports  x  cols Teammate of Kai / Played for ROCstars / Teammate of Seicoe  counts [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Rupal x Teammate of Kai is empty (same family: they cannot overlap)
+        Teammate of Rupal x Played for ROCstars is empty
+        Teammate of Rupal x Teammate of Seicoe is empty (same family: they cannot overlap)
+        Played for Extinction x Teammate of Kai is empty
+        ... and 6 more reasons
+    rejected: rows Teammate of LBBD7 / Teammate of eisgnom / 150+ OWCS maps  x  cols Played for ROCstars / Teammate of Rupal / Teammate of JaeWoo  counts [[1, 0, 4], [1, 0, 5], [0, 5, 6]]
+        only 3 clue families (experience, org, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of LBBD7 x Played for ROCstars has 1 answers (needs 3)
+        Teammate of LBBD7 x Teammate of Rupal is empty (same family: they cannot overlap)
+        Teammate of eisgnom x Played for ROCstars has 1 answers (needs 3)
+        Teammate of eisgnom x Teammate of Rupal is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Played for Students of the Game / Teammate of Rokit / Teammate of Rupal  x  cols Played for Sheer Cold / Rostered at a 2026 LAN / Played for 1234  counts [[0, 4, 0], [0, 4, 0], [0, 7, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Played for Students of the Game x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Played for Students of the Game x Played for 1234 is empty (same family: they cannot overlap)
+        Teammate of Rokit x Played for Sheer Cold is empty
+        Teammate of Rokit x Played for 1234 is empty
+        Teammate of Rupal x Played for Sheer Cold is empty
+        ... and 2 more reasons
+    rejected: rows 175+ OWCS maps / Teammate of Infekted / Teammate of Kai  x  cols Won a stage in 2025 / Teammate of eisgnom / Teammate of Seicoe  counts [[8, 2, 4], [7, 1, 0], [3, 2, 2]]
+        only 3 clue families (experience, stage, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        175+ OWCS maps x Teammate of eisgnom has 2 answers (needs 3)
+        Teammate of Infekted x Teammate of eisgnom has 1 answers (needs 3)
+        Teammate of Infekted x Teammate of Seicoe is empty (same family: they cannot overlap)
+        Teammate of Kai x Teammate of eisgnom has 2 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Stage grand finalist / Played in 2024 / Won a stage in 2025  x  cols Played for Rad / 175+ OWCS maps / Played for Supernova  counts [[3, 12, 0], [7, 12, 6], [0, 8, 0]]
+        Stage grand finalist x 175+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Stage grand finalist x Played for Supernova is empty
+        Played in 2024 x Played for Rad holds 7 of the 7 'Played for Rad' answers: one clue all but implies the other
+        Played in 2024 x 175+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Won a stage in 2025 x Played for Rad is empty
+        Won a stage in 2025 x Played for Supernova is empty
+        ... and 1 more reasons
+
+2027-01-22 Fri: 3130 candidates judged
+      1138  too few families
+       646  too many thin cells
+        36  not fillable by 9 players
+        35  a cell under 3 answers
+        34  an empty cell
+        21  one clue implies the other
+        15  three clues shared with a puzzle of the last 21 days
+        14  more than two 'Teammate of' clues
+        12  one player fits too many cells
+         6  more than one 'N+ maps' clue
+    rejected: rows Played for Ataraxia / Played for Supernova / Teammate of seeker  x  cols Teammate of Hawk / Teammate of Kai / Won an EMEA stage  counts [[1, 0, 1], [1, 0, 0], [9, 1, 1]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Played for Ataraxia x Teammate of Hawk has 1 answers (needs 3)
+        Played for Ataraxia x Teammate of Kai is empty
+        Played for Ataraxia x Won an EMEA stage has 1 answers (needs 3)
+        Played for Supernova x Teammate of Hawk has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Teammate of Rupal / Played for Vision Esports / Played in NA  x  cols Teammate of kellex / Played for Rad / Teammate of Kai  counts [[0, 0, 0], [0, 0, 2], [2, 7, 2]]
+        only 3 clue families (org, region, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of Rupal x Teammate of kellex is empty (same family: they cannot overlap)
+        Teammate of Rupal x Played for Rad is empty
+        Teammate of Rupal x Teammate of Kai is empty (same family: they cannot overlap)
+        Played for Vision Esports x Teammate of kellex is empty
+        ... and 6 more reasons
+    rejected: rows Played in NA / Rostered at 2025 Champions Clash / Rostered at 2025 Midseason Championship  x  cols Played for LuneX / Played in 2024 / Teammate of seeker  counts [[6, 218, 25], [0, 18, 7], [0, 36, 10]]
+        Played in NA x Played for LuneX holds 6 of the 6 'Played for LuneX' answers: one clue all but implies the other
+        Played in NA x Played in 2024 holds 218 of the 235 'Played in NA' answers: one clue all but implies the other
+        Played in NA x Teammate of seeker holds 25 of the 25 'Teammate of seeker' answers: one clue all but implies the other
+        Rostered at 2025 Champions Clash x Played for LuneX is empty
+        Rostered at 2025 Midseason Championship x Played for LuneX is empty
+        Lethal fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Played for Team Z / 150+ OWCS maps / Played for Supernova  x  cols Teammate of Kellan / Won a stage in 2025 / Played for Ataraxia  counts [[0, 0, 0], [6, 17, 1], [0, 0, 0]]
+        Played for Team Z x Teammate of Kellan is empty
+        Played for Team Z x Won a stage in 2025 is empty
+        Played for Team Z x Played for Ataraxia is empty (same family: they cannot overlap)
+        150+ OWCS maps x Played for Ataraxia has 1 answers (needs 3)
+        Played for Supernova x Teammate of Kellan is empty
+        Played for Supernova x Won a stage in 2025 is empty
+        ... and 2 more reasons
+    rejected: rows Top 25% elims/10, 2026 NA/EMEA / Teammate of Kai / Teammate of Kellan  x  cols Played for Sheer Cold / 150+ OWCS maps / Played in NA  counts [[0, 9, 1], [0, 2, 2], [0, 6, 15]]
+        Top 25% elims/10, 2026 NA/EMEA x Played for Sheer Cold is empty
+        Top 25% elims/10, 2026 NA/EMEA x Played in NA has 1 answers (needs 3)
+        Teammate of Kai x Played for Sheer Cold is empty
+        Teammate of Kai x 150+ OWCS maps has 2 answers (needs 3)
+        Teammate of Kai x Played in NA has 2 answers (needs 3)
+        Teammate of Kellan x Played for Sheer Cold is empty
+        ... and 2 more reasons
+    rejected: rows 100+ OWCS maps / Rostered at an international LAN / 75+ OWCS maps  x  cols Rostered at 2025 Champions Clash / Played for Vision Esports / Teammate of FunnyAstro  counts [[19, 1, 7], [43, 3, 11], [19, 1, 8]]
+        2 'N+ maps' clues (at most 1)
+        100+ OWCS maps x Played for Vision Esports has 1 answers (needs 3)
+        Rostered at an international LAN x Rostered at 2025 Champions Clash holds 43 of the 43 'Rostered at 2025 Champions Clash' answers: one clue all but implies the other
+        Rostered at an international LAN x Teammate of FunnyAstro holds 11 of the 12 'Teammate of FunnyAstro' answers: one clue all but implies the other
+        75+ OWCS maps x Played for Vision Esports has 1 answers (needs 3)
+        Landon fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Played in 2024 / Rostered at a 2026 LAN / Teammate of seeker  x  cols Rostered at 2024 World Finals / Played for Ataraxia / Played all 3 seasons  counts [[31, 8, 58], [28, 0, 23], [9, 1, 14]]
+        Played in 2024 x Played for Ataraxia holds 8 of the 8 'Played for Ataraxia' answers: one clue all but implies the other
+        Played in 2024 x Played all 3 seasons holds 58 of the 58 'Played all 3 seasons' answers: one clue all but implies the other
+        Rostered at a 2026 LAN x Played for Ataraxia is empty
+        Teammate of seeker x Played for Ataraxia has 1 answers (needs 3)
+        zeruhh fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Stage grand finalist / Played for Gen.G Esports / Top 25% elims/10, 2026 NA/EMEA  x  cols Played for Rad / Rostered at 2025 Champions Clash / Top 25% damage/10, 2025 NA/EMEA  counts [[3, 21, 20], [0, 1, 1], [0, 5, 7]]
+        Played for Gen.G Esports x Played for Rad is empty (same family: they cannot overlap)
+        Played for Gen.G Esports x Rostered at 2025 Champions Clash has 1 answers (needs 3)
+        Played for Gen.G Esports x Top 25% damage/10, 2025 NA/EMEA has 1 answers (needs 3)
+        Top 25% elims/10, 2026 NA/EMEA x Played for Rad is empty
+        only 7 of 9 cells can be filled with different players
+
+2027-01-23 Sat: 11732 candidates judged
+     11424  one player fits too many cells
+      1162  too many thin cells
+        36  not fillable by 9 players
+        35  an empty cell
+        31  a cell under 3 answers
+        24  one clue implies the other
+        13  too few families
+         7  more than one 'N+ maps' clue
+         4  three clues shared with a puzzle of the last 21 days
+         4  more than two 'Teammate of' clues
+    rejected: rows 175+ OWCS maps / Played for ROCstars / Rostered at a 2026 LAN  x  cols Teammate of Rupal / Played for Virtus pro / 100+ OWCS maps  counts [[3, 2, 12], [0, 0, 1], [7, 6, 27]]
+        2 'N+ maps' clues (at most 1)
+        175+ OWCS maps x Played for Virtus pro has 2 answers (needs 3)
+        175+ OWCS maps x 100+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Played for ROCstars x Teammate of Rupal is empty
+        Played for ROCstars x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for ROCstars x 100+ OWCS maps has 1 answers (needs 3)
+        ... and 1 more reasons
+    rejected: rows Won an OWCS stage / Teammate of Hawk / 175+ OWCS maps  x  cols Stage grand finalist / Won a stage in 2025 / Teammate of Kellan  counts [[44, 26, 7], [13, 5, 5], [12, 8, 4]]
+        only 3 clue families (experience, stage, teammate); needs 4
+        Won an OWCS stage x Stage grand finalist holds 44 of the 44 'Won an OWCS stage' answers: one clue all but implies the other
+        Won an OWCS stage x Won a stage in 2025 holds 26 of the 26 'Won a stage in 2025' answers: one clue all but implies the other
+        175+ OWCS maps x Stage grand finalist holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        UltraViolet fits 9 cells (at most 5)
+    rejected: rows Won a stage in 2025 / Played for Supernova / Played in 2025  x  cols Teammate of Infekted / Won an OWCS stage / Won an NA stage  counts [[7, 26, 10], [0, 0, 0], [16, 39, 15]]
+        Won a stage in 2025 x Won an OWCS stage holds 26 of the 26 'Won a stage in 2025' answers: one clue all but implies the other
+        Played for Supernova x Teammate of Infekted is empty
+        Played for Supernova x Won an OWCS stage is empty
+        Played for Supernova x Won an NA stage is empty
+        Rupal fits 6 cells (at most 5)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Won an OWCS stage / Rostered at 2024 World Finals / Played in 2024  x  cols Played for Rad / Played for Ataraxia / Played in NA  counts [[1, 1, 19], [0, 1, 18], [7, 8, 218]]
+        Won an OWCS stage x Played for Rad has 1 answers (needs 3)
+        Won an OWCS stage x Played for Ataraxia has 1 answers (needs 3)
+        Rostered at 2024 World Finals x Played for Rad is empty
+        Rostered at 2024 World Finals x Played for Ataraxia has 1 answers (needs 3)
+        Played in 2024 x Played for Rad holds 7 of the 7 'Played for Rad' answers: one clue all but implies the other
+        Played in 2024 x Played for Ataraxia holds 8 of the 8 'Played for Ataraxia' answers: one clue all but implies the other
+        ... and 2 more reasons
+    rejected: rows Played for Team Z / Stage grand finalist / 75+ OWCS maps  x  cols Played for Dhillducks / 100+ OWCS maps / Won an NA stage  counts [[0, 0, 0], [0, 44, 18], [0, 46, 15]]
+        only 3 clue families (experience, org, stage); needs 4
+        2 'N+ maps' clues (at most 1)
+        Played for Team Z x Played for Dhillducks is empty (same family: they cannot overlap)
+        Played for Team Z x 100+ OWCS maps is empty
+        Played for Team Z x Won an NA stage is empty
+        Stage grand finalist x Played for Dhillducks is empty
+        ... and 5 more reasons
+    rejected: rows Played for Sheer Cold / Played for ROCstars / Played for Dhillducks  x  cols Won an NA stage / Played for Team Liquid / Teammate of kellex  counts [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Sheer Cold x Won an NA stage is empty
+        Played for Sheer Cold x Played for Team Liquid is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of kellex is empty
+        Played for ROCstars x Won an NA stage is empty
+        Played for ROCstars x Played for Team Liquid is empty (same family: they cannot overlap)
+        ... and 5 more reasons
+    rejected: rows 75+ OWCS maps / Played in NA and EMEA / Teammate of Kai  x  cols Played for Gen.G Esports / Teammate of LBBD7 / 150+ OWCS maps  counts [[5, 11, 25], [2, 4, 3], [3, 4, 2]]
+        2 'N+ maps' clues (at most 1)
+        75+ OWCS maps x 150+ OWCS maps holds 25 of the 25 '150+ OWCS maps' answers: one clue all but implies the other
+        Played in NA and EMEA x Played for Gen.G Esports has 2 answers (needs 3)
+        Teammate of Kai x 150+ OWCS maps has 2 answers (needs 3)
+        4 cells have only 3-4 answers (at most 2)
+    rejected: rows Teammate of JaeWoo / Stage grand finalist / Played for Vision Esports  x  cols Played for Ataraxia / Played in 2024 / 75+ OWCS maps  counts [[1, 10, 12], [2, 71, 47], [0, 5, 1]]
+        Teammate of JaeWoo x Played for Ataraxia has 1 answers (needs 3)
+        Teammate of JaeWoo x 75+ OWCS maps holds 12 of the 12 'Teammate of JaeWoo' answers: one clue all but implies the other
+        Stage grand finalist x Played for Ataraxia has 2 answers (needs 3)
+        Played for Vision Esports x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Vision Esports x 75+ OWCS maps has 1 answers (needs 3)
+        Galaa fits 6 cells (at most 5)
+        ... and 1 more reasons
+
+2027-01-24 Sun: 11631 candidates judged
+     11326  one player fits too many cells
+      1126  too many thin cells
+        35  not fillable by 9 players
+        34  an empty cell
+        31  a cell under 3 answers
+        25  one clue implies the other
+        16  more than two 'Teammate of' clues
+        14  too few families
+         3  more than one 'N+ maps' clue
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows Teammate of Hawk / 25+ OWCS maps / 175+ OWCS maps  x  cols Played for Disguised / Played for 1234 / Played for Extinction  counts [[1, 0, 0], [7, 5, 11], [0, 0, 0]]
+        only 3 clue families (experience, org, teammate); needs 4
+        2 'N+ maps' clues (at most 1)
+        Teammate of Hawk x Played for Disguised has 1 answers (needs 3)
+        Teammate of Hawk x Played for 1234 is empty
+        Teammate of Hawk x Played for Extinction is empty
+        175+ OWCS maps x Played for Disguised is empty
+        ... and 3 more reasons
+    rejected: rows 100+ OWCS maps / Teammate of Kai / Stage grand finalist  x  cols Teammate of eisgnom / 25+ OWCS maps / Played for Disguised  counts [[11, 46, 3], [2, 16, 1], [11, 75, 4]]
+        2 'N+ maps' clues (at most 1)
+        100+ OWCS maps x 25+ OWCS maps holds 46 of the 46 '100+ OWCS maps' answers: one clue all but implies the other
+        Teammate of Kai x Teammate of eisgnom has 2 answers (needs 3)
+        Teammate of Kai x Played for Disguised has 1 answers (needs 3)
+        Stage grand finalist x 25+ OWCS maps holds 75 of the 80 'Stage grand finalist' answers: one clue all but implies the other
+        kevster fits 6 cells (at most 5)
+    rejected: rows Teammate of LBBD7 / NA stage finalist / Teammate of Kai  x  cols Rostered at an international LAN / 175+ OWCS maps / Teammate of Infekted  counts [[17, 3, 1], [33, 8, 19], [7, 1, 0]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of LBBD7 x Teammate of Infekted has 1 answers (needs 3)
+        Teammate of Kai x 175+ OWCS maps has 1 answers (needs 3)
+        Teammate of Kai x Teammate of Infekted is empty (same family: they cannot overlap)
+        Admiral fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Rostered at an international LAN / Teammate of LBBD7 / Teammate of zeruhh  x  cols Teammate of Kellan / Played all 3 seasons / Played for Sakura  counts [[12, 43, 2], [1, 9, 0], [5, 11, 2]]
+        3 'Teammate of' clues (at most 2)
+        Rostered at an international LAN x Played for Sakura has 2 answers (needs 3)
+        Teammate of LBBD7 x Teammate of Kellan has 1 answers (needs 3)
+        Teammate of LBBD7 x Played for Sakura is empty
+        Teammate of zeruhh x Played for Sakura has 2 answers (needs 3)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows 25+ OWCS maps / Won an EMEA stage / NA stage finalist  x  cols Played for ROCstars / Teammate of Kellan / Stage grand finalist  counts [[3, 14, 75], [1, 0, 27], [0, 14, 39]]
+        25+ OWCS maps x Teammate of Kellan holds 14 of the 15 'Teammate of Kellan' answers: one clue all but implies the other
+        25+ OWCS maps x Stage grand finalist holds 75 of the 80 'Stage grand finalist' answers: one clue all but implies the other
+        Won an EMEA stage x Played for ROCstars has 1 answers (needs 3)
+        Won an EMEA stage x Teammate of Kellan is empty
+        Won an EMEA stage x Stage grand finalist holds 27 of the 27 'Won an EMEA stage' answers: one clue all but implies the other
+        NA stage finalist x Played for ROCstars is empty
+        ... and 3 more reasons
+    rejected: rows Played for ROCstars / Teammate of JaeWoo / Played for Extinction  x  cols Teammate of sHockWave / Played for 1234 / Played in NA  counts [[0, 0, 1], [5, 0, 1], [1, 0, 15]]
+        only 3 clue families (org, region, teammate); needs 4
+        Played for ROCstars x Teammate of sHockWave is empty
+        Played for ROCstars x Played for 1234 is empty (same family: they cannot overlap)
+        Played for ROCstars x Played in NA has 1 answers (needs 3)
+        Teammate of JaeWoo x Played for 1234 is empty
+        Teammate of JaeWoo x Played in NA has 1 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows Rostered at an international LAN / Played in NA / Played for Supernova  x  cols Played for Rad / Top 25% elims/10, 2026 NA/EMEA / Teammate of zeruhh  counts [[4, 15, 22], [7, 1, 26], [0, 0, 1]]
+        Rostered at an international LAN x Top 25% elims/10, 2026 NA/EMEA holds 15 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Played in NA x Played for Rad holds 7 of the 7 'Played for Rad' answers: one clue all but implies the other
+        Played in NA x Top 25% elims/10, 2026 NA/EMEA has 1 answers (needs 3)
+        Played in NA x Teammate of zeruhh holds 26 of the 26 'Teammate of zeruhh' answers: one clue all but implies the other
+        Played for Supernova x Played for Rad is empty (same family: they cannot overlap)
+        Played for Supernova x Top 25% elims/10, 2026 NA/EMEA is empty
+        ... and 2 more reasons
+    rejected: rows Rostered at 2025 Champions Clash / Teammate of sHockWave / Played in 2024  x  cols Teammate of JaeWoo / Played in NA / Played for Extinction  counts [[4, 12, 0], [5, 4, 1], [10, 218, 14]]
+        Rostered at 2025 Champions Clash x Played for Extinction is empty
+        Teammate of sHockWave x Played for Extinction has 1 answers (needs 3)
+        Played in 2024 x Played in NA holds 218 of the 235 'Played in NA' answers: one clue all but implies the other
+        Played in 2024 x Played for Extinction holds 14 of the 15 'Played for Extinction' answers: one clue all but implies the other
+        Galaa fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+
+2027-01-25 Mon: 11623 candidates judged
+     11319  one player fits too many cells
+      1096  too many thin cells
+        34  an empty cell
+        34  not fillable by 9 players
+        26  a cell under 3 answers
+        22  one clue implies the other
+        15  too few families
+        14  more than two 'Teammate of' clues
+         2  more than one 'N+ maps' clue
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows Played in EMEA / Played in 2025 / Teammate of Kai  x  cols Top 25% elims/10, 2026 NA/EMEA / Teammate of kevster / Stage grand finalist  counts [[14, 21, 46], [14, 18, 59], [2, 13, 10]]
+        Played in EMEA x Top 25% elims/10, 2026 NA/EMEA holds 14 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Played in EMEA x Teammate of kevster holds 21 of the 21 'Teammate of kevster' answers: one clue all but implies the other
+        Played in 2025 x Top 25% elims/10, 2026 NA/EMEA holds 14 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Teammate of Kai x Top 25% elims/10, 2026 NA/EMEA has 2 answers (needs 3)
+        kellex fits 9 cells (at most 5)
+    rejected: rows Won an EMEA stage / Played for Supernova / Won an OWCS stage  x  cols Teammate of eisgnom / Teammate of Rupal / Played for LuneX  counts [[8, 0, 0], [0, 0, 0], [8, 7, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Won an EMEA stage x Teammate of Rupal is empty
+        Won an EMEA stage x Played for LuneX is empty
+        Played for Supernova x Teammate of eisgnom is empty
+        Played for Supernova x Teammate of Rupal is empty
+        Played for Supernova x Played for LuneX is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Teammate of sHockWave / 25+ OWCS maps / Teammate of FiXa  x  cols Teammate of sugarfree / NA stage finalist / Teammate of Kai  counts [[1, 2, 7], [18, 35, 16], [1, 0, 2]]
+        only 3 clue families (experience, stage, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of sHockWave x Teammate of sugarfree has 1 answers (needs 3)
+        Teammate of sHockWave x NA stage finalist has 2 answers (needs 3)
+        25+ OWCS maps x Teammate of sugarfree holds 18 of the 19 'Teammate of sugarfree' answers: one clue all but implies the other
+        Teammate of FiXa x Teammate of sugarfree has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Teammate of Rupal / Played in EMEA / Rostered at Esports World Cup 2024  x  cols Played all 3 seasons / 100+ OWCS maps / Teammate of eisgnom  counts [[5, 5, 0], [34, 29, 26], [24, 26, 9]]
+        Teammate of Rupal x Teammate of eisgnom is empty (same family: they cannot overlap)
+        Played in EMEA x Teammate of eisgnom holds 26 of the 26 'Teammate of eisgnom' answers: one clue all but implies the other
+        kevster fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Played for Supernova / Played for Sakura / Played for ROCstars  x  cols Played for Virtus pro / Played for Gen.G Esports / Played in 2025  counts [[0, 0, 7], [0, 0, 9], [0, 0, 3]]
+        only 2 clue families (org, season); needs 4
+        Played for Supernova x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for Supernova x Played for Gen.G Esports is empty (same family: they cannot overlap)
+        Played for Supernova x Played in 2025 holds 7 of the 7 'Played for Supernova' answers: one clue all but implies the other
+        Played for Sakura x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for Sakura x Played for Gen.G Esports is empty (same family: they cannot overlap)
+        ... and 4 more reasons
+    rejected: rows Played for Sakura / Teammate of FiXa / Played for NTMR  x  cols Played for Ataraxia / Teammate of JaeWoo / Teammate of Rupal  counts [[0, 0, 0], [1, 5, 0], [0, 0, 2]]
+        only 2 clue families (org, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Played for Sakura x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Sakura x Teammate of JaeWoo is empty
+        Played for Sakura x Teammate of Rupal is empty
+        Teammate of FiXa x Played for Ataraxia has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Played for Rad / 175+ OWCS maps / Stage grand finalist  x  cols Played for Team Z / Teammate of zeruhh / Teammate of Galaa  counts [[2, 2, 0], [0, 5, 4], [0, 18, 15]]
+        Played for Rad x Played for Team Z has 2 answers (needs 3)
+        Played for Rad x Teammate of zeruhh has 2 answers (needs 3)
+        Played for Rad x Teammate of Galaa is empty
+        175+ OWCS maps x Played for Team Z is empty
+        Stage grand finalist x Played for Team Z is empty
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Teammate of Infekted / 50+ OWCS maps / Stage grand finalist  x  cols Played in NA / Teammate of zeruhh / Teammate of kellex  counts [[24, 16, 1], [45, 13, 17], [41, 18, 18]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of Infekted x Played in NA holds 24 of the 24 'Teammate of Infekted' answers: one clue all but implies the other
+        Teammate of Infekted x Teammate of kellex has 1 answers (needs 3)
+        50+ OWCS maps x Teammate of kellex holds 17 of the 18 'Teammate of kellex' answers: one clue all but implies the other
+        Stage grand finalist x Teammate of kellex holds 18 of the 18 'Teammate of kellex' answers: one clue all but implies the other
+        Admiral fits 9 cells (at most 5)
+
+2027-01-26 Tue: 11551 candidates judged
+     11345  one player fits too many cells
+      1775  too many thin cells
+        37  not fillable by 9 players
+        36  an empty cell
+        33  a cell under 3 answers
+        17  one clue implies the other
+        11  too few families
+         3  more than two 'Teammate of' clues
+         2  more than one 'N+ maps' clue
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows Won a stage in 2024 / Played for Gen.G Esports / Top 25% elims/10, 2025 NA/EMEA  x  cols Won a stage in 2026 / Rostered at an international LAN / Rostered at 2025 Champions Clash  counts [[6, 20, 3], [0, 8, 1], [12, 28, 15]]
+        Won a stage in 2024 x Rostered at an international LAN holds 20 of the 22 'Won a stage in 2024' answers: one clue all but implies the other
+        Played for Gen.G Esports x Won a stage in 2026 is empty
+        Played for Gen.G Esports x Rostered at 2025 Champions Clash has 1 answers (needs 3)
+        Landon fits 6 cells (at most 5)
+        only 8 of 9 cells can be filled with different players
+    rejected: rows Played in NA / Teammate of Kellan / Played for LuneX  x  cols Teammate of sugarfree / Played for Gen.G Esports / Played for Vision Esports  counts [[19, 2, 2], [7, 0, 0], [0, 0, 0]]
+        only 3 clue families (org, region, teammate); needs 4
+        Played in NA x Teammate of sugarfree holds 19 of the 19 'Teammate of sugarfree' answers: one clue all but implies the other
+        Played in NA x Played for Gen.G Esports has 2 answers (needs 3)
+        Played in NA x Played for Vision Esports has 2 answers (needs 3)
+        Teammate of Kellan x Played for Gen.G Esports is empty
+        Teammate of Kellan x Played for Vision Esports is empty
+        ... and 4 more reasons
+    rejected: rows Played for Gen.G Esports / Played for 1234 / Teammate of ZIYAD  x  cols Teammate of Rupal / Played for Rad / Played for Extinction  counts [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+        only 2 clue families (org, teammate); needs 4
+        Played for Gen.G Esports x Teammate of Rupal is empty
+        Played for Gen.G Esports x Played for Rad is empty (same family: they cannot overlap)
+        Played for Gen.G Esports x Played for Extinction is empty (same family: they cannot overlap)
+        Played for 1234 x Teammate of Rupal is empty
+        Played for 1234 x Played for Rad is empty (same family: they cannot overlap)
+        ... and 5 more reasons
+    rejected: rows Played for Disguised / Played for ROCstars / Rostered at 2025 Champions Clash  x  cols Teammate of Kellan / Played for Extinction / Played for Virtus pro  counts [[1, 1, 0], [0, 0, 0], [5, 0, 6]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Played for Disguised x Teammate of Kellan has 1 answers (needs 3)
+        Played for Disguised x Played for Extinction has 1 answers (needs 3)
+        Played for Disguised x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for ROCstars x Teammate of Kellan is empty
+        Played for ROCstars x Played for Extinction is empty (same family: they cannot overlap)
+        ... and 3 more reasons
+    rejected: rows Played for Ataraxia / Played for Rad / Won a stage in 2026  x  cols Played for Vision Esports / Top 25% fewest deaths/10, 2025 NA/EMEA / Teammate of sugarfree  counts [[0, 1, 1], [0, 0, 2], [1, 9, 3]]
+        Played for Ataraxia x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for Ataraxia x Top 25% fewest deaths/10, 2025 NA/EMEA has 1 answers (needs 3)
+        Played for Ataraxia x Teammate of sugarfree has 1 answers (needs 3)
+        Played for Rad x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for Rad x Top 25% fewest deaths/10, 2025 NA/EMEA is empty
+        Played for Rad x Teammate of sugarfree has 2 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Won an EMEA stage / 100+ OWCS maps / Teammate of Galaa  x  cols Played for Gen.G Esports / Teammate of ZIYAD / Played for Supernova  counts [[2, 5, 0], [4, 5, 0], [3, 0, 0]]
+        Won an EMEA stage x Played for Gen.G Esports has 2 answers (needs 3)
+        Won an EMEA stage x Played for Supernova is empty
+        100+ OWCS maps x Played for Supernova is empty
+        Teammate of Galaa x Teammate of ZIYAD is empty (same family: they cannot overlap)
+        Teammate of Galaa x Played for Supernova is empty
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Teammate of seeker / Teammate of kevster / Played in NA  x  cols Played for Ataraxia / 175+ OWCS maps / Played for Sheer Cold  counts [[1, 5, 0], [1, 1, 0], [2, 8, 2]]
+        Teammate of seeker x Played for Ataraxia has 1 answers (needs 3)
+        Teammate of seeker x Played for Sheer Cold is empty
+        Teammate of kevster x Played for Ataraxia has 1 answers (needs 3)
+        Teammate of kevster x 175+ OWCS maps has 1 answers (needs 3)
+        Teammate of kevster x Played for Sheer Cold is empty
+        Played in NA x Played for Ataraxia has 2 answers (needs 3)
+        ... and 2 more reasons
+    rejected: rows Played for NTMR / Rostered at Esports World Cup 2024 / Teammate of kellex  x  cols 175+ OWCS maps / Won a stage in 2026 / Teammate of Galaa  counts [[6, 3, 3], [9, 6, 10], [4, 4, 3]]
+        shares 3 of its 6 clues with the puzzle of 2027-01-17, within 21 days (at most 2)
+        5 cells have only 3-4 answers (at most 2)
+        kevster fits 6 cells (at most 5)
+
+2027-01-27 Wed: 11594 candidates judged
+     11287  one player fits too many cells
+      1793  too many thin cells
+        41  not fillable by 9 players
+        39  an empty cell
+        37  a cell under 3 answers
+        19  one clue implies the other
+         9  too few families
+         4  more than two 'Teammate of' clues
+         1  two stat clues on one axis
+         1  three clues shared with a puzzle of the last 21 days
+         1  more than one 'N+ maps' clue
+    rejected: rows Won an EMEA stage / Played for Virtus pro / Played for 1234  x  cols Teammate of seeker / Teammate of sugarfree / Played for Extinction  counts [[1, 1, 0], [0, 1, 0], [1, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Won an EMEA stage x Teammate of seeker has 1 answers (needs 3)
+        Won an EMEA stage x Teammate of sugarfree has 1 answers (needs 3)
+        Won an EMEA stage x Played for Extinction is empty
+        Played for Virtus pro x Teammate of seeker is empty
+        Played for Virtus pro x Teammate of sugarfree has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Played for Disguised / Teammate of Rupal / Stage grand finalist  x  cols Rostered at 2025 Champions Clash / Played for Sheer Cold / Teammate of eisgnom  counts [[1, 0, 0], [2, 0, 0], [21, 1, 11]]
+        Played for Disguised x Rostered at 2025 Champions Clash has 1 answers (needs 3)
+        Played for Disguised x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Played for Disguised x Teammate of eisgnom is empty
+        Teammate of Rupal x Rostered at 2025 Champions Clash has 2 answers (needs 3)
+        Teammate of Rupal x Played for Sheer Cold is empty
+        Teammate of Rupal x Teammate of eisgnom is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Played for Sheer Cold / Played for Extinction / Stage grand finalist  x  cols Teammate of FiXa / Played for LuneX / Teammate of Galaa  counts [[0, 0, 0], [0, 2, 0], [8, 1, 15]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Sheer Cold x Teammate of FiXa is empty
+        Played for Sheer Cold x Played for LuneX is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of Galaa is empty
+        Played for Extinction x Teammate of FiXa is empty
+        Played for Extinction x Played for LuneX has 2 answers (needs 3)
+        ... and 4 more reasons
+    rejected: rows 175+ OWCS maps / Teammate of kevster / Played in 2024  x  cols Teammate of eisgnom / Teammate of Lethal / Played for LuneX  counts [[2, 5, 0], [7, 3, 0], [23, 22, 4]]
+        3 'Teammate of' clues (at most 2)
+        175+ OWCS maps x Teammate of eisgnom has 2 answers (needs 3)
+        175+ OWCS maps x Played for LuneX is empty
+        Teammate of kevster x Played for LuneX is empty
+        Played in 2024 x Teammate of Lethal holds 22 of the 22 'Teammate of Lethal' answers: one clue all but implies the other
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Teammate of Kellan / Played in 2024 / Played for Virtus pro  x  cols Played for Gen.G Esports / Played in EMEA / Won an EMEA stage  counts [[0, 1, 0], [8, 187, 23], [2, 13, 9]]
+        Teammate of Kellan x Played for Gen.G Esports is empty
+        Teammate of Kellan x Played in EMEA has 1 answers (needs 3)
+        Teammate of Kellan x Won an EMEA stage is empty
+        Played for Virtus pro x Played for Gen.G Esports has 2 answers (needs 3)
+        Played for Virtus pro x Played in EMEA holds 13 of the 13 'Played for Virtus pro' answers: one clue all but implies the other
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Rostered at 2025 Champions Clash / Played for Team Peps / Won a stage in 2024  x  cols Teammate of Quartz / Played for Extinction / Teammate of eisgnom  counts [[4, 0, 6], [0, 0, 5], [8, 0, 4]]
+        Rostered at 2025 Champions Clash x Played for Extinction is empty
+        Played for Team Peps x Teammate of Quartz is empty
+        Played for Team Peps x Played for Extinction is empty (same family: they cannot overlap)
+        Won a stage in 2024 x Played for Extinction is empty
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Teammate of sugarfree / Top 25% fewest deaths/10, 2025 NA/EMEA / Top 25% fewest deaths/10, 2026 NA/EMEA  x  cols 50+ OWCS maps / Rostered at Esports World Cup 2024 / Played for Ataraxia  counts [[15, 10, 1], [28, 15, 1], [15, 9, 0]]
+        2 stat clues among the rows (at most 1)
+        Teammate of sugarfree x Played for Ataraxia has 1 answers (needs 3)
+        Top 25% fewest deaths/10, 2025 NA/EMEA x Played for Ataraxia has 1 answers (needs 3)
+        Top 25% fewest deaths/10, 2026 NA/EMEA x 50+ OWCS maps holds 15 of the 15 'Top 25% fewest deaths/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Top 25% fewest deaths/10, 2026 NA/EMEA x Played for Ataraxia is empty
+        Admiral fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Teammate of Kellan / Played for Team Peps / Won a stage in 2024  x  cols Teammate of seeker / Teammate of Galaa / Rostered at 2026 Midseason Championship  counts [[6, 1, 9], [0, 1, 1], [2, 3, 11]]
+        3 'Teammate of' clues (at most 2)
+        Teammate of Kellan x Teammate of Galaa has 1 answers (needs 3)
+        Played for Team Peps x Teammate of seeker is empty
+        Played for Team Peps x Teammate of Galaa has 1 answers (needs 3)
+        Played for Team Peps x Rostered at 2026 Midseason Championship has 1 answers (needs 3)
+        Won a stage in 2024 x Teammate of seeker has 2 answers (needs 3)
+        ... and 2 more reasons
+
+2027-01-28 Thu: 11392 candidates judged
+     11014  one player fits too many cells
+      1772  too many thin cells
+        38  not fillable by 9 players
+        35  an empty cell
+        33  a cell under 3 answers
+        18  one clue implies the other
+        15  too few families
+         9  more than two 'Teammate of' clues
+         1  more than one 'N+ maps' clue
+    rejected: rows Top 25% elims/10, 2026 NA/EMEA / Played for Al Qadsiah / Teammate of eisgnom  x  cols Stage finalist in 2026 / Teammate of Lethal / Teammate of sugarfree  counts [[15, 0, 0], [4, 2, 1], [8, 1, 1]]
+        3 'Teammate of' clues (at most 2)
+        Top 25% elims/10, 2026 NA/EMEA x Stage finalist in 2026 holds 15 of the 15 'Top 25% elims/10, 2026 NA/EMEA' answers: one clue all but implies the other
+        Top 25% elims/10, 2026 NA/EMEA x Teammate of Lethal is empty
+        Top 25% elims/10, 2026 NA/EMEA x Teammate of sugarfree is empty
+        Played for Al Qadsiah x Teammate of Lethal has 2 answers (needs 3)
+        Played for Al Qadsiah x Teammate of sugarfree has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows 150+ OWCS maps / Played for Extinction / Played in NA  x  cols Teammate of cjay / Rostered at a 2025 LAN / Played for ROCstars  counts [[9, 24, 0], [0, 0, 0], [22, 31, 1]]
+        150+ OWCS maps x Rostered at a 2025 LAN holds 24 of the 25 '150+ OWCS maps' answers: one clue all but implies the other
+        150+ OWCS maps x Played for ROCstars is empty
+        Played for Extinction x Teammate of cjay is empty
+        Played for Extinction x Rostered at a 2025 LAN is empty
+        Played for Extinction x Played for ROCstars is empty (same family: they cannot overlap)
+        Played in NA x Teammate of cjay holds 22 of the 22 'Teammate of cjay' answers: one clue all but implies the other
+        ... and 2 more reasons
+    rejected: rows Played for Ataraxia / Played for Rad / 175+ OWCS maps  x  cols Rostered at 2026 Midseason Championship / Teammate of Hawk / Teammate of Kellan  counts [[0, 1, 0], [1, 2, 1], [12, 6, 4]]
+        Played for Ataraxia x Rostered at 2026 Midseason Championship is empty
+        Played for Ataraxia x Teammate of Hawk has 1 answers (needs 3)
+        Played for Ataraxia x Teammate of Kellan is empty
+        Played for Rad x Rostered at 2026 Midseason Championship has 1 answers (needs 3)
+        Played for Rad x Teammate of Hawk has 2 answers (needs 3)
+        Played for Rad x Teammate of Kellan has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Teammate of FiXa / Played for Extinction / Played in NA  x  cols Teammate of kellex / Played for Rad / Teammate of Hawk  counts [[3, 0, 1], [0, 1, 0], [2, 7, 16]]
+        only 3 clue families (org, region, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Teammate of FiXa x Played for Rad is empty
+        Teammate of FiXa x Teammate of Hawk has 1 answers (needs 3)
+        Played for Extinction x Teammate of kellex is empty
+        Played for Extinction x Played for Rad has 1 answers (needs 3)
+        ... and 5 more reasons
+    rejected: rows Rostered at 2025 Champions Clash / Stage finalist in 2026 / Won a stage in 2026  x  cols Played in 2024 / Teammate of seeker / Played for ROCstars  counts [[18, 7, 0], [28, 7, 1], [13, 3, 1]]
+        Rostered at 2025 Champions Clash x Played for ROCstars is empty
+        Stage finalist in 2026 x Played for ROCstars has 1 answers (needs 3)
+        Won a stage in 2026 x Played for ROCstars has 1 answers (needs 3)
+        cjay fits 6 cells (at most 5)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Played for Al Qadsiah / Won a stage in 2024 / Teammate of kellex  x  cols Played for Supernova / Played for Ataraxia / Teammate of Hawk  counts [[0, 1, 1], [0, 0, 1], [0, 0, 1]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Al Qadsiah x Played for Supernova is empty (same family: they cannot overlap)
+        Played for Al Qadsiah x Played for Ataraxia has 1 answers (needs 3)
+        Played for Al Qadsiah x Teammate of Hawk has 1 answers (needs 3)
+        Won a stage in 2024 x Played for Supernova is empty
+        Won a stage in 2024 x Played for Ataraxia is empty
+        ... and 5 more reasons
+    rejected: rows 150+ OWCS maps / EMEA stage finalist / Played in NA  x  cols Played for Ataraxia / Played for Sakura / Top 25% damage/10, 2026 NA/EMEA  counts [[1, 0, 8], [2, 0, 9], [2, 9, 6]]
+        150+ OWCS maps x Played for Ataraxia has 1 answers (needs 3)
+        150+ OWCS maps x Played for Sakura is empty
+        EMEA stage finalist x Played for Ataraxia has 2 answers (needs 3)
+        EMEA stage finalist x Played for Sakura is empty
+        Played in NA x Played for Ataraxia has 2 answers (needs 3)
+        Played in NA x Played for Sakura holds 9 of the 9 'Played for Sakura' answers: one clue all but implies the other
+        ... and 1 more reasons
+    rejected: rows Teammate of seeker / Teammate of eisgnom / Played for Sheer Cold  x  cols Teammate of Galaa / Top 25% damage/10, 2026 NA/EMEA / Teammate of Vega  counts [[5, 3, 3], [5, 2, 0], [0, 0, 0]]
+        only 3 clue families (org, stats, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of eisgnom x Top 25% damage/10, 2026 NA/EMEA has 2 answers (needs 3)
+        Teammate of eisgnom x Teammate of Vega is empty (same family: they cannot overlap)
+        Played for Sheer Cold x Teammate of Galaa is empty
+        Played for Sheer Cold x Top 25% damage/10, 2026 NA/EMEA is empty
+        ... and 2 more reasons
+
+2027-01-29 Fri: 11760 candidates judged
+     11538  one player fits too many cells
+      1574  too many thin cells
+        39  not fillable by 9 players
+        38  an empty cell
+        35  a cell under 3 answers
+        23  one clue implies the other
+        14  too few families
+         7  more than two 'Teammate of' clues
+         2  more than one 'N+ maps' clue
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows Played for Students of the Game / 175+ OWCS maps / Stage finalist in 2025  x  cols Played for Ataraxia / Rostered at a 2025 LAN / Played for SpaceStation Gaming  counts [[0, 5, 4], [0, 11, 8], [1, 38, 17]]
+        Played for Students of the Game x Played for Ataraxia is empty (same family: they cannot overlap)
+        175+ OWCS maps x Played for Ataraxia is empty
+        175+ OWCS maps x Rostered at a 2025 LAN holds 11 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Stage finalist in 2025 x Played for Ataraxia has 1 answers (needs 3)
+        Stage finalist in 2025 x Rostered at a 2025 LAN holds 38 of the 38 'Stage finalist in 2025' answers: one clue all but implies the other
+        UltraViolet fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Teammate of Rupal / Played for LuneX / Played for Rad  x  cols Played for Students of the Game / Played in 2026 / Teammate of sugarfree  counts [[2, 5, 5], [0, 6, 0], [0, 5, 2]]
+        only 3 clue families (org, season, teammate); needs 4
+        Teammate of Rupal x Played for Students of the Game has 2 answers (needs 3)
+        Played for LuneX x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for LuneX x Played in 2026 holds 6 of the 6 'Played for LuneX' answers: one clue all but implies the other
+        Played for LuneX x Teammate of sugarfree is empty
+        Played for Rad x Played for Students of the Game is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+    rejected: rows Teammate of eisgnom / 125+ OWCS maps / Played for Virtus pro  x  cols Played in 2026 / Played for Rad / Teammate of Quartz  counts [[11, 0, 2], [35, 3, 5], [10, 0, 2]]
+        Teammate of eisgnom x Played for Rad is empty
+        Teammate of eisgnom x Teammate of Quartz has 2 answers (needs 3)
+        125+ OWCS maps x Played in 2026 holds 35 of the 37 '125+ OWCS maps' answers: one clue all but implies the other
+        Played for Virtus pro x Played for Rad is empty (same family: they cannot overlap)
+        Played for Virtus pro x Teammate of Quartz has 2 answers (needs 3)
+        Seicoe fits 6 cells (at most 5)
+        ... and 1 more reasons
+    rejected: rows Played for Supernova / Teammate of Rupal / Teammate of eisgnom  x  cols Played for Dhillducks / Stage finalist in 2026 / Played for Gen.G Esports  counts [[0, 0, 0], [0, 4, 0], [0, 8, 2]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Supernova x Played for Dhillducks is empty (same family: they cannot overlap)
+        Played for Supernova x Stage finalist in 2026 is empty
+        Played for Supernova x Played for Gen.G Esports is empty (same family: they cannot overlap)
+        Teammate of Rupal x Played for Dhillducks is empty
+        Teammate of Rupal x Played for Gen.G Esports is empty
+        ... and 3 more reasons
+    rejected: rows Played for Rad / Rostered at a 2025 LAN / Played for Disguised  x  cols Teammate of sugarfree / Played for Sakura / Played for SpaceStation Gaming  counts [[2, 3, 2], [16, 0, 17], [1, 0, 1]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Played for Rad x Teammate of sugarfree has 2 answers (needs 3)
+        Played for Rad x Played for SpaceStation Gaming has 2 answers (needs 3)
+        Rostered at a 2025 LAN x Played for Sakura is empty
+        Played for Disguised x Teammate of sugarfree has 1 answers (needs 3)
+        Played for Disguised x Played for Sakura is empty (same family: they cannot overlap)
+        ... and 3 more reasons
+    rejected: rows Played for Extinction / Played for LuneX / Played for Rad  x  cols 50+ OWCS maps / Played for Gen.G Esports / Teammate of FiXa  counts [[9, 0, 0], [5, 0, 0], [7, 0, 0]]
+        only 3 clue families (experience, org, teammate); needs 4
+        Played for Extinction x Played for Gen.G Esports is empty (same family: they cannot overlap)
+        Played for Extinction x Teammate of FiXa is empty
+        Played for LuneX x Played for Gen.G Esports is empty (same family: they cannot overlap)
+        Played for LuneX x Teammate of FiXa is empty
+        Played for Rad x 50+ OWCS maps holds 7 of the 7 'Played for Rad' answers: one clue all but implies the other
+        ... and 3 more reasons
+    rejected: rows Played for Students of the Game / Stage finalist in 2025 / Teammate of seeker  x  cols Played for Virtus pro / Played for SpaceStation Gaming / Teammate of Quartz  counts [[0, 4, 0], [7, 17, 11], [0, 10, 3]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Students of the Game x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for Students of the Game x Teammate of Quartz is empty
+        Teammate of seeker x Played for Virtus pro is empty
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Stage finalist in 2026 / Played for Disguised / Played for 1234  x  cols Teammate of seeker / Played for Virtus pro / Teammate of eisgnom  counts [[7, 6, 8], [2, 0, 0], [1, 1, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Disguised x Teammate of seeker has 2 answers (needs 3)
+        Played for Disguised x Played for Virtus pro is empty (same family: they cannot overlap)
+        Played for Disguised x Teammate of eisgnom is empty
+        Played for 1234 x Teammate of seeker has 1 answers (needs 3)
+        Played for 1234 x Played for Virtus pro has 1 answers (needs 3)
+        ... and 2 more reasons
+
+2027-01-30 Sat: 10890 candidates judged
+     10667  one player fits too many cells
+      1630  too many thin cells
+        34  an empty cell
+        34  not fillable by 9 players
+        28  a cell under 3 answers
+        19  too few families
+        13  more than two 'Teammate of' clues
+        10  one clue implies the other
+         1  two stat clues on one axis
+         1  more than one 'N+ maps' clue
+    rejected: rows Played in 2024 / Teammate of Kellan / Teammate of Hawk  x  cols Played for Supernova / Rostered at 2026 Midseason Championship / Played for Virtus pro  counts [[6, 33, 11], [0, 9, 0], [1, 7, 1]]
+        Teammate of Kellan x Played for Supernova is empty
+        Teammate of Kellan x Played for Virtus pro is empty
+        Teammate of Hawk x Played for Supernova has 1 answers (needs 3)
+        Teammate of Hawk x Played for Virtus pro has 1 answers (needs 3)
+        only 7 of 9 cells can be filled with different players
+    rejected: rows Rostered at 2025 Midseason Championship / Played for Sakura / Rostered at 2025 World Finals  x  cols 50+ OWCS maps / Played for LuneX / Top 25% fewest deaths/10, 2025 NA/EMEA  counts [[33, 0, 15], [6, 4, 0], [31, 0, 14]]
+        Rostered at 2025 Midseason Championship x Played for LuneX is empty
+        Played for Sakura x Top 25% fewest deaths/10, 2025 NA/EMEA is empty
+        Rostered at 2025 World Finals x Played for LuneX is empty
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Played for ROCstars / Played for LuneX / Played for Ataraxia  x  cols Played for Vision Esports / Stage finalist in 2025 / Teammate of eisgnom  counts [[2, 1, 1], [0, 0, 0], [0, 1, 1]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for ROCstars x Played for Vision Esports has 2 answers (needs 3)
+        Played for ROCstars x Stage finalist in 2025 has 1 answers (needs 3)
+        Played for ROCstars x Teammate of eisgnom has 1 answers (needs 3)
+        Played for LuneX x Played for Vision Esports is empty (same family: they cannot overlap)
+        Played for LuneX x Stage finalist in 2025 is empty
+        ... and 5 more reasons
+    rejected: rows Teammate of Rupal / Teammate of JaeWoo / Played in EMEA  x  cols Teammate of Lethal / Played for Disguised / Teammate of Quartz  counts [[3, 0, 0], [1, 0, 5], [6, 3, 17]]
+        only 3 clue families (org, region, teammate); needs 4
+        4 'Teammate of' clues (at most 2)
+        Teammate of Rupal x Played for Disguised is empty
+        Teammate of Rupal x Teammate of Quartz is empty (same family: they cannot overlap)
+        Teammate of JaeWoo x Teammate of Lethal has 1 answers (needs 3)
+        Teammate of JaeWoo x Played for Disguised is empty
+        ... and 2 more reasons
+    rejected: rows Teammate of JaeWoo / Teammate of Hawk / Played for Extinction  x  cols Played for Disguised / Played for LuneX / Rostered at 2026 Midseason Championship  counts [[0, 0, 8], [1, 0, 7], [1, 2, 0]]
+        only 3 clue families (lan, org, teammate); needs 4
+        Teammate of JaeWoo x Played for Disguised is empty
+        Teammate of JaeWoo x Played for LuneX is empty
+        Teammate of Hawk x Played for Disguised has 1 answers (needs 3)
+        Teammate of Hawk x Played for LuneX is empty
+        Played for Extinction x Played for Disguised has 1 answers (needs 3)
+        ... and 3 more reasons
+    rejected: rows Top 25% fewest deaths/10, 2025 NA/EMEA / Played for Extinction / Teammate of Quartz  x  cols Teammate of Simple / Played for Students of the Game / Teammate of Vega  counts [[4, 2, 5], [0, 0, 0], [6, 0, 0]]
+        only 3 clue families (org, stats, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Top 25% fewest deaths/10, 2025 NA/EMEA x Played for Students of the Game has 2 answers (needs 3)
+        Played for Extinction x Teammate of Simple is empty
+        Played for Extinction x Played for Students of the Game is empty (same family: they cannot overlap)
+        Played for Extinction x Teammate of Vega is empty
+        ... and 3 more reasons
+    rejected: rows Teammate of Kellan / Stage finalist in 2026 / Played for Supernova  x  cols Played in 2026 / Played for Ataraxia / Rostered at 2025 Midseason Championship  counts [[9, 0, 6], [36, 0, 20], [3, 0, 0]]
+        Teammate of Kellan x Played for Ataraxia is empty
+        Stage finalist in 2026 x Played in 2026 holds 36 of the 36 'Stage finalist in 2026' answers: one clue all but implies the other
+        Stage finalist in 2026 x Played for Ataraxia is empty
+        Played for Supernova x Played for Ataraxia is empty (same family: they cannot overlap)
+        Played for Supernova x Rostered at 2025 Midseason Championship is empty
+        only 5 of 9 cells can be filled with different players
+    rejected: rows Played for Virtus pro / Played for LuneX / Played for Supernova  x  cols Teammate of eisgnom / Played for SpaceStation Gaming / Won a stage in 2026  counts [[8, 3, 6], [0, 0, 0], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for LuneX x Teammate of eisgnom is empty
+        Played for LuneX x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        Played for LuneX x Won a stage in 2026 is empty
+        Played for Supernova x Teammate of eisgnom is empty
+        Played for Supernova x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        ... and 2 more reasons
+
+2027-01-31 Sun: 10817 candidates judged
+     10534  one player fits too many cells
+      1768  too many thin cells
+        38  not fillable by 9 players
+        37  a cell under 3 answers
+        37  an empty cell
+        15  too few families
+        14  one clue implies the other
+         6  more than two 'Teammate of' clues
+         1  more than one 'N+ maps' clue
+         1  three clues shared with a puzzle of the last 21 days
+    rejected: rows 175+ OWCS maps / Played for Ataraxia / Teammate of sugarfree  x  cols Played in EMEA / 50+ OWCS maps / Rostered at 2024 World Finals  counts [[6, 12, 10], [8, 1, 1], [4, 15, 12]]
+        2 'N+ maps' clues (at most 1)
+        175+ OWCS maps x 50+ OWCS maps holds 12 of the 12 '175+ OWCS maps' answers: one clue all but implies the other
+        Played for Ataraxia x Played in EMEA holds 8 of the 8 'Played for Ataraxia' answers: one clue all but implies the other
+        Played for Ataraxia x 50+ OWCS maps has 1 answers (needs 3)
+        Played for Ataraxia x Rostered at 2024 World Finals has 1 answers (needs 3)
+        Admiral fits 6 cells (at most 5)
+    rejected: rows Played for 1234 / Teammate of sugarfree / Won an EMEA stage  x  cols 50+ OWCS maps / Teammate of FiXa / Played for Quick Esports  counts [[5, 0, 0], [15, 1, 0], [25, 8, 0]]
+        Played for 1234 x Teammate of FiXa is empty
+        Played for 1234 x Played for Quick Esports is empty (same family: they cannot overlap)
+        Teammate of sugarfree x Teammate of FiXa has 1 answers (needs 3)
+        Teammate of sugarfree x Played for Quick Esports is empty
+        Won an EMEA stage x 50+ OWCS maps holds 25 of the 27 'Won an EMEA stage' answers: one clue all but implies the other
+        Won an EMEA stage x Teammate of FiXa holds 8 of the 8 'Teammate of FiXa' answers: one clue all but implies the other
+        ... and 2 more reasons
+    rejected: rows Played for Ataraxia / Teammate of Vega / Won a stage in 2024  x  cols Played for Sheer Cold / Played for Rad / Teammate of zeruhh  counts [[0, 0, 1], [0, 0, 10], [0, 0, 3]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Ataraxia x Played for Sheer Cold is empty (same family: they cannot overlap)
+        Played for Ataraxia x Played for Rad is empty (same family: they cannot overlap)
+        Played for Ataraxia x Teammate of zeruhh has 1 answers (needs 3)
+        Teammate of Vega x Played for Sheer Cold is empty
+        Teammate of Vega x Played for Rad is empty
+        ... and 3 more reasons
+    rejected: rows Played for Vision Esports / Played for ROCstars / Played for Dhillducks  x  cols Teammate of Le7 / Played for Team Liquid / Stage finalist in 2025  counts [[1, 0, 1], [1, 0, 1], [0, 0, 0]]
+        only 3 clue families (org, stage, teammate); needs 4
+        Played for Vision Esports x Teammate of Le7 has 1 answers (needs 3)
+        Played for Vision Esports x Played for Team Liquid is empty (same family: they cannot overlap)
+        Played for Vision Esports x Stage finalist in 2025 has 1 answers (needs 3)
+        Played for ROCstars x Teammate of Le7 has 1 answers (needs 3)
+        Played for ROCstars x Played for Team Liquid is empty (same family: they cannot overlap)
+        ... and 5 more reasons
+    rejected: rows Teammate of JaeWoo / Teammate of Kellan / Played for Supernova  x  cols Played for SpaceStation Gaming / Played for Extinction / Played for Rad  counts [[3, 0, 0], [8, 0, 1], [0, 2, 0]]
+        only 2 clue families (org, teammate); needs 4
+        Teammate of JaeWoo x Played for Extinction is empty
+        Teammate of JaeWoo x Played for Rad is empty
+        Teammate of Kellan x Played for Extinction is empty
+        Teammate of Kellan x Played for Rad has 1 answers (needs 3)
+        Played for Supernova x Played for SpaceStation Gaming is empty (same family: they cannot overlap)
+        ... and 3 more reasons
+    rejected: rows Played for Vision Esports / Played for Rad / Played for Team Liquid  x  cols Played in 2026 / Won a stage in 2024 / Teammate of sugarfree  counts [[4, 0, 0], [5, 0, 2], [9, 2, 5]]
+        Played for Vision Esports x Won a stage in 2024 is empty
+        Played for Vision Esports x Teammate of sugarfree is empty
+        Played for Rad x Won a stage in 2024 is empty
+        Played for Rad x Teammate of sugarfree has 2 answers (needs 3)
+        Played for Team Liquid x Won a stage in 2024 has 2 answers (needs 3)
+        only 6 of 9 cells can be filled with different players
+    rejected: rows Won an EMEA stage / Teammate of Quartz / Played for Team Liquid  x  cols Teammate of Vega / Played for Ataraxia / Teammate of Rupal  counts [[0, 1, 0], [0, 1, 0], [11, 0, 6]]
+        only 3 clue families (org, stage, teammate); needs 4
+        3 'Teammate of' clues (at most 2)
+        Won an EMEA stage x Teammate of Vega is empty
+        Won an EMEA stage x Played for Ataraxia has 1 answers (needs 3)
+        Won an EMEA stage x Teammate of Rupal is empty
+        Teammate of Quartz x Teammate of Vega is empty (same family: they cannot overlap)
+        ... and 5 more reasons
+    rejected: rows Played for Quick Esports / Played for Vision Esports / Played for Disguised  x  cols 150+ OWCS maps / Played in 2026 / Rostered at 2026 Midseason Championship  counts [[0, 2, 0], [0, 4, 2], [2, 8, 0]]
+        Played for Quick Esports x 150+ OWCS maps is empty
+        Played for Quick Esports x Played in 2026 has 2 answers (needs 3)
+        Played for Quick Esports x Rostered at 2026 Midseason Championship is empty
+        Played for Vision Esports x 150+ OWCS maps is empty
+        Played for Vision Esports x Rostered at 2026 Midseason Championship has 2 answers (needs 3)
+        Played for Disguised x 150+ OWCS maps has 2 answers (needs 3)
+        ... and 3 more reasons

@@ -7,15 +7,18 @@ import { pathToRoute } from "../src/router.js";
 import {
   applyGuess,
   cellOf,
+  comparisonLines,
   guessesLeft,
   isOver,
   loadGame,
   loadStats,
   newGame,
+  newGameId,
   recordFinish,
   saveGame,
   score,
   shareText,
+  tierSummary,
 } from "../src/grid/game.js";
 import { SUGGESTIONS, mockFetch, ok, fail } from "./fixtures.js";
 
@@ -485,5 +488,118 @@ describe("a beta puzzle after the change", () => {
     expect(board.className).not.toContain("grid-board--wide");
     await userEvent.click(screen.getByTestId("head-col1"));
     expect(screen.getByTestId("grid-info")).toHaveTextContent("10+ maps in the role in the 2025 season");
+  });
+});
+
+// The shape POST /api/grid/{number}/result returns.
+const RESULT = {
+  puzzle: 4,
+  score: 1,
+  board_rarity: 43,
+  answers: [{ cell: 0, rarity: { tier: "Rare", points: 43 } }],
+  comparison: { finished: 341, recorded: true, rarer_than: 82, scored_higher_than: 40 },
+};
+const rareHawk = ({ body }) =>
+  ok(verdict(body.cell, HAWK, "correct", { explanation: "41 Tank maps in 2026", link: null, rarity: { tier: "Rare", points: 43 } }));
+const endGame = () => userEvent.click(screen.getByRole("button", { name: /end game/i }));
+
+describe("rarity and comparison: the rules", () => {
+  it("makes a new valid random id for every game", () => {
+    const ids = Array.from({ length: 50 }, newGameId);
+    expect(new Set(ids).size).toBe(50);
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  });
+
+  it("sums a board up by tier, rarest first, and skips a player with no rating", () => {
+    const answers = ["Common", "Epic", "Common", "Rare"].map((tier) => ({ rarity: { tier, points: 1 } }));
+    expect(tierSummary([...answers, { rarity: null }])).toBe("1 Epic · 1 Rare · 2 Common");
+    expect(tierSummary([])).toBe("");
+  });
+
+  it("words the comparison, whoever else has finished", () => {
+    const lines = (over, today = true) => comparisonLines({ ...RESULT.comparison, ...over }, today);
+    expect(lines({})).toEqual(["Rarer board than 82% of players today", "Higher score than 40% of players today", "341 players finished today"]);
+    expect(lines({ rarer_than: 100 }, false)).toEqual(["The rarest board so far", "Higher score than 40% of players", "341 players finished"]);
+    expect(lines({ finished: 1, rarer_than: null, scored_higher_than: null })).toEqual(["You are the first to finish today"]);
+    // ended without a guess: not counted, so the one finisher is somebody else
+    expect(lines({ finished: 1, recorded: false, rarer_than: null, scored_higher_than: null })).toEqual(["1 player finished today"]);
+    expect(lines({ finished: 0, recorded: false })).toEqual([]);
+    expect(comparisonLines(null, true)).toEqual([]);
+  });
+});
+
+describe("rarity and comparison: the page", () => {
+  it("shows the tier on a correct cell at once, and sends no result before the end", async () => {
+    const { fetchMock } = mountGrid("/grid", [[/\/guess$/, rareHawk]]);
+    await guess(0, "haw", "Hawk");
+    await waitFor(() => expect(within(screen.getByTestId("cell-0")).getByTestId("grid-rarity")).toHaveTextContent(/^Rare$/));
+    expect(screen.getByTestId("grid-yours")).toHaveTextContent("Rare +43");
+    expect(fetchMock.calls.some((call) => call.url.includes("/result"))).toBe(false);
+  });
+
+  it("ends with the board's rarity and how it compares, and sends only the board", async () => {
+    const { fetchMock } = mountGrid("/grid", [[/\/guess$/, rareHawk], [/\/4\/result$/, ok(RESULT)]]);
+    await guess(0, "haw", "Hawk");
+    await screen.findByTestId("grid-yours");
+    await endGame();
+    const box = await screen.findByTestId("grid-board-rarity");
+    expect(box).toHaveTextContent("Board rarity 43");
+    expect(box).toHaveTextContent("1 Rare");
+    expect(screen.getByTestId("grid-comparison")).toHaveTextContent("Rarer board than 82% of players today");
+    expect(screen.getByTestId("grid-comparison")).toHaveTextContent("341 players finished today");
+    const sent = fetchMock.calls.filter((call) => call.url.includes("/result"));
+    expect(sent).toHaveLength(1);
+    expect(sent[0].body).toEqual({ game_id: loadGame(4).gameId, guesses_used: 1, filled: [{ cell: 0, player_id: HAWK.id }] });
+    // the score and the share text are what they were
+    expect(screen.getByTestId("grid-end")).toHaveTextContent("1/9");
+    expect(screen.getByTestId("grid-share-text").textContent).not.toMatch(/rar/i);
+  });
+
+  it("sends the same game id after a reload", async () => {
+    saveGame(4, { ...newGame(), over: true, used: 2, gameId: "0b7e2c1a-7d1f-4c55-9f0e-1d2c3b4a5968" });
+    const { fetchMock } = mountGrid("/grid", [[/\/4\/result$/, ok({ ...RESULT, score: 0, board_rarity: 0, answers: [] })]]);
+    await screen.findByTestId("grid-board-rarity");
+    expect(fetchMock.calls.find((call) => call.url.includes("/result")).body.game_id).toBe("0b7e2c1a-7d1f-4c55-9f0e-1d2c3b4a5968");
+  });
+
+  it("gives a game saved before rarity existed its tiers from the result", async () => {
+    saveGame(4, { ...newGame(), over: true, used: 1, filled: { 0: { id: HAWK.id, name: "Hawk", explanation: "x" } } });
+    mountGrid("/grid", [[/\/4\/result$/, ok(RESULT)]]);
+    await waitFor(() => expect(within(screen.getByTestId("cell-0")).getByTestId("grid-rarity")).toHaveTextContent("Rare"));
+  });
+
+  it("still ends with the score when the result cannot be sent or compared", async () => {
+    saveGame(4, { ...newGame(), over: true, used: 1 });
+    const first = mountGrid("/grid", [[/\/4\/result$/, fail(503, "busy")]]);
+    expect(await screen.findByTestId("grid-end")).toHaveTextContent("0/9");
+    expect(screen.queryByTestId("grid-board-rarity")).not.toBeInTheDocument();
+    first.unmount();
+    mountGrid("/grid", [[/\/4\/result$/, ok({ ...RESULT, comparison: null })]]);
+    expect(await screen.findByTestId("grid-board-rarity")).toHaveTextContent("Board rarity 43");
+    expect(screen.queryByTestId("grid-comparison")).not.toBeInTheDocument();
+  });
+
+  it("tries once more when the service was too busy to take the result", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      saveGame(4, { ...newGame(), over: true, used: 1 });
+      let tries = 0;
+      const { fetchMock } = mountGrid("/grid", [[/\/4\/result$/, () => ((tries += 1) === 1 ? fail(429, "slow down") : ok(RESULT))]]);
+      await screen.findByTestId("grid-end");
+      await waitFor(() => expect(tries).toBe(1));
+      await vi.advanceTimersByTimeAsync(4100);
+      expect(await screen.findByTestId("grid-comparison")).toHaveTextContent("82%");
+      const ids = fetchMock.calls.filter((call) => call.url.includes("/result")).map((call) => call.body.game_id);
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("says what is kept about a finished game", async () => {
+    mountGrid();
+    expect(await screen.findByText(/kept anonymously to compare boards/)).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing about you is sent/)).not.toBeInTheDocument();
   });
 });

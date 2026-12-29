@@ -1,4 +1,4 @@
-"""The published Grid puzzles and the player index, read from two JSON files. No database, no state.
+"""The published Grid puzzles, the player index and the rarity scores, read from three JSON files. No database, no state.
 
 `scope/grid_puzzles.json` and `scope/grid_players.json` are written by `scripts/grid/generate_puzzles.py`. This
 module only reads them: which puzzle is today's, whether a guess is right, a few example answers once a game is
@@ -10,6 +10,9 @@ Two puzzle formats live in the file. A beta puzzle (no `format`) is role x colum
 its can't-verify lists are per column. A mixed-clue puzzle (`"format": 2`) carries, per clue, a definition and the
 sentence for a guess it cannot check, and per cell every answer's reason and which clue cannot judge each
 unverifiable player. Both are served through the same routes.
+
+`scope/grid_rarity.json` (written by `scripts/grid/build_rarity.py`) gives each NA and EMEA player a rarity tier. It is
+shown beside an answer and never decides one: without the file, or for a player it leaves out, the rarity is null.
 """
 
 from __future__ import annotations
@@ -24,11 +27,13 @@ from typing import Any, Optional
 from urllib.parse import quote
 
 from ..resolve import fold
+from .rarity import board_rarity
 
 # Relative to the working directory, like every other reviewed file in scope/ (heroes.py, aliases.py): the
 # repository root in development, the image's WORKDIR in production, which copies scope/ beside the package.
 PUZZLES_PATH = Path("scope") / "grid_puzzles.json"
 PLAYERS_PATH = Path("scope") / "grid_players.json"
+RARITY_PATH = Path("scope") / "grid_rarity.json"
 
 REVEAL_PER_CELL = 5
 SEARCH_LIMIT = 8
@@ -55,7 +60,7 @@ class UnknownPuzzle(LookupError):
 
 
 class BadGuess(ValueError):
-    """The guess names a cell or a player that does not exist."""
+    """The guess names a cell or a player that does not exist, or a finished board is not one the puzzle allows."""
 
 
 def utc_date(now: datetime) -> date:
@@ -92,15 +97,18 @@ class Player:
 
 
 class GridStore:
-    """Loads the two files on first use and again whenever either changes on disk."""
+    """Loads the three files on first use and again whenever one changes on disk."""
 
-    def __init__(self, puzzles_path: Path | str | None = None, players_path: Path | str | None = None):
+    def __init__(self, puzzles_path: Path | str | None = None, players_path: Path | str | None = None,
+                 rarity_path: Path | str | None = None):
         self.puzzles_path = Path(puzzles_path if puzzles_path is not None else PUZZLES_PATH)
         self.players_path = Path(players_path if players_path is not None else PLAYERS_PATH)
+        self.rarity_path = Path(rarity_path if rarity_path is not None else RARITY_PATH)
         self._lock = threading.Lock()
         self._stamp: Optional[tuple] = None
         self._puzzles: dict[int, dict[str, Any]] = {}
         self._players: dict[str, Player] = {}
+        self._rarity: dict[str, dict[str, Any]] = {}        # player id -> {tier, points}
         self._search: list[tuple[str, str, Player]] = []    # (match key, the name as written, player)
 
     # ---- loading ------------------------------------------------------------------------------------------------
@@ -113,7 +121,7 @@ class GridStore:
             return None
 
     def _load(self) -> None:
-        stamp = (self._mtime(self.puzzles_path), self._mtime(self.players_path))
+        stamp = (self._mtime(self.puzzles_path), self._mtime(self.players_path), self._mtime(self.rarity_path))
         if stamp == self._stamp:
             return
         with self._lock:
@@ -126,11 +134,16 @@ class GridStore:
                 for p in json.loads(self.players_path.read_text(encoding="utf-8"))["players"]:
                     players[p["id"]] = Player(p["id"], p["name"], tuple(p.get("names") or ()), p.get("team") or "",
                                               tuple(p.get("seasons") or ()))
+            rarity: dict[str, dict[str, Any]] = {}
+            if stamp[2] is not None:
+                for p in json.loads(self.rarity_path.read_text(encoding="utf-8"))["players"]:
+                    rarity[p["id"]] = {"tier": p["tier"], "points": p["points"]}
             search = []
             for player in players.values():
                 for name in dict.fromkeys((player.name, *player.names)):
                     search.append((_key(name), name, player))
-            self._puzzles, self._players, self._search, self._stamp = puzzles, players, search, stamp
+            self._puzzles, self._players, self._rarity = puzzles, players, rarity
+            self._search, self._stamp = search, stamp
 
     # ---- puzzles ------------------------------------------------------------------------------------------------
 
@@ -189,6 +202,11 @@ class GridStore:
         self._load()
         return self._players.get(player_id)
 
+    def rarity(self, player_id: str) -> Optional[dict[str, Any]]:
+        """{tier, points} for a rated player; None for one known only from outside NA and EMEA."""
+        self._load()
+        return self._rarity.get(player_id)
+
     def guess(self, number: int, cell: int, player_id: str, now: datetime) -> dict[str, Any]:
         """correct | wrong | cannot_verify for one player in one cell. Reveals nothing beyond that player."""
         puzzle = self.get(number, now)
@@ -204,7 +222,7 @@ class GridStore:
             # the reason and the can't-verify sentence are the clue's own, written when the puzzle was generated
             if answer is not None:
                 return {**out, "result": "correct", "uses_guess": True, "explanation": answer["why"],
-                        "link": muse_link(player_id)}
+                        "link": muse_link(player_id), "rarity": self.rarity(player_id)}
             side = puzzle["cells"][cell].get("unverifiable", {}).get(player_id)
             if side is not None:
                 clue = puzzle["rows"][row] if side == "row" else puzzle["cols"][col]
@@ -216,13 +234,30 @@ class GridStore:
             reason = puzzle["cols"][col]["explain"].format(maps=answer["maps"], role=role)
             source = "FACEIT map stats and series line-ups" if puzzle["cols"][col]["key"] == "all3" else "FACEIT map stats"
             return {**out, "result": "correct", "uses_guess": True, "maps": answer["maps"],
-                    "explanation": f"{reason} ({source})", "link": muse_link(player_id)}
+                    "explanation": f"{reason} ({source})", "link": muse_link(player_id),
+                    "rarity": self.rarity(player_id)}
         if player_id in puzzle["unverifiable"][col]:
             where = puzzle["cols"][col]["label"]
             return {**out, "result": "cannot_verify", "uses_guess": False,
                     "explanation": f"There is no role data for {player.name} in this column ({where}), so the guess "
                                    "can't be checked. It didn't use a guess."}
         return {**out, "result": "wrong", "uses_guess": True}
+
+    def finish(self, number: int, filled: dict[int, str], guesses_used: int, now: datetime) -> dict[str, Any]:
+        """A finished board's score and rarity, worked out here from its answers. The puzzle's own rules are checked
+        again, so a board the game could not have produced is refused rather than compared with real ones."""
+        puzzle = self.get(number, now)
+        if not len(filled) <= guesses_used <= puzzle["rules"]["guesses"]:
+            raise BadGuess("the guesses used do not fit the board")
+        if len(set(filled.values())) != len(filled):
+            raise BadGuess("a player can fill only one cell")
+        answers = []
+        for cell, player_id in sorted(filled.items()):
+            if player_id not in puzzle["cells"][cell]["answers"]:
+                raise BadGuess(f"cell {cell} does not hold a correct answer")
+            answers.append({"cell": cell, "rarity": self.rarity(player_id)})
+        points = [a["rarity"]["points"] if a["rarity"] else None for a in answers]
+        return {"puzzle": number, "score": len(answers), "board_rarity": board_rarity(points), "answers": answers}
 
     def reveal(self, number: int, now: datetime) -> dict[str, Any]:
         """A few example answers per cell, for the end screen, and how many answers each cell had. Never the full set.
