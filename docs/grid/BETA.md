@@ -6,6 +6,13 @@ nothing to the database, and stores nothing about visitors. Background: [AUDIT.m
 
 Player rarity and comparison came later and do store finished games, anonymously: [RARITY.md](RARITY.md) (2026-12-29).
 
+## January 2027 puzzles (2026-12-29)
+
+Puzzles 46 to 76 cover 2027-01-01 to 2027-01-31, made with `generate_puzzles.py --start-date 2027-01-01 --days 31` and no
+rule changed. 14 Medium, 10 Hard, 7 Easy; only #63 missed its target (Easy wanted, Medium made). No two puzzles within 21
+days share more than 2 clues. Run output: `runs/generate_2027-01-01_31d_seed20270101.txt`. **The last puzzle is for
+2027-01-31:** generate February before then, and run `build_rarity.py` after it.
+
 ## Tester fixes (2026-12-03)
 
 The latest state. Where a later section disagrees, this one is right.

@@ -22,11 +22,11 @@ How little known a player is, from stored results and old Liquipedia rosters. Ho
   Uncommon 25%, Rare 25%, Epic 20%, Legendary 10% (owner, 2026-12-29). Half of a player's weight is one per player and
   half is one per cell they fit (`tier_spot_weight`, 0.5). By player alone, two thirds of correct answers were Common; by
   cell alone, only 9 players were. Players who fit no cell get a tier from the same cutoffs; ties are never split.
-  On 2026-12-29: Common from 86.3, Uncommon 76.0, Rare 56.3, Epic 33.1.
+  With puzzles #1 to #76: Common from 86.3, Uncommon 75.3, Rare 52.4, Epic 32.0.
 - **Overrides** (`tier_overrides`) set a tier by hand after scoring: Kellan Uncommon, xomba Epic. The score, the points and
   the cutoffs do not change; `scored_tier` in `scope/grid_rarity.json` keeps the tier the score gave.
 - **Only players with a series in NA or EMEA are rated** (owner, 2026-12-29); most Korean and Chinese players are known only
-  from international events and have no tier yet. Every answer in the 45 published puzzles is rated.
+  from international events and have no tier yet. Every answer in puzzles #1 to #76 is rated.
 
 To change it, edit `scope/grid_rarity_config.json` (weights, team lists, tier percentiles, blend, overrides), then:
 
