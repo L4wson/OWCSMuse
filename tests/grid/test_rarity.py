@@ -23,7 +23,9 @@ sys.path.insert(0, str(REPO / "scripts" / "grid"))
 import build_rarity as br  # noqa: E402
 from data import Appearance, Championship, MapRow, Placement, Warehouse  # noqa: E402
 
-from owcsmuse.grid.rarity import TIERS, board_rarity, check_cutoffs, percent_beaten, rarity_points, tier_for  # noqa: E402
+from owcsmuse.grid.rarity import (  # noqa: E402
+    TIERS, board_rarity, check_cutoffs, cutoffs_from_shares, percent_beaten, rarity_points, tier_for,
+)
 
 CONFIG = json.loads(br.CONFIG_PATH.read_text(encoding="utf-8"))
 CUTOFFS = {"Common": 85, "Uncommon": 70, "Rare": 50, "Epic": 30}
@@ -40,7 +42,7 @@ def config(**changes) -> dict:
         "team_values": {"notable": 1.0, "main": 0.5, "open": 0.0},
         "full_marks": {"team_series": 10, "result_points": 16, "series": 100, "maps": 400, "stages": 16, "seasons": 4},
         "result_points": {"lan_title": 8, "lan_top4": 4, "lan": 2, "stage_title": 3, "stage_final": 2, "playoffs": 1},
-        "tier_cutoffs": CUTOFFS,
+        "tier_percentiles": {"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 20, "Legendary": 10},
         "partner_teams": [{"org_key": "partner", "name": "Partner"}], "big_orgs": [{"org_key": "big", "name": "Big"}],
         "academy_teams": [{"org_key": "academy", "name": "Academy"}], **changes,
     }
@@ -81,7 +83,8 @@ def test_a_config_that_would_score_quietly_wrong_is_refused():
         config(result_points={"lan_title": 5}),
         config(team_values={"partner": 1}),
         config(full_marks={"series": 0}),
-        config(tier_cutoffs={"Common": 50, "Uncommon": 70, "Rare": 30, "Epic": 10}),
+        config(tier_percentiles={"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 20, "Legendary": 20}),
+        config(tier_percentiles={"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 30}),
     ):
         with pytest.raises(ValueError):
             br.check_config(broken)
@@ -158,10 +161,27 @@ def test_international_places_come_from_prize_pools_or_a_proven_final():
 
 
 def test_the_table_is_best_known_first_with_the_tier_and_points_of_the_score():
-    records = {"a": br.Record(), "b": br.Record(Counter(notable=10), 100, 400, 16, 4, Counter(lan_title=2))}
-    rows = br.rarity_table(records, {"a": "Anon"}, config())
-    assert [(r["id"], r["name"], r["score"], r["tier"], r["points"]) for r in rows] == [
-        ("b", "b", 100.0, "Common", 0), ("a", "Anon", 0.0, "Legendary", 100)]
+    # ten players scoring 3, 6, ... 30 (1 to 10 series for a notable team) fit one cell each; two more fit none
+    records = {f"p{n}": br.Record(Counter(notable=n)) for n in range(1, 11)}
+    records |= {"star": br.Record(Counter(notable=10), 100, 400, 16, 4, Counter(lan_title=2)), "nobody": br.Record()}
+    cutoffs, rows = br.rarity_table(records, {"nobody": "Anon"}, {f"p{n}": 1 for n in range(1, 11)}, config())
+    # running totals are 10, 20, ... 100%: 20, 70 and 90 are met exactly; 45 is as near 40 as 50, and the first is taken
+    assert cutoffs == {"Common": 27.0, "Uncommon": 21.0, "Rare": 12.0, "Epic": 6.0}
+    assert [(r["id"], r["name"], r["score"], r["tier"], r["points"]) for r in (rows[0], rows[-1])] == [
+        ("star", "star", 100.0, "Common", 0), ("nobody", "Anon", 0.0, "Legendary", 100)]
+    assert Counter(r["tier"] for r in rows) == {"Common": 3, "Uncommon": 2, "Rare": 3, "Epic": 2, "Legendary": 2}
+
+
+def test_players_who_fit_no_cell_never_move_the_cutoffs():
+    spots = {f"p{n}": 1 for n in range(1, 11)}
+    records = {p: br.Record(Counter(notable=int(p[1:]))) for p in spots}
+    crowd = {f"open{n}": br.Record() for n in range(500)}
+    assert br.rarity_table(records, {}, spots, config())[0] == br.rarity_table(records | crowd, {}, spots, config())[0]
+
+
+def test_a_player_holds_a_spot_for_every_cell_they_fit():
+    puzzles = [{"cells": [{"answers": {"a": {}, "b": {}}}, {"answers": {"b": {}}}]}, {"cells": [{"answers": {"c": {}}}]}]
+    assert br.answer_spots(puzzles) == {"a": 1, "b": 2, "c": 1}
 
 
 # ---- tiers, points, percentages -----------------------------------------------------------------------------------------
@@ -179,6 +199,45 @@ def test_a_score_on_a_cutoff_belongs_to_that_tier(score, tier):
 def test_cutoffs_must_name_each_tier_and_fall(cutoffs):
     with pytest.raises(ValueError):
         check_cutoffs(cutoffs)
+
+
+SHARES = {"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 20, "Legendary": 10}
+
+
+def each(scores, weight=1):
+    return [(s, weight) for s in scores]
+
+
+def test_shares_divide_equal_weights_like_players():
+    cutoffs = cutoffs_from_shares(each(range(1, 101)), SHARES)
+    assert cutoffs == {"Common": 81, "Uncommon": 56, "Rare": 31, "Epic": 11}
+    assert Counter(tier_for(s, cutoffs) for s in range(1, 101)) == SHARES
+
+
+def test_a_player_who_fits_many_cells_fills_more_of_a_tier():
+    # 100 spots: one player holds all of Common's 20, and forty hold two each of the other 80
+    weighted = [(99, 20), *each(range(1, 41), 2)]
+    cutoffs = cutoffs_from_shares(weighted, SHARES)
+    held = Counter()
+    for score, weight in weighted:
+        held[tier_for(score, cutoffs)] += weight
+    assert cutoffs["Common"] == 99
+    assert held == {"Common": 20, "Uncommon": 24, "Rare": 26, "Epic": 20, "Legendary": 10}     # 45 is between 44 and 46
+
+
+def test_players_tied_on_a_score_are_never_split_and_the_nearest_end_wins():
+    # running totals: 10, 40, 50, 60, ... Common's 20 is nearer 10 than 40, so the three tied on 80 fall to Uncommon
+    cutoffs = cutoffs_from_shares(each([90, 80, 80, 80, 60, 50, 40, 30, 20, 10]), SHARES)
+    assert cutoffs["Common"] == 90 and tier_for(80, cutoffs) == "Uncommon"
+
+
+@pytest.mark.parametrize("weighted, shares", [
+    (each(range(1, 101)), {**SHARES, "Legendary": 11}), (each(range(1, 101)), {t: 25 for t in TIERS[:-1]}),
+    (each(range(1, 101)), {**SHARES, "Epic": 0, "Legendary": 30}), ([], SHARES), (each([50] * 100), SHARES),
+    (each(range(1, 101), 0), SHARES), ([(50, -1), (40, 5)], SHARES)])
+def test_shares_that_cannot_divide_the_weights_are_refused(weighted, shares):
+    with pytest.raises(ValueError):
+        cutoffs_from_shares(weighted, shares)
 
 
 def test_points_are_what_is_left_of_100():
@@ -205,11 +264,18 @@ def test_a_percentage_of_impossible_counts_is_an_error():
 # ---- the shipped files ----------------------------------------------------------------------------------------------------
 
 def test_the_shipped_scores_match_the_shipped_config():
-    """An edited config that nobody rebuilt from would leave the site on the old tiers without a word."""
+    """An edited config, or new puzzles, that nobody rebuilt from would leave the site on the old tiers without a word."""
     doc = json.loads(br.OUT_PATH.read_text(encoding="utf-8"))
-    assert doc["tier_cutoffs"] == CONFIG["tier_cutoffs"]
+    spots = br.answer_spots(json.loads(br.PUZZLES_PATH.read_text(encoding="utf-8"))["puzzles"])
+    cutoffs = cutoffs_from_shares([(p["score"], spots[p["id"]]) for p in doc["players"]], CONFIG["tier_percentiles"])
+    assert doc["tier_cutoffs"] == cutoffs, "run python scripts/grid/build_rarity.py"
+    held = Counter()
     for p in doc["players"]:
-        assert p["tier"] == tier_for(p["score"], CONFIG["tier_cutoffs"]) and p["points"] == rarity_points(p["score"])
+        held[p["tier"]] += spots[p["id"]]
+    for tier, share in CONFIG["tier_percentiles"].items():
+        assert abs(100 * held[tier] / held.total() - share) < 2, f"{tier} is far from its share of the answer spots"
+    for p in doc["players"]:
+        assert p["tier"] == tier_for(p["score"], cutoffs) and p["points"] == rarity_points(p["score"])
         assert all(0 <= p["parts"][part] <= CONFIG["weights"][part] for part in br.PARTS)
         assert math.isclose(sum(p["parts"].values()), p["score"], abs_tol=0.25)      # four parts, each rounded
         points = sum(CONFIG["result_points"][kind] * n for kind, n in p["results"].items())

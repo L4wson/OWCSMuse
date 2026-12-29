@@ -3,8 +3,8 @@
     python scripts/grid/build_rarity.py            # writes scope/grid_rarity.json
     python scripts/grid/build_rarity.py --dry-run  # prints the same report, writes nothing
 
-The weights, the team lists and the tier cutoffs are in `scope/grid_rarity_config.json`, edited by hand. Run this after
-editing it, and whenever new series should count: the service only ever reads the file this writes.
+The weights, the team lists and the tier percentiles are in `scope/grid_rarity_config.json`, edited by hand. Run this after
+editing it, after adding puzzles, and whenever new series should count: the service only ever reads the file this writes.
 
     score = team + results + playing time + career      (30 + 30 + 20 + 20 with the shipped weights)
 
@@ -15,6 +15,9 @@ editing it, and whenever new series should count: the service only ever reads th
 - **playing time**: series and maps, half each, each on a square root. Where a competition has no map stats, a player
   in a series' line-up is given every map of it: an upper bound, since nothing says who sat out.
 - **career**: stages and international events played (square root) and seasons (straight), half each.
+
+The tiers divide the correct-answer spots of `scope/grid_puzzles.json` by the shares in the config: a player holds one spot
+for every cell they fit, in every puzzle. Rated players who fit none get a tier from the same cutoffs.
 
 Only a player with a series in a rated region is scored. One known only from international events (most Korean and
 Chinese players) is left out, and has no tier, until the owner decides how to rate them (2026-12-29).
@@ -40,10 +43,11 @@ sys.path.insert(0, str(REPO))
 from build_facts import bracket_round  # noqa: E402
 from data import Warehouse  # noqa: E402
 
-from owcsmuse.grid.rarity import TIERS, check_cutoffs, rarity_points, tier_for  # noqa: E402
+from owcsmuse.grid.rarity import TIERS, cutoffs_from_shares, rarity_points, tier_for  # noqa: E402
 
 CONFIG_PATH = REPO / "scope" / "grid_rarity_config.json"
 STAGES_PATH = REPO / "scope" / "grid_stages.json"
+PUZZLES_PATH = REPO / "scope" / "grid_puzzles.json"
 OUT_PATH = REPO / "scope" / "grid_rarity.json"
 
 STAGE_NAME = re.compile(r"^OWCS (\d{4}) (NA|EMEA) Stage (\d)(?: (.+))?$")
@@ -86,7 +90,12 @@ def check_config(config: Mapping[str, Any]) -> None:
         raise ValueError("team_values must name exactly notable, main, open")
     if any(v <= 0 for v in config["full_marks"].values()):
         raise ValueError("full_marks must all be above 0")
-    check_cutoffs(config["tier_cutoffs"])
+    cutoffs_from_shares(((s, 1) for s in range(1, 101)), config["tier_percentiles"])        # the shares alone, on scores that never tie
+
+
+def answer_spots(puzzles: Iterable[Mapping[str, Any]]) -> Counter:
+    """player -> how many cells they are a correct answer in, over every puzzle."""
+    return Counter(player for puzzle in puzzles for cell in puzzle["cells"] for player in cell["answers"])
 
 
 def org_keys(config: Mapping[str, Any], *lists: str) -> set[str]:
@@ -205,17 +214,20 @@ def player_records(warehouse: Warehouse, series: list[Mapping[str, Any]], stages
     return out
 
 
-def rarity_table(records: Mapping[str, Record], names: Mapping[str, str], config: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """One row per player, best known first."""
+def rarity_table(records: Mapping[str, Record], names: Mapping[str, str], spots: Mapping[str, int],
+                 config: Mapping[str, Any]) -> tuple[dict[str, float], list[dict[str, Any]]]:
+    """(the cutoffs that divide the answer spots, one row per player, best known first)."""
+    scores = {player: notability(r, config) for player, r in records.items()}
+    cutoffs = cutoffs_from_shares([(scores[p], n) for p, n in spots.items() if p in scores], config["tier_percentiles"])
     rows = []
     for player, r in records.items():
-        score = notability(r, config)
+        score = scores[player]
         rows.append({"id": player, "name": names.get(player) or player, "score": score,
-                     "tier": tier_for(score, config["tier_cutoffs"]), "points": rarity_points(score),
+                     "tier": tier_for(score, cutoffs), "points": rarity_points(score),
                      "parts": {k: round(v, 1) for k, v in score_parts(r, config).items()},
                      "series": r.series, "maps": r.maps, "stages": r.stages, "seasons": r.seasons,
                      "results": {k: r.results[k] for k in RESULT_KINDS if r.results[k]}})
-    return sorted(rows, key=lambda row: (-row["score"], row["name"].casefold(), row["id"]))
+    return cutoffs, sorted(rows, key=lambda row: (-row["score"], row["name"].casefold(), row["id"]))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -242,19 +254,24 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         raise SystemExit(f"no series for these org_keys in {CONFIG_PATH.name}: {', '.join(unknown)}")
 
-    rows = rarity_table(player_records(warehouse, series, stages, config), warehouse.player_names, config)
+    spots = answer_spots(json.loads(PUZZLES_PATH.read_text(encoding="utf-8"))["puzzles"])
+    cutoffs, rows = rarity_table(player_records(warehouse, series, stages, config), warehouse.player_names, spots, config)
     unrated = len({a.player_id for a in warehouse.appearances}) - len(rows)
-    counts = Counter(r["tier"] for r in rows)
+    counts, in_pool = Counter(r["tier"] for r in rows), Counter(r["tier"] for r in rows if r["id"] in spots)
+    held = Counter()
+    for r in rows:
+        held[r["tier"]] += spots[r["id"]]
     for r in rows[:15] + rows[-15:]:
         print(f"{r['score']:5.1f}  {r['tier']:9s} {r['name']:16s} {r['series']:3d} series {r['maps']:3d} maps  {r['parts']}")
-    print("tiers: " + ", ".join(f"{t} {counts[t]}" for t in TIERS))
+    for t in TIERS:
+        print(f"{t:9s} {'from ' + format(cutoffs[t], '.1f') if t in cutoffs else 'the rest':9s} answer spots {held[t]:4d} ({held[t] / held.total():5.1%})   players who fit a cell {in_pool[t]:3d}   all rated {counts[t]:3d}")
     print(f"{len(rows)} players rated, {unrated} without a series in {' or '.join(config['rated_regions']).upper()} left unrated")
     if not args.dry_run:
         head = {"note": "Every NA and EMEA player's notability score and rarity tier, written by scripts/grid/build_rarity.py "
                         "from the weights in scope/grid_rarity_config.json. Never edit it by hand. 'points' is what the "
                         "player adds to a board's rarity: 100 less the score.",
                 "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "tier_cutoffs": config["tier_cutoffs"]}
+                "answer_spots": held.total(), "tier_cutoffs": cutoffs}
         lines = ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in rows)      # a player a line: a readable diff
         OUT_PATH.write_text(json.dumps(head, indent=1, ensure_ascii=False)[:-2] + ',\n "players": [\n' + lines + "\n ]\n}\n",
                             encoding="utf-8")

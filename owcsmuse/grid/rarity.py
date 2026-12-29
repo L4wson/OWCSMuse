@@ -23,6 +23,36 @@ def check_cutoffs(cutoffs: Mapping[str, float]) -> None:
         raise ValueError("cutoffs must fall from Common to Epic, inside 0 to 100")
 
 
+def cutoffs_from_shares(weighted: Iterable[tuple[float, float]], shares: Mapping[str, float]) -> dict[str, float]:
+    """The cutoffs that divide the weight of `weighted`, (score, weight) pairs, into each tier's share, best score first.
+    The shares are percentages that sum to 100.
+
+    A tier ends at the score whose running total of weight comes nearest to its share. Players tied on a score are never
+    split, so a tier can be a little over or under.
+    """
+    if set(shares) != set(TIERS) or any(s <= 0 for s in shares.values()) or not math.isclose(sum(shares.values()), 100):
+        raise ValueError(f"shares must name exactly {', '.join(TIERS)}, each above 0, and sum to 100")
+    at_score: dict[float, float] = {}
+    for score, weight in weighted:
+        if weight < 0:
+            raise ValueError("a weight cannot be negative")
+        at_score[score] = at_score.get(score, 0) + weight
+    total = sum(at_score.values())
+    if not total:
+        raise ValueError("no weight to divide into tiers")
+    running, reached = 0.0, []
+    for score in sorted((s for s, w in at_score.items() if w), reverse=True):
+        running += at_score[score]
+        reached.append((score, 100 * running / total))
+    cutoffs, share = {}, 0.0
+    for tier in TIERS[:-1]:
+        share += shares[tier]
+        target = share
+        cutoffs[tier] = min(reached, key=lambda r: abs(r[1] - target))[0]
+    check_cutoffs(cutoffs)
+    return cutoffs
+
+
 def tier_for(score: float, cutoffs: Mapping[str, float]) -> str:
     """The tier a notability score falls in. A score exactly on a cutoff belongs to that tier."""
     for tier in TIERS[:-1]:

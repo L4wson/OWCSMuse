@@ -1,5 +1,5 @@
 {
-  "note": "Grid's player rarity, edited by hand. After any change run `python scripts/grid/build_rarity.py`, which rewrites scope/grid_rarity.json; nothing changes on the site until that file is deployed. 'weights' are the points each part is worth and must sum to 100. 'full_marks' is what earns a part in full. 'result_points' are per event: a player gets the best one that applies. 'tier_cutoffs' is the lowest notability score in each tier; anything under Epic is Legendary. A team counts as notable for all its seasons. Teams match on org_key; 'name' is for the reader (two different Geekay Esports rosters have their own keys).",
+  "note": "Grid's player rarity, edited by hand. After any change run `python scripts/grid/build_rarity.py`, which rewrites scope/grid_rarity.json; nothing changes on the site until that file is deployed. 'weights' are the points each part is worth and must sum to 100. 'full_marks' is what earns a part in full. 'result_points' are per event: a player gets the best one that applies. 'tier_percentiles' is each tier's share, in percent, of the correct-answer spots in scope/grid_puzzles.json, best known players first. A player holds one spot for every cell they fit, in every puzzle. The script turns the shares into score cutoffs, and every rated player gets a tier from those same cutoffs. They must sum to 100. A team counts as notable for all its seasons. Teams match on org_key; 'name' is for the reader (two different Geekay Esports rosters have their own keys).",
   "rated_regions": [
     "na",
     "emea"
@@ -31,11 +31,12 @@
     "stage_final": 1.25,
     "playoffs": 0.5
   },
-  "tier_cutoffs": {
-    "Common": 85,
-    "Uncommon": 70,
-    "Rare": 50,
-    "Epic": 30
+  "tier_percentiles": {
+    "Common": 20,
+    "Uncommon": 25,
+    "Rare": 25,
+    "Epic": 20,
+    "Legendary": 10
   },
   "partner_teams": [
     {"org_key": "team:2b9f2e7a-f91a-4597-b2fa-d413eaed605e", "name": "Twisted Minds"},
