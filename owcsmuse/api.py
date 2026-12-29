@@ -212,6 +212,7 @@ def answer_payload(answer: Answer, slug: Optional[str]) -> dict[str, Any]:
             # {key, label, type} per column: the schema says what a column is, so
             # no client has to infer it from the name of a key.
             "columns": describe_columns(rows),
+            "ranked_by": answer.ranked_by,   # the column that ranks them; null when the rows are not a ranking
             "rows": rows,
         },
         "evidence": answer.evidence,
@@ -219,6 +220,7 @@ def answer_payload(answer: Answer, slug: Optional[str]) -> dict[str, Any]:
         "limitations": answer.limitations,
         "attribution": answer.attribution,
         "notes": answer.notes,
+        "results_only": answer.results_only,   # the note naming events without player stats, taken apart
         "read_as": answer.read_as,   # names read as an entity by a partial match: shown, never silent
         "entities": answer.entities,
         "candidates": answer.candidates,

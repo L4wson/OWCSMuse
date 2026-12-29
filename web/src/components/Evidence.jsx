@@ -10,7 +10,7 @@ import DataTable from "./DataTable.jsx";
  */
 export const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-export default function Evidence({ evidence, busy = false, onPage = null, onAsk = null, pageSize = null, onPageSize = null }) {
+export default function Evidence({ evidence, busy = false, refreshing = false, onPage = null, onAsk = null, pageSize = null, onPageSize = null, sectionRef = null }) {
   if (!evidence) return null;
 
   if (!evidence.available) {
@@ -30,9 +30,15 @@ export default function Evidence({ evidence, busy = false, onPage = null, onAsk 
   const question = expanded?.name && LINKABLE_SPAN_KINDS.has(expanded.type) ? entityQuestion(expanded.name, expanded.type) : null;
 
   return (
-    <section className="evidence" data-testid="evidence" aria-busy={busy ? "true" : "false"}>
+    <section
+      ref={sectionRef}
+      className={refreshing ? "evidence evidence--refreshing" : "evidence"}
+      data-testid="evidence"
+      aria-busy={busy || refreshing ? "true" : "false"}
+    >
       <header className="evidence-head">
         <h2>
+          {refreshing ? <span className="spinner spinner--inline" aria-hidden="true" /> : null}
           {totalRows.toLocaleString("en-GB")} {grain === "series" ? "series" : "maps"}
           {label ? (
             <>

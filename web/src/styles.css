@@ -11,6 +11,8 @@
   --line: #e3e4e8;
   --accent: #1b4dd8;
   --accent-soft: #eaf0ff;
+  --on-accent: #ffffff;
+  --shade: rgb(22 24 29 / 0.16);
   --warn: #8a5b00;
   --warn-soft: #fff5e0;
   --beta: #5c4400;
@@ -30,6 +32,8 @@
     --line: #2b2f38;
     --accent: #8fb0ff;
     --accent-soft: #223056;
+    --on-accent: #10131a; /* the dark accent is a light blue: white on it is unreadable */
+    --shade: rgb(0 0 0 / 0.6);
     --warn: #f0c274;
     --warn-soft: #3a2e14;
     --beta: #fbd85d;
@@ -41,6 +45,13 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* form controls do not inherit the page's font on their own */
+button,
+input,
+select {
+  font-family: inherit;
 }
 
 html,
@@ -56,8 +67,10 @@ body {
 .app {
   max-width: 62rem;
   margin: 0 auto;
-  padding: 16px 16px 48px;
+  /* index.html asks for viewport-fit=cover, so a notch in landscape is ours to keep clear of */
+  padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left));
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -136,7 +149,7 @@ main {
   padding: 0 18px;
   font-size: 1rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 0;
   border-radius: var(--radius);
@@ -222,9 +235,10 @@ main {
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 22px; /* a pill on one line, a rounded box when a long name wraps */
   cursor: pointer;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .chip:hover {
@@ -239,9 +253,12 @@ main {
   font-weight: 600;
   margin: 8px 0 14px;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere; /* one long unbroken name must not widen the page */
 }
 
 .entity {
+  max-width: 100%;
+  text-align: inherit;
   font: inherit;
   padding: 0;
   border: 0;
@@ -262,31 +279,88 @@ main {
   border-bottom: 1px dotted var(--muted);
 }
 
+/* one quiet line, unless part of the answer is missing the stat it is about */
 .context {
   margin: 0 0 18px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.context--partial {
   padding: 12px 14px;
+  color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
   border-left: 3px solid var(--warn);
   border-radius: var(--radius);
-  font-size: 0.92rem;
 }
 
 .context > p {
+  margin: 0 0 6px;
+}
+
+.context-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+/* opened, an explanation takes the full width under the line it came from */
+.context-line > details[open] {
+  flex: 1 0 100%;
+}
+
+.missing-events > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.missing-events > summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.missing-events > p {
+  margin: 6px 0;
+}
+
+.missing-events dl {
   margin: 0 0 8px;
 }
 
-.context > p:last-child {
-  margin-bottom: 0;
+.missing-events dl > div {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.missing-events dt {
+  flex: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.missing-events dd {
+  margin: 0;
+}
+
+/* the service writes these as fragments ("every map behind this record") */
+.note::first-letter,
+.evidence-head p::first-letter,
+table.data caption::first-letter {
+  text-transform: uppercase;
 }
 
 .coverage--partial .coverage-missing {
   color: var(--warn);
   font-weight: 600;
-}
-
-.note {
-  color: var(--ink);
 }
 
 .limitation {
@@ -295,7 +369,6 @@ main {
 
 .limitations {
   margin: 0;
-  font-size: 0.88rem;
 }
 
 .limitations > summary {
@@ -352,31 +425,40 @@ main {
 
 /* ---------------------------------------------------------------- tables */
 
+/* The frame is the scroller's, not the table's, so it stays put (and closed on the right) while a wide table moves
+   inside it. The two inner gradients travel with the table and cover the edge shadows at either end of the scroll:
+   a shadow is on screen exactly when there are more columns that way. */
 .table-wrap {
   margin: 0 0 12px;
   overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(to right, var(--panel) 40%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--panel) 40%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--shade), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(to left, var(--shade), transparent) right / 16px 100% no-repeat scroll,
+    var(--panel);
 }
 
 table.data {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.92rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
 }
 
 table.data caption {
   caption-side: top;
   text-align: left;
-  padding: 0 0 6px;
+  padding: 10px 9px 4px;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
 table.data th,
 table.data td {
-  padding: 8px 10px;
+  padding: 8px 9px;
   text-align: left;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -392,6 +474,23 @@ table.data th {
 
 table.data tbody tr:last-child td {
   border-bottom: 0;
+}
+
+/* the number that was asked about */
+table.data td.primary {
+  font-weight: 700;
+}
+
+table.data th.primary {
+  color: var(--ink);
+}
+
+.cell-rank {
+  color: var(--muted);
+}
+
+.row-more {
+  display: none;
 }
 
 .row--expanded {
@@ -412,7 +511,7 @@ table.data tbody tr:last-child td {
 .expand--on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .result--won {
@@ -432,9 +531,27 @@ table.data tbody tr:last-child td {
   color: var(--accent);
 }
 
+.evidence {
+  scroll-margin-top: 8px;
+}
+
 .evidence-head h2 {
   font-size: 1rem;
-  margin: 18px 0 2px;
+  margin: 22px 0 2px;
+  overflow-wrap: anywhere;
+}
+
+.evidence-head p {
+  margin: 0 0 10px;
+}
+
+/* another page, or another row's evidence, is on its way: the rows shown are about to change */
+.evidence .table-wrap {
+  transition: opacity 0.15s ease;
+}
+
+.evidence--refreshing .table-wrap {
+  opacity: 0.45;
 }
 
 .evidence-subject {
@@ -443,6 +560,7 @@ table.data tbody tr:last-child td {
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   font-size: 0.9rem;
@@ -467,12 +585,22 @@ table.data tbody tr:last-child td {
 /* ------------------------------------------------- clarify / refusal / error */
 
 .clarify-question,
-.refusal-reason,
-.error h2 {
+.refusal-reason {
   font-size: clamp(1.15rem, 1rem + 0.9vw, 1.5rem);
   line-height: 1.35;
   margin: 8px 0 12px;
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.error h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.error p {
+  margin: 8px 0 0;
 }
 
 .candidates {
@@ -542,10 +670,15 @@ table.data tbody tr:last-child td {
   font-size: 0.92rem;
 }
 
-.alternatives h2,
-.error h2 {
+.alternatives h2 {
   font-size: 1rem;
   margin: 18px 0 0;
+}
+
+.tips code {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .error {
@@ -556,21 +689,24 @@ table.data tbody tr:last-child td {
   border-radius: var(--radius);
 }
 
-.error-actions {
+.error .error-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  margin-top: 16px;
 }
 
 .error-detail {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 .skeleton {
   height: 14px;
   margin: 10px 0;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--line), var(--panel), var(--line));
+  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--line) 45%, var(--panel)), var(--line));
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
@@ -648,6 +784,10 @@ table.data tbody tr:last-child td {
   color: var(--muted);
 }
 
+.footer a {
+  color: var(--accent);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -663,24 +803,33 @@ table.data tbody tr:last-child td {
 /* ------------------------------------------------------- cards on a phone */
 
 @media (max-width: 720px) {
+  .table-wrap {
+    overflow-x: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  /* the caption too: left as a table-caption in a block it shrinks to one word a line */
   table.data,
+  table.data caption,
   table.data tbody,
-  table.data tr,
   table.data td {
     display: block;
     width: 100%;
+  }
+
+  table.data caption {
+    padding: 0 0 8px;
   }
 
   table.data thead {
     display: none;
   }
 
-  table.data {
-    border: 0;
-    background: none;
-  }
-
   table.data tr {
+    display: flex;
+    flex-direction: column;
     margin-bottom: 10px;
     padding: 10px 12px;
     background: var(--panel);
@@ -688,13 +837,31 @@ table.data tbody tr:last-child td {
     border-radius: var(--radius);
   }
 
+  table.data tr.row--expanded {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  /* a ranked card starts with who it is about, and ends with the button that shows their rows */
+  table.data .cell-expand {
+    order: 1;
+    align-items: center;
+  }
+
+  table.data .cell-expand + td {
+    font-weight: 700;
+  }
+
   table.data td {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: 16px;
     padding: 3px 0;
     border: 0;
     white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 
   table.data td::before {
@@ -706,8 +873,102 @@ table.data tbody tr:last-child td {
     letter-spacing: 0.04em;
   }
 
-  .table-wrap {
-    overflow-x: visible;
+  /* A ranked card is one line - rank, name, the number asked about - until it is tapped. The <details> in the name
+     cell holds that state and the rest of the row follows it; a browser without :has() keeps the full cards. */
+  @supports selector(:has(a)) {
+    table.data--ranked tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(1.4em, auto) minmax(0, 1fr) auto;
+      column-gap: 10px;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 4px 40px 4px 12px;
+    }
+
+    table.data--ranked td {
+      grid-column: 1 / -1;
+    }
+
+    table.data--ranked .cell-rank,
+    table.data--ranked .cell-name,
+    table.data--ranked .primary {
+      grid-column: auto;
+      grid-row: 1;
+      width: auto;
+      min-height: 40px;
+      align-items: center;
+    }
+
+    table.data--ranked .cell-rank::before,
+    table.data--ranked .cell-name::before,
+    table.data--ranked .primary::before {
+      content: none;
+    }
+
+    table.data--ranked .cell-name {
+      font-weight: 600;
+      text-align: left;
+    }
+
+    table.data--ranked .primary {
+      font-size: 1.05rem;
+    }
+
+    table.data--ranked tr:not(:has(.row-more[open])) td:not(.cell-rank, .cell-name, .primary) {
+      display: none;
+    }
+
+    table.data--ranked tr:has(.row-more[open]) {
+      padding-bottom: 10px;
+    }
+
+    .row-more {
+      display: block;
+    }
+
+    /* the whole line is the control, not just the arrow */
+    .row-more > summary {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .row-more[open] > summary {
+      bottom: auto;
+      height: 48px;
+    }
+
+    .row-more > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .row-more > summary:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+
+    .row-more > summary::after {
+      content: "";
+      position: absolute;
+      top: 19px;
+      right: 17px;
+      width: 8px;
+      height: 8px;
+      border: solid var(--muted);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .row-more[open] > summary::after {
+      top: 23px;
+      transform: rotate(-135deg);
+    }
+
+    table.data--ranked .cell-expand {
+      margin-top: 6px;
+    }
   }
 }
 
@@ -774,4 +1035,81 @@ table.data tbody tr:last-child td {
 
 .read-as > p:last-child {
   margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------ touch sizes */
+
+/* A finger needs 44px; a mouse does not, and the desktop tables stay dense. Last in the file, so it wins. */
+@media (pointer: coarse), (max-width: 768px) {
+  .masthead {
+    padding-bottom: 4px;
+  }
+
+  .wordmark,
+  .masthead .masthead-link,
+  .chip,
+  .question-bar input,
+  .question-bar button,
+  .pager button,
+  .pager select,
+  .grain-toggle__option,
+  .limitations > summary,
+  .missing-events > summary {
+    min-height: 44px;
+  }
+
+  .masthead .masthead-link {
+    padding-inline: 14px;
+  }
+
+  .question-bar--compact input {
+    font-size: 1rem; /* 16px: a smaller input makes iOS zoom the page on focus */
+  }
+
+  .expand {
+    min-width: 64px;
+    min-height: 44px;
+  }
+
+  .limitations > summary {
+    min-width: 44px;
+  }
+
+  .missing-events > summary {
+    align-content: center;
+  }
+
+  /* the target grows, the row does not */
+  .source-link {
+    display: inline-block;
+    margin-block: -11px;
+    padding-block: 11px;
+  }
+
+  .attribution li {
+    padding-block: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .context-line {
+    align-items: center;
+  }
+
+  /* what is covered and "why?" on one line, the missing events on the next */
+  .context-line > .missing-events {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  /* rows per page on its own line; then Newer, the page, Older across the width */
+  .pager .page-size {
+    flex: 1 0 100%;
+  }
+
+  .pager > [data-testid="pager-state"] {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
 }

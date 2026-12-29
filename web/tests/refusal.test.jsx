@@ -13,6 +13,13 @@ describe("refusal", () => {
     expect(screen.getByText(/what stats are available/)).toBeInTheDocument();
   });
 
+  it("shows an example inside a tip as an example, without the service's backticks", () => {
+    const answer = { ...REFUSAL, suggestions: ["Try `who has the best K/D`, or add a team."] };
+    render(<Refusal answer={answer} onAsk={() => {}} />);
+    expect(screen.getByText("who has the best K/D").tagName).toBe("CODE");
+    expect(screen.getByTestId("refusal")).toHaveTextContent("Try who has the best K/D, or add a team.");
+  });
+
   it("is never a dead end: it offers questions that do work", async () => {
     const onAsk = vi.fn();
     render(<Refusal answer={REFUSAL} suggestions={SUGGESTIONS.suggestions} onAsk={onAsk} />);

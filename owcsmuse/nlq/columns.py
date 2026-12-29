@@ -165,11 +165,38 @@ def type_for(key: str, values: list[Any]) -> str:
     return "text"
 
 
+def _repeated(rows: list[dict[str, Any]], keys: list[str]) -> tuple[set[str], dict[str, str]]:
+    """(columns that say again what another column already says, labels for the ones that stay).
+
+    The values stay in the rows; only the descriptions are left out, as with a join key.
+    """
+    drop: set[str] = set()
+    labels: dict[str, str] = {}
+    # where the stat is on every map, "206 with it, 206 played, 100%" is one number said three ways
+    if ({"maps_with_stat", "maps_played", "coverage_pct"} <= set(keys)
+            and all(r.get("coverage_pct") == 100 and r.get("maps_with_stat") == r.get("maps_played") for r in rows)):
+        drop |= {"maps_with_stat", "coverage_pct"}
+    # the match link is the source
+    if "sources" in keys and any(r.get("match_url") for r in rows):
+        drop.add("sources")
+    # evidence for a stat: its value, named by the stat - unless the stat has a column of its own in the same rows
+    named = {r.get("stat_key") for r in rows}
+    if "stat_value" in keys and "stat_key" in keys and len(named) == 1 and None not in named:
+        stat = str(named.pop())
+        drop.add("stat_key")
+        labels["stat_value"] = stat
+        own = stat.lower().replace(" ", "_")
+        if own in keys and all(r.get(own) == r.get("stat_value") for r in rows):
+            drop.add("stat_value")
+    return drop, labels
+
+
 def describe(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Describe the columns of a set of rows, in the order the query produced them.
 
     A column that is empty on every row of this page is left out: a series row has
-    no map number, and an always-blank column is noise rather than information.
+    no map number, and an always-blank column is noise rather than information. So
+    is one that repeats another (`_repeated`).
     """
     if not rows:
         return []
@@ -179,12 +206,15 @@ def describe(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if key not in keys and key not in UNDESCRIBED:
                 keys.append(key)
 
+    drop, labels = _repeated(rows, keys)
     columns: list[Column] = []
     for key in keys:
+        if key in drop:
+            continue
         values = [row.get(key) for row in rows]
         if all(v is None or v == "" for v in values):
             continue
-        columns.append(Column(key=key, label=label_for(key), type=type_for(key, values)))
+        columns.append(Column(key=key, label=labels.get(key) or label_for(key), type=type_for(key, values)))
 
     # Two columns, one fact: a score reads as "3-1", never as two numbers that
     # happen to sit next to each other.

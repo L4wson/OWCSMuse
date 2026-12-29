@@ -47,6 +47,7 @@ function namedQuestion(text, entities) {
 export default function App() {
   const [route, navigate] = useRoute();
   const [phase, setPhase] = useState("idle"); // idle | loading | ready | error
+  const [refreshing, setRefreshing] = useState(false); // the answer stays, its rows are being fetched again
   const [answer, setAnswer] = useState(null);
   const [question, setQuestion] = useState("");
   const [error, setError] = useState(null);
@@ -76,6 +77,7 @@ export default function App() {
       const controller = new AbortController();
       inFlight.current = controller;
       if (!keepPhase) setPhase("loading");
+      setRefreshing(keepPhase);
       setError(null);
       const shown = displayable(asked);
       if (shown !== undefined) setQuestion(shown);
@@ -102,6 +104,8 @@ export default function App() {
         setError(thrown instanceof ApiError ? thrown : new ApiError("server", String(thrown?.message ?? thrown)));
         setPhase("error");
         return null;
+      } finally {
+        if (inFlight.current === controller) setRefreshing(false); // else a newer load owns it
       }
     },
     [navigate],
@@ -159,6 +163,7 @@ export default function App() {
   const reset = useCallback(() => {
     inFlight.current?.abort();
     inFlight.current = null;
+    setRefreshing(false);
     setAnswer(null);
     setQuestion("");
     setError(null);
@@ -234,6 +239,7 @@ export default function App() {
                   answer={answer}
                   suggestions={suggestions?.suggestions ?? []}
                   busy={phase === "loading"}
+                  refreshing={refreshing}
                   onAsk={runQuestion}
                   onPage={onPage}
                   pageSize={pageSize}

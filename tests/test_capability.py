@@ -64,6 +64,9 @@ def test_a_mixed_slice_names_the_part_it_cannot_rank():
     assert isinstance(v, Validated), v
     assert v.results_only_parts == ["Dreamhack Dallas 2025"]
     assert any("results only for Dreamhack Dallas 2025" in n for n in v.notes)
+    # and hands a page the same thing in parts, tied to the note it can replace
+    assert v.results_only["note"] in v.notes and v.results_only["missing"] == "player stats"
+    assert v.results_only["events"] == [{"name": "Dreamhack Dallas 2025", "season": 2025}]
 
 
 def test_a_players_map_record_does_not_disown_the_results_only_maps_it_counts():

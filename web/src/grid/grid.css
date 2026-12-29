@@ -5,8 +5,13 @@
   --grid-fill: color-mix(in srgb, var(--won) 16%, var(--panel));
   --grid-fill-line: color-mix(in srgb, var(--won) 55%, var(--line));
   width: 100%;
-  max-width: 30rem;
+  max-width: 34rem;
   margin: 0 auto;
+}
+
+/* the masthead and footer keep to the board's column instead of the wider one answers need */
+.app:has(.grid-page) {
+  max-width: calc(34rem + 32px);
 }
 
 .grid-tabs {
@@ -69,7 +74,7 @@
 }
 
 .grid-colhead {
-  min-height: 2.6rem;
+  min-height: 44px;
   padding: 4px 2px;
   font-size: 0.95rem;
 }
@@ -97,6 +102,7 @@
   border-radius: var(--radius);
   text-align: center;
   overflow: hidden;
+  container-type: inline-size;
 }
 
 button.grid-cell {
@@ -111,10 +117,17 @@ button.grid-cell:disabled {
   border-style: dashed;
 }
 
-button.grid-cell:not(:disabled):hover,
 button.grid-cell:focus-visible {
   border-color: var(--accent);
   outline: none;
+}
+
+/* only where there is a pointer to hover with: on a phone it sticks to the last cell touched, which then looks
+   selected beside the one that is */
+@media (hover: hover) {
+  button.grid-cell:not(:disabled):hover {
+    border-color: var(--accent);
+  }
 }
 
 .grid-cell--selected {
@@ -129,14 +142,15 @@ button.grid-cell:focus-visible {
   border-color: var(--grid-fill-line);
 }
 
+/* --chars is the name's length: a long one is set smaller, to stay whole rather than break mid-word */
 .grid-cell-name {
   max-width: 100%;
   font-size: 0.92rem;
+  font-size: clamp(0.66rem, calc(160cqw / var(--chars, 6)), 1.02rem);
   font-weight: 700;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
-
 
 /* ------------------------------------------------------------ under board */
 
@@ -190,8 +204,19 @@ button.grid-cell:focus-visible {
   gap: 8px;
 }
 
+.grid-guess-head strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.grid-guess input {
+  margin-top: 8px;
+}
+
+/* under the box and its matches: a clue's definition can be ten lines on a phone, and above the box it pushed the
+   matches behind the keyboard */
 .grid-guess-help {
-  margin: 2px 0 8px;
+  margin: 10px 0 0;
   font-size: 0.82rem;
 }
 
@@ -327,6 +352,11 @@ button.grid-cell:focus-visible {
   cursor: pointer;
 }
 
+.grid-end .grid-yours {
+  margin-top: 20px;
+  text-align: left;
+}
+
 .grid-reveal {
   margin: 20px 0 12px;
   text-align: left;
@@ -424,7 +454,8 @@ button.grid-cell:focus-visible {
   flex: 1;
   display: flex;
   flex-direction: column;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -452,22 +483,11 @@ button.grid-cell:focus-visible {
   cursor: pointer;
 }
 
-@media (min-width: 30rem) {
-  .grid-cell-name {
-    font-size: 1.02rem;
-  }
-
-
-  .grid-rowhead {
-    font-size: 0.9rem;
-  }
-}
-
 /* ------------------------------------------------------ mixed-clue puzzles */
 
 /* long row clues ("Teammate of sHockWave", "Played for SpaceStation Gaming") get a full column of their own */
 .grid-board--wide {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
 }
 
 button.grid-colhead,
@@ -475,7 +495,7 @@ button.grid-rowhead {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 4px 2px;
+  padding: 4px 0;
   font: inherit;
   font-weight: 700;
   line-height: 1.15;
@@ -586,7 +606,7 @@ button.grid-rowhead:focus-visible {
 
 .grid-cell-count {
   max-width: 100%;
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.2;
   color: var(--muted);
@@ -605,6 +625,30 @@ button.grid-rowhead:focus-visible {
   font-weight: 700;
 }
 
+/* "Championship" is wider than a phone's cell at the size above */
+@media (max-width: 29.99rem) {
+  .grid-board button.grid-colhead.grid-head-longword {
+    font-size: 2.7vw;
+  }
+}
+
+/* with room for it, a header is set at a size that reads from a desk */
+@media (min-width: 30rem) {
+  .grid-board button.grid-colhead,
+  .grid-board button.grid-rowhead,
+  .grid-board button.grid-head-long {
+    font-size: 0.85rem;
+  }
+
+  .grid-cell-count {
+    font-size: 0.75rem;
+  }
+
+  .grid-cell-name {
+    font-size: clamp(0.8rem, calc(160cqw / var(--chars, 6)), 1.02rem);
+  }
+}
+
 .grid-yours {
   list-style: none;
   margin: 12px 0 0;
@@ -617,12 +661,14 @@ button.grid-rowhead:focus-visible {
   border-top: 1px solid var(--line);
 }
 
-.grid-yours li span:last-child {
+/* named, not :last-child: with a Muse link after it the reason was no longer last, and ran into the clue */
+.grid-yours-why {
   display: block;
+  margin-top: 1px;
 }
 
 .grid-muse {
-  display: block;
+  display: inline-block;
   font-size: 0.8rem;
   color: var(--accent);
 }
@@ -634,6 +680,7 @@ button.grid-rowhead:focus-visible {
 /* the way back to Muse's search, at the far end of Grid's tabs */
 .grid-tabs .grid-tabs-back {
   margin-left: auto;
+  padding-right: 0;
   color: var(--accent);
   font-weight: 500;
   white-space: nowrap;
@@ -706,4 +753,64 @@ button.grid-rowhead:focus-visible {
   flex: none;
   color: var(--accent);
   font-size: 1.1rem;
+}
+
+/* ------------------------------------------------------------ touch sizes */
+
+/* as in styles.css: 44px for a finger, the denser sizes for a mouse */
+@media (pointer: coarse), (max-width: 768px) {
+  .grid-tabs a,
+  .grid-guess-head .grid-link,
+  .grid-giveup,
+  .grid-muse,
+  .grid-empty a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .grid-tabs {
+    margin: 0 0 8px;
+  }
+
+  /* taller to touch, without moving the heading beside them */
+  .grid-guess-head .grid-link {
+    justify-content: flex-end;
+    margin-block: -10px;
+  }
+
+  .grid-giveup {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .grid-yours li:has(.grid-muse) {
+    padding-bottom: 0;
+  }
+
+  /* names in a run of text: tall enough to touch, no wider than the name, so the commas stay put */
+  .grid-reveal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .grid-reveal li {
+    padding-bottom: 0;
+  }
+
+  .grid-how {
+    padding: 0 12px;
+  }
+
+  .grid-how summary {
+    padding-block: 11px;
+  }
+
+  .grid-how ul {
+    margin: 0;
+    padding-bottom: 12px;
+  }
 }

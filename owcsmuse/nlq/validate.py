@@ -206,6 +206,8 @@ class Validated:
     mode_name: Optional[str] = None
     notes: list[str] = field(default_factory=list)
     results_only_parts: list[str] = field(default_factory=list)   # competitions in the slice that carry no player stats
+    # the same, for a page to fold away: {"missing", "note" (its sentence in `notes`), "events": [{"name", "season"}]}
+    results_only: Optional[dict[str, Any]] = None
     stat_kind: Optional[str] = None                                # countable | derived_rate | non_numeric, for a stat key
 
 
@@ -485,10 +487,17 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
                             reason=f"no source records {what} for {where}: results only, so there is nothing to rank or average",
                             suggestions=["Records, head-to-heads and placings are answerable there; player stats exist only "
                                          "where FACEIT recorded per-map stats."])
+    results_only = None
     if cap == "partial":
-        notes.append("results only for " + ", ".join(parts) + ": no source records "
-                     + ("player stats" if needs(q, info) == "player_stats" else "map results")
-                     + " there, so that part is not in this answer")
+        missing = "player stats" if needs(q, info) == "player_stats" else "map results"
+        note = ("results only for " + ", ".join(parts) + f": no source records {missing} there, so that part is not in "
+                "this answer")
+        notes.append(note)
+        season_of = {info.championship_display.get(cid, name): info.championship_season.get(cid)
+                     for cid, name in info.championships.items()}
+        results_only = {"missing": missing, "note": note,
+                        "events": [{"name": name, "season": season_of.get(name)} for name in parts]}
 
     return Validated(query=q, championship_ids=champ_ids, map_name=map_name, mode_name=mode_name, notes=notes,
-                     results_only_parts=parts if cap == "partial" else [], stat_kind=info.stat_kinds.get(stat_key or ""))
+                     results_only_parts=parts if cap == "partial" else [], results_only=results_only,
+                     stat_kind=info.stat_kinds.get(stat_key or ""))

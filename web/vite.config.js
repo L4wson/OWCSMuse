@@ -9,7 +9,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: Object.fromEntries(
-      ["/ask", "/query", "/suggestions", "/healthz"].map((path) => [
+      ["/ask", "/query", "/suggestions", "/healthz", "/api"].map((path) => [
         path,
         { target: process.env.OWCS_API_URL || "http://127.0.0.1:8000", changeOrigin: true },
       ]),

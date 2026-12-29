@@ -93,6 +93,34 @@ def test_an_entity_object_on_a_ranked_row_is_not_a_column():
     assert keys == {"nickname", "total"}
 
 
+RANKED = {"nickname": "sugarfree", "maps_with_stat": 206, "maps_played": 206, "coverage_pct": Decimal("100.0"), "total": 4510}
+
+
+def test_full_coverage_is_said_once():
+    assert set(by_key([RANKED])) == {"nickname", "maps_played", "total"}
+    partial = {**RANKED, "nickname": "zeruhh", "maps_with_stat": 156, "coverage_pct": Decimal("85.2")}
+    assert set(by_key([RANKED, partial])) == set(RANKED)        # one row short of full: all three are needed
+
+
+def test_sources_give_way_to_the_source_link_but_only_when_there_is_one():
+    assert set(by_key([{"team": "T1", "sources": ["faceit"], "match_url": "u"}])) == {"team", "match_url"}
+    assert set(by_key([{"team": "T1", "sources": ["faceit"], "match_url": None}])) == {"team", "sources"}
+
+
+def test_a_stat_value_is_named_by_its_stat_and_shown_once():
+    own = {"damage_dealt": 9730, "stat_value": Decimal("9730"), "stat_key": "Damage Dealt"}
+    assert set(by_key([own])) == {"damage_dealt"}
+    # a stat with no column of its own is only in stat_value: it stays, under its own name
+    columns = by_key([{"eliminations": 20, "stat_value": 9, "stat_key": "Final Blows"}])
+    assert set(columns) == {"eliminations", "stat_value"} and columns["stat_value"]["label"] == "Final Blows"
+    # two numbers that disagree are both shown
+    assert "stat_value" in by_key([{**own, "stat_value": 1}])
+
+
+def test_a_per_season_listing_of_stats_keeps_its_stat_column():
+    assert "stat_key" in by_key([{"season": 2024, "stat_key": "Deaths"}, {"season": 2024, "stat_key": "Assists"}])
+
+
 def test_no_rows_no_columns():
     assert describe([]) == []
     assert Column("k", "K", "text").as_dict() == {"key": "k", "label": "K", "type": "text"}

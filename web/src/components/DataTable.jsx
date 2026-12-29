@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { formatCell } from "../format.js";
 
 // A row's identity. `match_id` alone is not one: map-grain evidence has a row per map, so a
@@ -14,6 +16,10 @@ const rowKey = (row, index) =>
  * which was asked, and a new column renders correctly the day it appears. Each
  * cell carries its label, which is what turns the table into cards on a narrow
  * screen (see styles.css): one DOM, two layouts.
+ *
+ * `rankedBy` names the column a ranking is ordered by. It gets the row a rank and
+ * makes that number stand out, and on a phone it is what a closed card shows:
+ * rank, name, number, with the rest a tap away.
  */
 export default function DataTable({
   rows,
@@ -21,20 +27,27 @@ export default function DataTable({
   caption,
   expandedId = null,
   onExpand = null,
+  expandLabel = "See maps",
+  rankedBy = null,
   className = "",
   emptyText = "No rows.",
 }) {
   if (!rows?.length || !columns.length) return <p className="muted">{emptyText}</p>;
 
+  const ranked = rows.length > 1 && columns.some((column) => column.key === rankedBy);
+  const ranks = ranked ? ranksOf(rows, rankedBy) : [];
+  const [nameColumn] = columns;
+
   return (
     <div className={`table-wrap ${className}`}>
-      <table className="data">
+      <table className={ranked ? "data data--ranked" : "data"}>
         {caption ? <caption>{caption}</caption> : null}
         <thead>
           <tr>
             {onExpand ? <th scope="col">Evidence</th> : null}
+            {ranked ? <th scope="col">Rank</th> : null}
             {columns.map((column) => (
-              <th key={column.key} scope="col">
+              <th key={column.key} scope="col" className={ranked && column.key === rankedBy ? "primary" : undefined}>
                 {column.label}
               </th>
             ))}
@@ -59,14 +72,25 @@ export default function DataTable({
                       disabled={!entity?.id}
                       onClick={() => onExpand(entity.id, row)}
                     >
-                      {isExpanded ? "showing" : "show"}
-                      <span className="visually-hidden"> the rows behind {entity?.name ?? "this row"}</span>
+                      {isExpanded ? "Showing" : expandLabel}
+                      <span className="visually-hidden"> for {entity?.name ?? "this row"}</span>
                     </button>
                   </td>
                 ) : null}
+                {ranked ? (
+                  <td data-label="Rank" className="cell cell-rank">
+                    {ranks[index]}
+                  </td>
+                ) : null}
                 {columns.map((column) => (
-                  <td key={column.key} data-label={column.label} className={`cell cell--${column.type}`}>
+                  <td key={column.key} data-label={column.label} className={cellClass(column, ranked, rankedBy, nameColumn)}>
                     <Cell row={row} column={column} />
+                    {ranked && column === nameColumn ? (
+                      // opens the card on a phone, by CSS alone; a wide table shows every column and hides this
+                      <details className="row-more">
+                        <summary aria-label={`More about ${formatCell(row, column)}`} />
+                      </details>
+                    ) : null}
                   </td>
                 ))}
               </tr>
@@ -76,6 +100,38 @@ export default function DataTable({
       </table>
     </div>
   );
+}
+
+function cellClass(column, ranked, rankedBy, nameColumn) {
+  const base = `cell cell--${column.type}`;
+  if (!ranked) return base;
+  if (column === nameColumn) return `${base} cell-name`;
+  return column.key === rankedBy ? `${base} primary` : base;
+}
+
+/** 1, 2, 2, 4: rows with the same number share a rank, however the service broke the tie. */
+function ranksOf(rows, key) {
+  const ranks = [];
+  rows.forEach((row, index) => {
+    ranks.push(index && row[key] === rows[index - 1][key] ? ranks[index - 1] : index + 1);
+  });
+  return ranks;
+}
+
+/** A wiki path is one long word to a browser: let it wrap after a slash rather than in the middle of a name. */
+function breakable(text) {
+  const parts = String(text).split("/");
+  if (parts.length < 3) return text;
+  return parts.map((part, index) => (
+    <Fragment key={index}>
+      {index ? (
+        <>
+          /<wbr />
+        </>
+      ) : null}
+      {part}
+    </Fragment>
+  ));
 }
 
 function Cell({ row, column }) {
@@ -102,5 +158,5 @@ function Cell({ row, column }) {
       <span className="flag">yes</span>
     );
   }
-  return <>{formatCell(row, column)}</>;
+  return <>{breakable(formatCell(row, column))}</>;
 }

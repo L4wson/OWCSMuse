@@ -206,6 +206,95 @@ describe("coverage and limitations", () => {
   });
 });
 
+describe("the coverage line", () => {
+  const props = { question: "who had the most eliminations", suggestions: [], onAsk: () => {} };
+  const note = "results only for EWC 2024, World Finals 2025: no source records player stats there, so that part is not in this answer";
+  const answer = {
+    ...LEADERBOARD,
+    coverage: { stat_key: "Eliminations", maps_total: 14817, maps_with_stat: 14817, coverage_pct: 100, seasons_with_stat: [2024, 2025, 2026] },
+    notes: [note, "Another note."],
+    results_only: {
+      missing: "player stats",
+      note,
+      events: [{ name: "EWC 2024", season: 2024 }, { name: "World Finals 2025", season: 2025 }],
+    },
+  };
+
+  it("is one short line, with the events that have no stats folded behind 'Which ones?'", async () => {
+    render(<Result answer={answer} {...props} />);
+    expect(screen.getByTestId("coverage")).toHaveTextContent("Covers 14,817 maps, 2024–2026.");
+    expect(screen.getByTestId("context")).not.toHaveClass("context--partial");
+    const events = screen.getByTestId("missing-events");
+    expect(events).not.toHaveAttribute("open");
+    expect(events).toHaveTextContent("2 events have no player stats.");
+    expect(screen.getAllByTestId("note").map((n) => n.textContent)).toEqual(["Another note."]);
+
+    await userEvent.click(within(events).getByText("Which ones?"));
+    expect(events).toHaveAttribute("open");
+    expect(within(events).getByText("2024").nextSibling).toHaveTextContent("EWC 2024");
+    expect(within(events).getByText("2025").nextSibling).toHaveTextContent("World Finals 2025");
+  });
+
+  it("still shows the sentence when the service sends no list to fold", () => {
+    render(<Result answer={{ ...answer, results_only: undefined }} {...props} />);
+    expect(screen.getByTestId("context")).toHaveTextContent("results only for EWC 2024");
+  });
+
+  it("keeps the box for a stat that part of the slice does not have", () => {
+    render(<Result answer={LEADERBOARD_PARTIAL} {...props} />);
+    expect(screen.getByTestId("context")).toHaveClass("context--partial");
+  });
+});
+
+describe("a ranking", () => {
+  const props = { question: "q", suggestions: [], onAsk: () => {} };
+  const row = (id, total) => ({ player_id: id, nickname: id, total, entity: { id, type: "player", name: id, column: "player_id" } });
+  const ranking = (rows) => ({
+    ...LEADERBOARD,
+    aggregate: {
+      description: "Eliminations leaderboard",
+      ranked_by: "total",
+      columns: [{ key: "nickname", label: "Player", type: "text" }, { key: "total", label: "Total", type: "integer" }],
+      rows,
+    },
+  });
+
+  it("numbers its rows, gives equal numbers one rank, and marks the number that was asked about", () => {
+    render(<Result answer={ranking([row("a", 9), row("b", 7), row("c", 7), row("d", 1)])} {...props} onExpand={() => {}} />);
+    const rows = within(screen.getByTestId("aggregate")).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.querySelector(".cell-rank").textContent)).toEqual(["1", "2", "2", "4"]);
+    expect(rows[0].querySelector(".primary")).toHaveTextContent("9");
+  });
+
+  it("does not rank a single row, or rows the service did not call a ranking", () => {
+    const { rerender } = render(<Result answer={ranking([row("a", 9)])} {...props} />);
+    expect(screen.queryByRole("columnheader", { name: "Rank" })).toBeNull();
+    const plain = ranking([row("a", 9), row("b", 7)]);
+    rerender(<Result answer={{ ...plain, aggregate: { ...plain.aggregate, ranked_by: null } }} {...props} />);
+    expect(screen.queryByRole("columnheader", { name: "Rank" })).toBeNull();
+  });
+
+  it("goes to the rows it loads when they are off the screen, and stays put when they are not", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      render(<Result answer={ranking([row("a", 9), row("b", 7)])} {...props} onExpand={() => {}} />);
+      const at = (top) => {
+        screen.getByTestId("evidence").getBoundingClientRect = () => ({ top });
+      };
+      const see = screen.getByRole("button", { name: "See maps for b" });
+      at(200);
+      await userEvent.click(see);
+      expect(scroll).not.toHaveBeenCalled();
+      at(5000);
+      await userEvent.click(see);
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
+  });
+});
+
 describe("rows from one answer never survive into the next", () => {
   // Map-grain evidence has several rows per match (one per map), so `match_id` alone is not a row identity.
   const mapRow = (team, matchId, round) => ({
