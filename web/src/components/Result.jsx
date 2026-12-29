@@ -9,7 +9,7 @@ import ReadAs, { otherNotes } from "./ReadAs.jsx";
 import Refusal from "./Refusal.jsx";
 
 /** An answer, whichever of the three kinds it turned out to be. */
-export default function Result({ answer, suggestions, busy, onAsk, onPage, onExpand, pageSize, onPageSize }) {
+export default function Result({ answer, suggestions, busy, refreshing = false, onAsk, onPage, onExpand, pageSize, onPageSize }) {
   if (!answer) return null;
 
   // The service decides whether a shared link now reads differently; the client
@@ -29,7 +29,7 @@ export default function Result({ answer, suggestions, busy, onAsk, onPage, onExp
     return (
       <>
         <ParseChange changes={parseChanged} />
-        <Refusal answer={answer} suggestions={suggestions} onAsk={onAsk} onPage={onPage} busy={busy} pageSize={pageSize} onPageSize={onPageSize} />
+        <Refusal answer={answer} suggestions={suggestions} onAsk={onAsk} onPage={onPage} busy={busy} refreshing={refreshing} pageSize={pageSize} onPageSize={onPageSize} />
       </>
     );
   }
@@ -65,7 +65,15 @@ export default function Result({ answer, suggestions, busy, onAsk, onPage, onExp
         </section>
       ) : null}
 
-      <Evidence evidence={evidence} busy={busy} onPage={onPage} onAsk={onAsk} pageSize={pageSize} onPageSize={onPageSize} />
+      <Evidence
+        evidence={evidence}
+        busy={busy}
+        refreshing={refreshing}
+        onPage={onPage}
+        onAsk={onAsk}
+        pageSize={pageSize}
+        onPageSize={onPageSize}
+      />
       <Attribution attribution={answer.attribution} />
     </article>
   );

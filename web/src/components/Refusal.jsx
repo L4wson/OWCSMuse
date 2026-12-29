@@ -15,7 +15,7 @@ import ReadAs, { otherNotes } from "./ReadAs.jsx";
  * never recorded is refused *and* evidenced: the series happened, the maps do not
  * exist, and both halves of that are true at once.
  */
-export default function Refusal({ answer, suggestions = [], onAsk, onPage, busy, pageSize, onPageSize }) {
+export default function Refusal({ answer, suggestions = [], onAsk, onPage, busy, refreshing = false, pageSize, onPageSize }) {
   const alternatives = nearbyQuestions(answer, suggestions);
   const evidence = answer.evidence;
 
@@ -34,7 +34,7 @@ export default function Refusal({ answer, suggestions = [], onAsk, onPage, busy,
       {answer.suggestions?.length ? (
         <ul className="tips">
           {answer.suggestions.map((tip) => (
-            <li key={tip}>{tip}</li>
+            <li key={tip}>{quoted(tip)}</li>
           ))}
         </ul>
       ) : null}
@@ -47,7 +47,7 @@ export default function Refusal({ answer, suggestions = [], onAsk, onPage, busy,
           <p className="muted">
             What is known, even though the answer above is not:
           </p>
-          <Evidence evidence={evidence} busy={busy} onPage={onPage} pageSize={pageSize} onPageSize={onPageSize} />
+          <Evidence evidence={evidence} busy={busy} refreshing={refreshing} onPage={onPage} pageSize={pageSize} onPageSize={onPageSize} />
         </>
       ) : null}
       <Attribution attribution={answer.attribution} />
@@ -68,6 +68,13 @@ export default function Refusal({ answer, suggestions = [], onAsk, onPage, busy,
       ) : null}
     </section>
   );
+}
+
+/** The service marks an example question in a tip with backticks: show the example, not the marks. */
+function quoted(tip) {
+  return String(tip)
+    .split(/`([^`]+)`/)
+    .map((part, index) => (index % 2 ? <code key={index}>{part}</code> : part));
 }
 
 /**

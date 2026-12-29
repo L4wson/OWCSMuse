@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { formatCell } from "../format.js";
 
 // A row's identity. `match_id` alone is not one: map-grain evidence has a row per map, so a
@@ -78,6 +80,22 @@ export default function DataTable({
   );
 }
 
+/** A wiki path is one long word to a browser: let it wrap after a slash rather than in the middle of a name. */
+function breakable(text) {
+  const parts = String(text).split("/");
+  if (parts.length < 3) return text;
+  return parts.map((part, index) => (
+    <Fragment key={index}>
+      {index ? (
+        <>
+          /<wbr />
+        </>
+      ) : null}
+      {part}
+    </Fragment>
+  ));
+}
+
 function Cell({ row, column }) {
   const raw = row[column.key];
 
@@ -102,5 +120,5 @@ function Cell({ row, column }) {
       <span className="flag">yes</span>
     );
   }
-  return <>{formatCell(row, column)}</>;
+  return <>{breakable(formatCell(row, column))}</>;
 }

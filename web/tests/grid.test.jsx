@@ -253,6 +253,26 @@ describe("the grid page", () => {
     expect(loadStats()).toMatchObject({ streak: 1, last: 4 });
   });
 
+  it("puts the score right under the board when it ends, ahead of the list of answers", async () => {
+    mountGrid();
+    await guess(0, "haw", "Hawk");
+    await screen.findByTestId("grid-yours");
+    await userEvent.click(screen.getByRole("button", { name: /end game/i }));
+    await screen.findByTestId("grid-end");
+    const yours = screen.getAllByTestId("grid-yours");
+    expect(yours).toHaveLength(1);
+    expect(screen.getByTestId("grid-share-text").compareDocumentPosition(yours[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps the matches next to the name box, with the clue's definition after them", async () => {
+    mountGrid();
+    await userEvent.click(await screen.findByTestId("cell-0"));
+    await userEvent.type(screen.getByRole("textbox"), "haw");
+    const option = await screen.findByRole("button", { name: /Hawk/ });
+    const help = within(screen.getByTestId("grid-guess")).getByText(/10\+ maps in the role in the 2026 season/);
+    expect(option.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("copies the share text when there is no share sheet", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...window.navigator, share: undefined, clipboard: { writeText } });

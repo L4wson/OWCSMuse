@@ -159,12 +159,12 @@ function Game({ number, go }) {
         counts={over && reveal ? Object.fromEntries(reveal.cells.map((entry) => [entry.cell, entry.count])) : null}
       />
       <ClueInfo puzzle={puzzle} info={info} onClose={() => setInfo(null)} />
-      <YourAnswers puzzle={puzzle} game={game} />
 
       {over ? (
         <EndScreen puzzle={puzzle} game={game} reveal={reveal} stats={stats} go={go} />
       ) : (
         <>
+          <YourAnswers puzzle={puzzle} game={game} />
           <p className="grid-status" role="status" data-testid="grid-status">
             <strong>{left}</strong> {left === 1 ? "guess" : "guesses"} left · <strong>{score(game)}</strong>/9 filled
           </p>
@@ -208,11 +208,12 @@ function Game({ number, go }) {
 // reached on a phone, so the definition is never only a tooltip.
 function Header({ clue, place, role, className, info, onInfo }) {
   const long = clue.label.length > 16;
+  const longWord = clue.label.split(/\s+/).some((word) => word.length > 11);
   return (
     <button
       type="button"
       role={role}
-      className={`${className}${long ? " grid-head-long" : ""}${info === place ? " grid-head-open" : ""}`}
+      className={`${className}${long ? " grid-head-long" : ""}${longWord ? " grid-head-longword" : ""}${info === place ? " grid-head-open" : ""}`}
       title={clue.help || undefined}
       aria-expanded={info === place}
       data-testid={`head-${place}`}
@@ -263,7 +264,9 @@ function Row({ row, r, puzzle, game, selected, onSelect, info, onInfo, counts })
           return (
             // only the name on the board: the reason is written out under it, in "Your answers"
             <div key={col.key} className="grid-cell grid-cell--filled" role="gridcell" data-testid={`cell-${cell}`}>
-              <span className="grid-cell-name">{answer.name}</span>
+              <span className="grid-cell-name" style={{ "--chars": Math.max(6, answer.name.length) }}>
+                {answer.name}
+              </span>
               {possible}
             </div>
           );
@@ -303,7 +306,7 @@ function YourAnswers({ puzzle, game }) {
           <span className="muted">
             {puzzle.rows[Math.floor(cell / 3)].label} × {puzzle.cols[cell % 3].label}
           </span>
-          <span>{game.filled[cell].explanation}</span>
+          <span className="grid-yours-why">{game.filled[cell].explanation}</span>
           <MuseLink link={game.filled[cell].link} name={game.filled[cell].name} />
         </li>
       ))}
@@ -399,7 +402,6 @@ function GuessBox({ puzzle, game, cell, onVerdict, onError, onCancel }) {
           cancel
         </button>
       </div>
-      <p className="muted grid-guess-help">{[row.help, col.help].filter(Boolean).join(" ")}</p>
       <input
         ref={input}
         type="text"
@@ -439,6 +441,7 @@ function GuessBox({ puzzle, game, cell, onVerdict, onError, onCancel }) {
       ) : query.trim() ? (
         <p className="muted grid-guess-help">No player by that name yet. Keep typing.</p>
       ) : null}
+      <p className="muted grid-guess-help">{[row.help, col.help].filter(Boolean).join(" ")}</p>
     </section>
   );
 }
@@ -479,6 +482,9 @@ function EndScreen({ puzzle, game, reveal, stats, go }) {
         {shared === "copied" ? "Copied" : shared === "shared" ? "Shared" : "Share result"}
       </button>
       {shared === "manual" ? <p className="muted">Copy the text above to share it.</p> : null}
+
+      {/* after the score, not before it: nine answers with their reasons are a phone screen and a half */}
+      <YourAnswers puzzle={puzzle} game={game} />
 
       {reveal ? (
         <div className="grid-reveal" data-testid="grid-reveal">

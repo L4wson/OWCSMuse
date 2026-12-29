@@ -164,6 +164,26 @@ describe("asking", () => {
     expect(fetchMock.calls.some((call) => call.url.includes("page=2"))).toBe(true);
   });
 
+  it("shows that another page of rows is on its way, and leaves the answer above it alone", async () => {
+    window.history.replaceState({}, "", `/q/${VERSUS.slug}`);
+    let release;
+    const held = new Promise((resolve) => {
+      release = () => resolve(ok(pageOf(VERSUS, 2, VERSUS.evidence.rows)));
+    });
+    mount([[`/query/${VERSUS.slug}`, ({ path }) => (path.includes("page=2") ? held : ok(VERSUS))]]);
+
+    const evidence = await screen.findByTestId("evidence");
+    expect(evidence).toHaveAttribute("aria-busy", "false");
+    await userEvent.click(screen.getByRole("button", { name: "Older" }));
+    expect(screen.getByTestId("evidence")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByTestId("evidence")).toHaveClass("evidence--refreshing");
+    expect(screen.getByTestId("answer").closest(".result-stale")).toBeNull();
+
+    release();
+    await waitFor(() => expect(screen.getByTestId("evidence")).toHaveAttribute("aria-busy", "false"));
+    expect(screen.getByTestId("evidence")).not.toHaveClass("evidence--refreshing");
+  });
+
   it("offers 25, 50 and 100 rows per page, and refetches page 1 at the chosen size", async () => {
     window.history.replaceState({}, "", `/q/${VERSUS.slug}`);
     const { fetchMock } = mount([[`/query/${VERSUS.slug}`, ok(VERSUS)]]);
