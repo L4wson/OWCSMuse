@@ -20,6 +20,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "grid"))
 
+import build_experience as be  # noqa: E402
 import build_rarity as br  # noqa: E402
 from data import Appearance, Championship, MapRow, Placement, Warehouse  # noqa: E402
 
@@ -38,29 +39,35 @@ def config(**changes) -> dict:
     """Round numbers, so a score can be worked out by hand."""
     return {
         "rated_regions": ["na", "emea"],
-        "weights": {"team": 30, "results": 30, "playing_time": 20, "career": 20},
+        "weights": {"team": 30, "results": 20, "playing_time": 20, "career": 20, "experience": 10},
         "team_values": {"notable": 1.0, "main": 0.5, "open": 0.0},
-        "full_marks": {"team_series": 10, "result_points": 16, "series": 100, "maps": 400, "stages": 16, "seasons": 4},
+        "full_marks": {"team_series": 10, "result_points": 16, "series": 100, "maps": 400, "stages": 16, "seasons": 4,
+                       "experience_points": 16},
         "result_points": {"lan_title": 8, "lan_top4": 4, "lan": 2, "stage_title": 3, "stage_final": 2, "playoffs": 1},
+        "experience_points": {"league": 2, "contenders": 1},
         "tier_percentiles": {"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 20, "Legendary": 10},
+        "tier_spot_weight": 0.5, "tier_overrides": {},
         "partner_teams": [{"org_key": "partner", "name": "Partner"}], "big_orgs": [{"org_key": "big", "name": "Big"}],
         "academy_teams": [{"org_key": "academy", "name": "Academy"}], **changes,
     }
 
 
 def test_every_part_adds_its_weight():
-    record = br.Record(Counter(notable=10), series=25, maps=100, stages=4, seasons=2, results=Counter(lan_top4=1))
+    record = br.Record(Counter(notable=10), series=25, maps=100, stages=4, seasons=2, results=Counter(lan_top4=1),
+                       experience=Counter(league=1, contenders=2))
     parts = br.score_parts(record, config())
     assert parts["team"] == 30                              # 10 of 10 series for a notable team
-    assert parts["results"] == pytest.approx(15)            # sqrt(4 / 16) = 1/2 of 30
+    assert parts["results"] == pytest.approx(10)            # sqrt(4 / 16) = 1/2 of 20
     assert parts["playing_time"] == pytest.approx(10)       # sqrt(25/100) and sqrt(100/400) are both 1/2: half of 20
     assert parts["career"] == pytest.approx(10)             # sqrt(4/16) = 1/2 and 2/4 = 1/2: half of 20
+    assert parts["experience"] == pytest.approx(5)          # 2 + 1 + 1 = 4 points, sqrt(4 / 16) = 1/2 of 10
     assert br.notability(record, config()) == 65.0
 
 
 def test_the_score_runs_from_0_to_100_and_never_past():
     assert br.notability(br.Record(), config()) == 0
-    huge = br.Record(Counter(notable=999), series=999, maps=9999, stages=99, seasons=9, results=Counter(lan_title=99))
+    huge = br.Record(Counter(notable=999), series=999, maps=9999, stages=99, seasons=9, results=Counter(lan_title=99),
+                     experience=Counter(league=9))
     assert br.notability(huge, config()) == 100
 
 
@@ -78,13 +85,15 @@ def test_a_config_that_would_score_quietly_wrong_is_refused():
     br.check_config(config())
     br.check_config(CONFIG)                                 # the shipped one
     for broken in (
-        config(weights={"team": 30, "results": 30, "playing_time": 20, "career": 30}),
-        config(weights={"team": 50, "results": 30, "playtime": 20}),
+        config(weights={"team": 30, "results": 20, "playing_time": 20, "career": 20, "experience": 20}),
+        config(weights={"team": 30, "results": 30, "playing_time": 20, "career": 20}),
         config(result_points={"lan_title": 5}),
         config(team_values={"partner": 1}),
         config(full_marks={"series": 0}),
         config(tier_percentiles={"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 20, "Legendary": 20}),
         config(tier_percentiles={"Common": 20, "Uncommon": 25, "Rare": 25, "Epic": 30}),
+        config(experience_points={"league": 2}), config(tier_spot_weight=1.5), config(tier_spot_weight=-0.1),
+        config(tier_overrides={"p1": {"name": "P1", "tier": "Mythic"}}),
     ):
         with pytest.raises(ValueError):
             br.check_config(broken)
@@ -163,7 +172,7 @@ def test_international_places_come_from_prize_pools_or_a_proven_final():
 def test_the_table_is_best_known_first_with_the_tier_and_points_of_the_score():
     # ten players scoring 3, 6, ... 30 (1 to 10 series for a notable team) fit one cell each; two more fit none
     records = {f"p{n}": br.Record(Counter(notable=n)) for n in range(1, 11)}
-    records |= {"star": br.Record(Counter(notable=10), 100, 400, 16, 4, Counter(lan_title=2)), "nobody": br.Record()}
+    records |= {"star": br.Record(Counter(notable=10), 100, 400, 16, 4, Counter(lan_title=2), Counter(league=8)), "nobody": br.Record()}
     cutoffs, rows = br.rarity_table(records, {"nobody": "Anon"}, {f"p{n}": 1 for n in range(1, 11)}, config())
     # running totals are 10, 20, ... 100%: 20, 70 and 90 are met exactly; 45 is as near 40 as 50, and the first is taken
     assert cutoffs == {"Common": 27.0, "Uncommon": 21.0, "Rare": 12.0, "Epic": 6.0}
@@ -182,6 +191,62 @@ def test_players_who_fit_no_cell_never_move_the_cutoffs():
 def test_a_player_holds_a_spot_for_every_cell_they_fit():
     puzzles = [{"cells": [{"answers": {"a": {}, "b": {}}}, {"answers": {"b": {}}}]}, {"cells": [{"answers": {"c": {}}}]}]
     assert br.answer_spots(puzzles) == {"a": 1, "b": 2, "c": 1}
+
+
+def test_answer_players_count_half_each_by_head_and_by_cell():
+    spots = {"a": 6, "b": 1, "c": 1}
+    assert br.tier_weights(spots, 1) == {"a": 0.75, "b": 0.125, "c": 0.125}                       # cells only
+    assert br.tier_weights(spots, 0) == pytest.approx({"a": 1 / 3, "b": 1 / 3, "c": 1 / 3})       # players only
+    assert br.tier_weights(spots, 0.5) == pytest.approx({"a": 13 / 24, "b": 11 / 48, "c": 11 / 48})
+
+
+def test_an_override_changes_the_tier_and_nothing_else():
+    spots = {f"p{n}": 1 for n in range(1, 11)}
+    records = {p: br.Record(Counter(notable=int(p[1:]))) for p in spots}
+    by_hand = config(tier_overrides={"p1": {"name": "p1", "tier": "Epic"}})
+    (cutoffs, plain), (same, changed) = br.rarity_table(records, {}, spots, config()), br.rarity_table(records, {}, spots, by_hand)
+    assert cutoffs == same
+    assert [(a["id"], b["tier"], b["scored_tier"]) for a, b in zip(plain, changed, strict=True) if a != b] == [("p1", "Epic", "Legendary")]
+    assert {k: v for k, v in changed[-1].items() if k not in ("tier", "scored_tier")} == {k: v for k, v in plain[-1].items() if k != "tier"}
+
+
+@pytest.mark.parametrize("overrides", [{"gone": {"name": "p1", "tier": "Epic"}}, {"p1": {"name": "someone else", "tier": "Epic"}}])
+def test_an_override_for_the_wrong_player_is_refused(overrides):
+    spots = {f"p{n}": 1 for n in range(1, 11)}
+    records = {p: br.Record(Counter(notable=int(p[1:]))) for p in spots}
+    with pytest.raises(ValueError):
+        br.rarity_table(records, {}, spots, config(tier_overrides=overrides))
+
+
+# ---- experience before OWCS -----------------------------------------------------------------------------------------------
+
+def placing(page: str, team: str, players: dict | list, series: str = "Overwatch Contenders", kind: str = "", tier: str = "2") -> dict:
+    return {"pagename": page, "series": series, "opponentname": team, "opponentplayers": players, "liquipediatiertype": kind,
+            "liquipediatier": tier}
+
+
+def test_a_year_on_a_roster_counts_for_players_only():
+    league = {"series": "Overwatch League", "tier": "1"}
+    rows = [
+        placing("Overwatch_League/2023", "Shock", {"p1": "Some One", "p1dn": "SomeOne", "c1": "Coach"}, **league),
+        placing("Overwatch_League/2023/Pro-Am", "Shock", {"p1": "Sub"}, **league),
+        placing("Overwatch_League/2023/Pro-Am", "Guests", {"p1": "Guest"}, **league),            # not a League team
+        placing("Overwatch_League/2022/All-Star", "Shock", {"p1": "Sub"}, "Overwatch League", "Showmatch", "-1"),
+        placing("Overwatch_Contenders/2021/Season_1/Europe", "A", {"p1": "Sub"}),
+        placing("Overwatch_Contenders/2021/Season_2/Europe", "A", {"p1": "Sub"}),
+        placing("Overwatch_Contenders/2020/Season_1/Europe/Open_Qualifier", "B", {"p1": "Sub"}, kind="Qualifier"),
+        placing("Overwatch_Contenders/2020/Season_1/Europe", "C", []),
+    ]
+    assert be.experience(rows) == {"Some_One": {"league": [2023], "contenders": []}, "Sub": {"league": [2023], "contenders": [2021]}}
+
+
+def test_a_year_in_both_competitions_counts_once_as_the_better_one():
+    pages = {"Page": {"league": [2022, 2023], "contenders": [2021, 2022]}, "Other": {"league": [], "contenders": [2020, 2021]}}
+    value = {"league": 2, "contenders": 1}
+    assert br.experience_years("id", {"id": ["Page"]}, pages, value) == {"league": 2, "contenders": 1}
+    assert br.experience_years("id", {"id": ["Page", "Other"]}, pages, value) == {"league": 2, "contenders": 2}
+    assert br.experience_years("lp:player:Page", {}, pages, value) == {"league": 2, "contenders": 1}
+    assert br.experience_years("unlinked", {}, pages, value) == {}
 
 
 # ---- tiers, points, percentages -----------------------------------------------------------------------------------------
@@ -267,20 +332,27 @@ def test_the_shipped_scores_match_the_shipped_config():
     """An edited config, or new puzzles, that nobody rebuilt from would leave the site on the old tiers without a word."""
     doc = json.loads(br.OUT_PATH.read_text(encoding="utf-8"))
     spots = br.answer_spots(json.loads(br.PUZZLES_PATH.read_text(encoding="utf-8"))["puzzles"])
-    cutoffs = cutoffs_from_shares([(p["score"], spots[p["id"]]) for p in doc["players"]], CONFIG["tier_percentiles"])
+    weights = br.tier_weights(spots, CONFIG["tier_spot_weight"])
+    cutoffs = cutoffs_from_shares([(p["score"], weights.get(p["id"], 0)) for p in doc["players"]], CONFIG["tier_percentiles"])
     assert doc["tier_cutoffs"] == cutoffs, "run python scripts/grid/build_rarity.py"
     held = Counter()
     for p in doc["players"]:
-        held[p["tier"]] += spots[p["id"]]
+        held[tier_for(p["score"], cutoffs)] += weights.get(p["id"], 0)
     for tier, share in CONFIG["tier_percentiles"].items():
-        assert abs(100 * held[tier] / held.total() - share) < 2, f"{tier} is far from its share of the answer spots"
+        assert abs(100 * held[tier] - share) < 2, f"{tier} is far from its share"
+    overrides = CONFIG["tier_overrides"]
+    assert {p["id"]: (p["name"], p["tier"]) for p in doc["players"] if "scored_tier" in p} == {
+        i: (o["name"], o["tier"]) for i, o in overrides.items()}
     for p in doc["players"]:
-        assert p["tier"] == tier_for(p["score"], cutoffs) and p["points"] == rarity_points(p["score"])
+        assert p.get("scored_tier", p["tier"]) == tier_for(p["score"], cutoffs) and p["points"] == rarity_points(p["score"])
         assert all(0 <= p["parts"][part] <= CONFIG["weights"][part] for part in br.PARTS)
-        assert math.isclose(sum(p["parts"].values()), p["score"], abs_tol=0.25)      # four parts, each rounded
+        assert math.isclose(sum(p["parts"].values()), p["score"], abs_tol=0.3)       # five parts, each rounded
         points = sum(CONFIG["result_points"][kind] * n for kind, n in p["results"].items())
         earned = CONFIG["weights"]["results"] * math.sqrt(min(1, points / CONFIG["full_marks"]["result_points"]))
         assert math.isclose(p["parts"]["results"], earned, abs_tol=0.06)
+        years = sum(CONFIG["experience_points"][kind] * n for kind, n in p["experience"].items())
+        earned = CONFIG["weights"]["experience"] * math.sqrt(min(1, years / CONFIG["full_marks"]["experience_points"]))
+        assert math.isclose(p["parts"]["experience"], earned, abs_tol=0.06)
     assert {p["tier"] for p in doc["players"]} == set(TIERS)
 
 

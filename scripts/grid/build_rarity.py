@@ -6,7 +6,7 @@
 The weights, the team lists and the tier percentiles are in `scope/grid_rarity_config.json`, edited by hand. Run this after
 editing it, after adding puzzles, and whenever new series should count: the service only ever reads the file this writes.
 
-    score = team + results + playing time + career      (30 + 30 + 20 + 20 with the shipped weights)
+    score = team + results + playing time + career + experience      (26.25 + 26.25 + 16.25 + 16.25 + 15 as shipped)
 
 - **team**: the best of (tier value x share of `team_series` played at that tier or better). Partner teams and big orgs
   are notable; a team that reached a 2024 playoff, a 2025+ league or an international event is main-series; the rest,
@@ -15,9 +15,12 @@ editing it, after adding puzzles, and whenever new series should count: the serv
 - **playing time**: series and maps, half each, each on a square root. Where a competition has no map stats, a player
   in a series' line-up is given every map of it: an upper bound, since nothing says who sat out.
 - **career**: stages and international events played (square root) and seasons (straight), half each.
+- **experience**: years on an Overwatch League or Contenders roster before OWCS (`scope/grid_experience.json`), on a square
+  root. A year in both counts as the better one. A player with no reviewed Liquipedia page earns nothing here.
 
-The tiers divide the correct-answer spots of `scope/grid_puzzles.json` by the shares in the config: a player holds one spot
-for every cell they fit, in every puzzle. Rated players who fit none get a tier from the same cutoffs.
+The tiers divide the players who are a correct answer in `scope/grid_puzzles.json` by the shares in the config, counting
+each partly once and partly by the cells they fit (`tier_spot_weight`). Rated players who fit no cell get a tier from the
+same cutoffs. `tier_overrides` then sets a few by hand; it moves neither the score nor the cutoffs.
 
 Only a player with a series in a rated region is scored. One known only from international events (most Korean and
 Chinese players) is left out, and has no tier, until the owner decides how to rate them (2026-12-29).
@@ -46,13 +49,15 @@ from data import Warehouse  # noqa: E402
 from owcsmuse.grid.rarity import TIERS, cutoffs_from_shares, rarity_points, tier_for  # noqa: E402
 
 CONFIG_PATH = REPO / "scope" / "grid_rarity_config.json"
+EXPERIENCE_PATH = REPO / "scope" / "grid_experience.json"
 STAGES_PATH = REPO / "scope" / "grid_stages.json"
 PUZZLES_PATH = REPO / "scope" / "grid_puzzles.json"
 OUT_PATH = REPO / "scope" / "grid_rarity.json"
 
 STAGE_NAME = re.compile(r"^OWCS (\d{4}) (NA|EMEA) Stage (\d)(?: (.+))?$")
 PLAYOFF_PHASES = {"Playoffs", "Main Event"}
-PARTS = ("team", "results", "playing_time", "career")
+PARTS = ("team", "results", "playing_time", "career", "experience")
+LP_PLAYER = "lp:player:"
 RESULT_KINDS = ("lan_title", "lan_top4", "lan", "stage_title", "stage_final", "playoffs")
 
 SERIES_SQL = """
@@ -76,6 +81,7 @@ class Record:
     stages: int = 0
     seasons: int = 0
     results: Counter = field(default_factory=Counter)           # a RESULT_KINDS name -> events
+    experience: Counter = field(default_factory=Counter)        # league | contenders -> years
 
 
 def check_config(config: Mapping[str, Any]) -> None:
@@ -88,6 +94,13 @@ def check_config(config: Mapping[str, Any]) -> None:
         raise ValueError(f"result_points must name exactly {', '.join(RESULT_KINDS)}")
     if set(config["team_values"]) != {"notable", "main", "open"}:
         raise ValueError("team_values must name exactly notable, main, open")
+    if set(config["experience_points"]) != {"league", "contenders"}:
+        raise ValueError("experience_points must name exactly league, contenders")
+    if not 0 <= config["tier_spot_weight"] <= 1:
+        raise ValueError("tier_spot_weight must be from 0 to 1")
+    for player, override in config["tier_overrides"].items():
+        if override["tier"] not in TIERS:
+            raise ValueError(f"tier_overrides gives {override['name']} ({player}) no tier: {override['tier']!r}")
     if any(v <= 0 for v in config["full_marks"].values()):
         raise ValueError("full_marks must all be above 0")
     cutoffs_from_shares(((s, 1) for s in range(1, 101)), config["tier_percentiles"])        # the shares alone, on scores that never tie
@@ -117,11 +130,13 @@ def score_parts(record: Record, config: Mapping[str, Any]) -> dict[str, float]:
         counted += record.team_series[tier]
         team = max(team, value[tier] * share(counted, full["team_series"]))
     points = sum(config["result_points"][kind] * n for kind, n in record.results.items())
+    experience = sum(config["experience_points"][kind] * n for kind, n in record.experience.items())
     earned = {
         "team": team,
         "results": rooted(points, full["result_points"]),
         "playing_time": (rooted(record.series, full["series"]) + rooted(record.maps, full["maps"])) / 2,
         "career": (rooted(record.stages, full["stages"]) + share(record.seasons, full["seasons"])) / 2,
+        "experience": rooted(experience, full["experience_points"]),
     }
     return {part: config["weights"][part] * earned[part] for part in PARTS}
 
@@ -152,6 +167,26 @@ def international_places(warehouse: Warehouse, series: Iterable[Mapping[str, Any
             places[(cid, final[f"key{side}"])] = 1
             places[(cid, final[f"key{3 - side}"])] = 2
     return places
+
+
+def experience_years(player: str, pages: Mapping[str, Iterable[str]], experience: Mapping[str, Any],
+                     value: Mapping[str, float]) -> Counter:
+    """league | contenders -> years, over every Liquipedia page linked to the player. A year counts once, as the better."""
+    own = [player.removeprefix(LP_PLAYER)] if player.startswith(LP_PLAYER) else []
+    best: dict[int, str] = {}
+    for page in (*pages.get(player, ()), *own):
+        for kind, years in experience.get(page, {}).items():
+            for year in years:
+                if year not in best or value[kind] > value[best[year]]:
+                    best[year] = kind
+    return Counter(best.values())
+
+
+def tier_weights(spots: Mapping[str, int], spot_weight: float) -> dict[str, float]:
+    """How much each answer player counts when the tiers are cut: a blend of one each and one for every cell they fit.
+    The weights sum to 1."""
+    total = sum(spots.values())
+    return {p: spot_weight * n / total + (1 - spot_weight) / len(spots) for p, n in spots.items()}
 
 
 def player_records(warehouse: Warehouse, series: list[Mapping[str, Any]], stages: list[Mapping[str, Any]],
@@ -218,15 +253,21 @@ def rarity_table(records: Mapping[str, Record], names: Mapping[str, str], spots:
                  config: Mapping[str, Any]) -> tuple[dict[str, float], list[dict[str, Any]]]:
     """(the cutoffs that divide the answer spots, one row per player, best known first)."""
     scores = {player: notability(r, config) for player, r in records.items()}
-    cutoffs = cutoffs_from_shares([(scores[p], n) for p, n in spots.items() if p in scores], config["tier_percentiles"])
+    weights = tier_weights({p: n for p, n in spots.items() if p in scores}, config["tier_spot_weight"])
+    cutoffs = cutoffs_from_shares([(scores[p], w) for p, w in weights.items()], config["tier_percentiles"])
+    for player, override in config["tier_overrides"].items():
+        if player not in records or names.get(player, player) != override["name"]:
+            raise ValueError(f"tier_overrides: {player} is not a rated player named {override['name']!r}")
     rows = []
     for player, r in records.items():
         score = scores[player]
         rows.append({"id": player, "name": names.get(player) or player, "score": score,
-                     "tier": tier_for(score, cutoffs), "points": rarity_points(score),
+                     "tier": config["tier_overrides"].get(player, {}).get("tier") or tier_for(score, cutoffs), "points": rarity_points(score),
                      "parts": {k: round(v, 1) for k, v in score_parts(r, config).items()},
                      "series": r.series, "maps": r.maps, "stages": r.stages, "seasons": r.seasons,
-                     "results": {k: r.results[k] for k in RESULT_KINDS if r.results[k]}})
+                     "results": {k: r.results[k] for k in RESULT_KINDS if r.results[k]},
+                     "experience": {k: r.experience[k] for k in ("league", "contenders") if r.experience[k]},
+                     **({"scored_tier": tier_for(score, cutoffs)} if player in config["tier_overrides"] else {})})
     return cutoffs, sorted(rows, key=lambda row: (-row["score"], row["name"].casefold(), row["id"]))
 
 
@@ -239,12 +280,18 @@ def main(argv: list[str] | None = None) -> int:
     check_config(config)
     stages = json.loads(STAGES_PATH.read_text(encoding="utf-8"))["stages"]
 
+    experience = json.loads(EXPERIENCE_PATH.read_text(encoding="utf-8"))["pages"]
+
+    from build_facts import PLAYER_PAGES_SQL
     from data import load
     from db import connect_readonly
     conn = connect_readonly()
     try:
         warehouse = load(conn)
         series = conn.execute(SERIES_SQL).fetchall()
+        pages: dict[str, list[str]] = defaultdict(list)
+        for r in conn.execute(PLAYER_PAGES_SQL).fetchall():
+            pages[r["player_id"]].append(r["page"])
         conn.rollback()
     finally:
         conn.close()
@@ -255,7 +302,10 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"no series for these org_keys in {CONFIG_PATH.name}: {', '.join(unknown)}")
 
     spots = answer_spots(json.loads(PUZZLES_PATH.read_text(encoding="utf-8"))["puzzles"])
-    cutoffs, rows = rarity_table(player_records(warehouse, series, stages, config), warehouse.player_names, spots, config)
+    records = player_records(warehouse, series, stages, config)
+    for player, record in records.items():
+        record.experience = experience_years(player, pages, experience, config["experience_points"])
+    cutoffs, rows = rarity_table(records, warehouse.player_names, spots, config)
     unrated = len({a.player_id for a in warehouse.appearances}) - len(rows)
     counts, in_pool = Counter(r["tier"] for r in rows), Counter(r["tier"] for r in rows if r["id"] in spots)
     held = Counter()
