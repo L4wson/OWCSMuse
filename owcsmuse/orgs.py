@@ -45,14 +45,14 @@ import psycopg
 
 from .log import get_logger, log_event
 from .resolve import fold
+from .scope import decided_now, write_decisions
 
 log = get_logger("owcsmuse.orgs")
 
 DEFAULT_ORG_DECISIONS_PATH = Path("scope") / "org_decisions.json"
 DEFAULT_ORG_REPORT_PATH = Path("scope") / "org_report.md"
 
-# A pair with identical names still needs one corroborating signal.
-MIN_OVERLAP_SAME_NAME = 0.0      # any shared player, or date adjacency, is enough
+# A pair with identical names still needs one corroborating signal: any shared player, or date adjacency.
 MIN_OVERLAP_DIFFERENT_NAME = 0.6  # a rename must be carried by the roster
 MAX_GAP_DAYS = 500                # consecutive seasons, not an unrelated revival
 
@@ -149,11 +149,9 @@ class Proposal:
 
 def load_team_facts(conn: psycopg.Connection) -> dict[str, TeamFacts]:
     """Per team id: roster, date window, seasons and match count, from ingested data."""
-    facts: dict[str, TeamFacts] = {}
     with conn.cursor() as cur:
         cur.execute("SELECT team_id, name FROM teams WHERE name IS NOT NULL")
-        for r in cur.fetchall():
-            facts[r["team_id"]] = TeamFacts(team_id=r["team_id"], name=r["name"])
+        facts = {r["team_id"]: TeamFacts(team_id=r["team_id"], name=r["name"]) for r in cur.fetchall()}
         cur.execute(
             """
             SELECT t.team_id,
@@ -169,8 +167,7 @@ def load_team_facts(conn: psycopg.Connection) -> dict[str, TeamFacts]:
             """
         )
         for r in cur.fetchall():
-            f = facts.get(r["team_id"])
-            if f:
+            if f := facts.get(r["team_id"]):
                 f.first_at, f.last_at, f.matches = r["first_at"], r["last_at"], r["matches"]
                 f.seasons = set(r["seasons"] or [])
                 f.regions = set(r["regions"] or [])
@@ -181,24 +178,20 @@ def load_team_facts(conn: psycopg.Connection) -> dict[str, TeamFacts]:
             """
         )
         for r in cur.fetchall():
-            f = facts.get(r["team_id"])
-            if f:
-                f.players = set(r["players"] or [])
+            if f := facts.get(r["team_id"]):
+                f.players = set(r["players"])
         cur.execute("SELECT team_id, name, first_seen_at, last_seen_at FROM team_names ORDER BY team_id, first_seen_at")
         for r in cur.fetchall():
-            f = facts.get(r["team_id"])
-            if f:
+            if f := facts.get(r["team_id"]):
                 f.names.append((r["name"], r["first_seen_at"], r["last_seen_at"]))
     conn.commit()
     return {k: v for k, v in facts.items() if v.matches}
 
 
 def _overlap(a: TeamFacts, b: TeamFacts) -> tuple[float, int, int]:
-    if not a.players or not b.players:
-        return 0.0, 0, min(len(a.players), len(b.players))
-    shared = a.players & b.players
+    shared = len(a.players & b.players)
     smaller = min(len(a.players), len(b.players))
-    return (len(shared) / smaller if smaller else 0.0), len(shared), smaller
+    return (shared / smaller if smaller else 0.0), shared, smaller
 
 
 # OWCS is region-locked: a competing roster plays in one of 'na' or 'emea', not
@@ -292,13 +285,15 @@ def is_registration_placeholder(old: tuple[str, datetime, datetime], new: tuple[
     return None
 
 
+def _squash(name: str) -> str:
+    """The folded name without its spaces: "Virtuspro" and "Virtus pro" are one handle."""
+    return re.sub(r"[^a-z0-9]", "", fold(name))
+
+
 def _same_handle(a: str, b: str) -> bool:
     """A rename keeps the handle: equal after folding, equal without spaces/punctuation, or one contains the other."""
-    fa, fb = fold(a), fold(b)
-    squash = lambda x: re.sub(r"[^a-z0-9]", "", x)  # noqa: E731
-    if fa == fb or squash(fa) == squash(fb):
-        return True
-    return name_contains(a, b)[0] or name_contains(b, a)[0] or (squash(fa) and (squash(fa) in squash(fb) or squash(fb) in squash(fa)))
+    sa, sb = _squash(a), _squash(b)
+    return sa == sb or name_contains(a, b)[0] or bool(sa and (sa in sb or sb in sa))
 
 
 def classify_name_change(old: tuple[str, datetime, datetime], new: tuple[str, datetime, datetime]) -> dict[str, Any]:
@@ -349,9 +344,7 @@ def propose_window(team: TeamFacts, org_name: str) -> Optional[dict[str, Any]]:
     history = sorted(team.names, key=lambda x: x[1])
 
     def is_orgs(name: str) -> bool:
-        # the same handle with or without spaces ("Virtuspro" / "Virtus pro") is the org's name too
-        return (fold(name) == fold(org_name) or re.sub(r"[^a-z0-9]", "", fold(name)) == re.sub(r"[^a-z0-9]", "", fold(org_name))
-                or name_contains(name, org_name)[0])
+        return _squash(name) == _squash(org_name) or name_contains(name, org_name)[0]
 
     first_org = next((n for n in history if is_orgs(n[0])), None)
     if first_org is None:
@@ -378,24 +371,17 @@ def propose(conn: psycopg.Connection, facts: Optional[dict[str, TeamFacts]] = No
     for i, a_id in enumerate(ids):
         for b_id in ids[i + 1:]:
             a, b = facts[a_id], facts[b_id]
-            conflict = region_conflict(a, b)
-            if conflict:
+            if region_conflict(a, b):
                 continue
             name_exact = fold(a.name) == fold(b.name)
             overlap, shared, smaller = _overlap(a, b)
             adjacent, gap = _adjacency(a, b)
             contained, contain_note = name_contains(a.name, b.name)
-            if name_exact:
-                if not (shared or adjacent):
-                    continue
-                strength = "strong"
-            elif contained and adjacent:
-                strength = "review_required"
-            else:
-                if overlap < MIN_OVERLAP_DIFFERENT_NAME or not adjacent:
-                    continue
-                strength = "review_required"
-            if adjacent and gap is not None and gap > MAX_GAP_DAYS:
+            # an identical name needs any corroboration; a contained one, adjacent windows; a different one, both an
+            # adjacent window and most of the roster
+            if not (shared or adjacent if name_exact else adjacent and (contained or overlap >= MIN_OVERLAP_DIFFERENT_NAME)):
+                continue
+            if adjacent and gap > MAX_GAP_DAYS:
                 continue
             ev = []
             if name_exact:
@@ -407,11 +393,9 @@ def propose(conn: psycopg.Connection, facts: Optional[dict[str, TeamFacts]] = No
             ev.append(f"roster overlap {overlap:.0%}: {shared} of the smaller {smaller}-player roster shared"
                       if smaller else "no roster data for either team id")
             if adjacent:
-                ev.append(f"match windows do not overlap, {gap} day gap "
-                          f"({a.first_at:%Y-%m-%d}..{a.last_at:%Y-%m-%d} then {b.first_at:%Y-%m-%d}..{b.last_at:%Y-%m-%d})"
-                          if a.last_at < b.first_at else
-                          f"match windows do not overlap, {gap} day gap "
-                          f"({b.first_at:%Y-%m-%d}..{b.last_at:%Y-%m-%d} then {a.first_at:%Y-%m-%d}..{a.last_at:%Y-%m-%d})")
+                first, then = (a, b) if a.last_at < b.first_at else (b, a)
+                ev.append(f"match windows do not overlap, {gap} day gap ({first.first_at:%Y-%m-%d}..{first.last_at:%Y-%m-%d} "
+                          f"then {then.first_at:%Y-%m-%d}..{then.last_at:%Y-%m-%d})")
             else:
                 ev.append("match windows overlap, so these may be two teams that coexisted")
             seasons = sorted(a.seasons | b.seasons)
@@ -419,15 +403,14 @@ def propose(conn: psycopg.Connection, facts: Optional[dict[str, TeamFacts]] = No
             display = max((a, b), key=lambda t: (t.last_at or datetime.min.replace(tzinfo=timezone.utc)))
             windows = {}
             for t in (a, b):
-                w = propose_window(t, display.name)
-                if w:
+                if w := propose_window(t, display.name):
                     windows[t.team_id] = w
                     ev.append(f"window for {t.team_id[:8]}: from {w['valid_from'][:10]} - {w['basis']}")
             out.append(Proposal(
                 team_ids=[a_id, b_id], names=[a.name, b.name], org_id=slugify(display.name), org_name=display.name,
                 roster_overlap=round(overlap, 4), shared_players=shared, smaller_roster=smaller,
                 name_exact=name_exact, name_contained=contained, date_adjacent=adjacent, gap_days=gap, seasons=seasons,
-                matches=a.matches + b.matches, strength=strength, evidence=ev, windows=windows,
+                matches=a.matches + b.matches, strength="strong" if name_exact else "review_required", evidence=ev, windows=windows,
             ))
     out.sort(key=lambda p: (p.strength != "strong", -p.roster_overlap, p.org_name))
     log_event(log, logging.INFO, "org_proposals", proposals=len(out),
@@ -466,33 +449,27 @@ class OrgDecisions:
         """
         d = {"org_id": org_id, "org_name": org_name, "team_name": team_name, "note": note,
              "evidence": evidence or [], "valid_from": valid_from, "valid_to": valid_to,
-             "valid_from_name": valid_from_name, "valid_to_name": valid_to_name,
-             "decided_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+             "valid_from_name": valid_from_name, "valid_to_name": valid_to_name, "decided_at": decided_now()}
         self.data[team_id] = {k: v for k, v in d.items() if v is not None}
         return self.data[team_id]
 
-    def add_window(self, team_id: str, org_id: str, org_name: str, note: Optional[str] = None,
-                   team_name: Optional[str] = None, evidence: Optional[list[str]] = None,
-                   valid_from: Optional[str] = None, valid_to: Optional[str] = None,
-                   valid_from_name: Optional[str] = None, valid_to_name: Optional[str] = None) -> dict[str, Any]:
-        """Add a second (third, ...) windowed mapping to a team id that already has one.
+    def add_window(self, team_id: str, *args: Any, **window: Any) -> dict[str, Any]:
+        """Add a second (third, ...) windowed mapping, given as to `set`, to a team id that already has one.
 
         A team id whose names are several organisations' eras carries one window per era under `windows`; each
         window has the same fields as a plain decision. The first call on an undecided id is a plain `set`.
         """
-        if team_id not in self.data:
-            return self.set(team_id, org_id, org_name, note, team_name, evidence, valid_from, valid_to, valid_from_name, valid_to_name)
-        if not (valid_from or valid_from_name or valid_to or valid_to_name):
+        entry = self.data.get(team_id)
+        added = self.set(team_id, *args, **window)
+        if entry is None:
+            return added
+        if not any(k.startswith("valid_") for k in added):
+            self.data[team_id] = entry
             raise ValueError("a second mapping on one team id must be windowed")
-        entry = self.data[team_id]
-        if "windows" not in entry:
-            first = {k: v for k, v in entry.items() if k != "decided_at"}
-            entry = self.data[team_id] = {"windows": [first], "decided_at": entry.get("decided_at")}
-        w = {"org_id": org_id, "org_name": org_name, "team_name": team_name, "note": note, "evidence": evidence or [],
-             "valid_from": valid_from, "valid_to": valid_to, "valid_from_name": valid_from_name, "valid_to_name": valid_to_name}
-        entry["windows"].append({k: v for k, v in w.items() if v is not None})
-        entry["decided_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        return entry
+        decided_at = added.pop("decided_at")
+        eras = entry["windows"] if "windows" in entry else [{k: v for k, v in entry.items() if k != "decided_at"}]
+        self.data[team_id] = {"windows": [*eras, added], "decided_at": decided_at}
+        return self.data[team_id]
 
     def mappings(self, team_id: str) -> list[dict[str, Any]]:
         """Every org mapping decided for a team id: one for a plain decision, one per window otherwise."""
@@ -512,7 +489,7 @@ class OrgDecisions:
     def reject(self, team_a: str, team_b: str, reason: str,
                names: Optional[list[str]] = None) -> dict[str, Any]:
         d = {"team_ids": sorted((team_a, team_b)), "names": names or [], "reason": reason,
-             "decided_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+             "decided_at": decided_now()}
         self.rejections[pair_key(team_a, team_b)] = d
         return d
 
@@ -524,31 +501,27 @@ class OrgDecisions:
 
     def apply(self, proposals: Iterable[Proposal]) -> list[Proposal]:
         """Mark proposals that are already decided, whether merged or rejected."""
-        out = []
-        for p in proposals:
-            rejected = self.rejection(*p.team_ids) if len(p.team_ids) == 2 else None
+        out = list(proposals)
+        for p in out:
+            rejected = self.rejection(*p.team_ids)
             if rejected:
-                p.include, p.decision_source = False, "rejected"
-                p.note = rejected.get("reason")
-                out.append(p)
+                p.include, p.decision_source, p.note = False, "rejected", rejected.get("reason")
                 continue
-            shared = set.intersection(*[{m["org_id"] for m in self.mappings(t)} for t in p.team_ids]) if p.team_ids else set()
-            if shared:
-                org = sorted(shared)[0]
-                decided = [next(m for m in self.mappings(t) if m["org_id"] == org) for t in p.team_ids]
-                p.include, p.decision_source = True, "manual"
-                p.org_id, p.org_name = decided[0]["org_id"], decided[0].get("org_name", p.org_name)
-                p.note = decided[0].get("note")
-                for t, d in zip(p.team_ids, decided, strict=True):
-                    if d.get("valid_from") or d.get("valid_to"):
-                        p.windows[t] = {"valid_from": d.get("valid_from"), "valid_to": d.get("valid_to"), "basis": "decided"}
-                    else:
-                        p.windows.pop(t, None)      # decided for all time
-            out.append(p)
+            shared = set.intersection(*({m["org_id"] for m in self.mappings(t)} for t in p.team_ids))
+            if not shared:
+                continue
+            org = min(shared)
+            decided = [next(m for m in self.mappings(t) if m["org_id"] == org) for t in p.team_ids]
+            p.include, p.decision_source, p.note = True, "manual", decided[0].get("note")
+            p.org_id, p.org_name = org, decided[0].get("org_name", p.org_name)
+            for t, d in zip(p.team_ids, decided, strict=True):
+                if d.get("valid_from") or d.get("valid_to"):
+                    p.windows[t] = {"valid_from": d.get("valid_from"), "valid_to": d.get("valid_to"), "basis": "decided"}
+                else:
+                    p.windows.pop(t, None)      # decided for all time
         return out
 
     def save(self) -> Path:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         doc = {
             "note": ("Reviewed org identity. Keys under `decisions` are FACEIT team ids; each maps to the org it "
                      "belongs to, over [valid_from, valid_to) when those are set (ISO 8601; absent = for all time). "
@@ -560,8 +533,7 @@ class OrgDecisions:
             "decisions": dict(sorted(self.data.items(), key=lambda kv: (self.mappings(kv[0])[0].get("org_id", ""), kv[0]))),
             "rejections": dict(sorted(self.rejections.items())),
         }
-        self.path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        return self.path
+        return write_decisions(self.path, doc)
 
 
 def load_decisions(conn: psycopg.Connection, decisions: OrgDecisions) -> dict[str, int]:
@@ -589,7 +561,7 @@ def load_decisions(conn: psycopg.Connection, decisions: OrgDecisions) -> dict[st
         written = skipped = 0
         unresolved: list[dict[str, str]] = []
 
-        def sighting(team_id: str, name: Optional[str]) -> Optional[datetime]:
+        def sighting(team_id: str, name: str) -> Optional[datetime]:
             """When this FACEIT name was first seen on this team id, at the series' time as the facts read it.
 
             team_names.first_seen_at is FACEIT's timestamp, and a result_only series' FACEIT time is when the
@@ -599,8 +571,6 @@ def load_decisions(conn: psycopg.Connection, decisions: OrgDecisions) -> dict[st
             ambiguous links on production, 2026-10-02). The earliest time any source gives a series the team
             played under that name is the start; it covers the series on both sides.
             """
-            if not name:
-                return None
             cur.execute("""
                 SELECT least(
                     (SELECT first_seen_at FROM team_names WHERE team_id = %s AND name = %s),
@@ -609,40 +579,36 @@ def load_decisions(conn: psycopg.Connection, decisions: OrgDecisions) -> dict[st
                        FROM matches m LEFT JOIN liquipedia_matches lm ON lm.faceit_match_id = m.match_id
                       WHERE (m.faction1_team_id = %s AND m.faction1_name = %s) OR (m.faction2_team_id = %s AND m.faction2_name = %s))
                 ) AS at""", (team_id, name, team_id, name, team_id, name))
-            row = cur.fetchone()
-            return row["at"] if row and row["at"] else None
+            return cur.fetchone()["at"]
 
         for team_id, d in ((t, m) for t in decisions.data for m in decisions.mappings(t)):
             if team_id not in known:
                 skipped += 1
                 continue
             evidence = list(d.get("evidence") or [])
-            bounds: dict[str, Any] = {}
-            ok = True
-            for side in ("valid_from", "valid_to"):
-                bounds[side] = d.get(side)
+            bounds = {side: d.get(side) for side in ("valid_from", "valid_to")}
+            for side in bounds:
                 name = d.get(f"{side}_name")
-                if name and not bounds[side]:
-                    seen = sighting(team_id, name)
-                    if seen is None:
-                        unresolved.append({"team_id": team_id, "org_id": d["org_id"], side: name,
-                                           "reason": f"'{name}' never appears on this team id in team_names; mapping not applied"})
-                        ok = False
-                        break
-                    bounds[side] = seen
-                    evidence.append(f"{side} = {seen.isoformat(timespec='seconds')}: first sighting of '{name}' on this team id")
-                elif name and bounds[side]:
+                if not name:
+                    continue
+                if bounds[side]:
                     evidence.append(f"{side} sourced from the first sighting of '{name}'")
-            if not ok:
-                continue
-            cur.execute(
-                """
-                INSERT INTO team_orgs (team_id, org_id, source, evidence, valid_from, valid_to)
-                VALUES (%s, %s, 'manual', %s, coalesce(%s::timestamptz, '-infinity'), coalesce(%s::timestamptz, 'infinity'))
-                """,
-                (team_id, d["org_id"], psycopg.types.json.Jsonb(evidence), bounds["valid_from"], bounds["valid_to"]),
-            )
-            written += 1
+                    continue
+                bounds[side] = seen = sighting(team_id, name)
+                if seen is None:
+                    unresolved.append({"team_id": team_id, "org_id": d["org_id"], side: name,
+                                       "reason": f"'{name}' never appears on this team id in team_names; mapping not applied"})
+                    break
+                evidence.append(f"{side} = {seen.isoformat(timespec='seconds')}: first sighting of '{name}' on this team id")
+            else:
+                cur.execute(
+                    """
+                    INSERT INTO team_orgs (team_id, org_id, source, evidence, valid_from, valid_to)
+                    VALUES (%s, %s, 'manual', %s, coalesce(%s::timestamptz, '-infinity'), coalesce(%s::timestamptz, 'infinity'))
+                    """,
+                    (team_id, d["org_id"], psycopg.types.json.Jsonb(evidence), bounds["valid_from"], bounds["valid_to"]),
+                )
+                written += 1
         # a team id removed from the decisions file becomes unmapped again
         removed = len(before - set(decisions.data))
         # An org whose last team id was just unmapped (an unmerge, e.g. reversing
@@ -669,6 +635,8 @@ def render_report(proposals: list[Proposal], unmapped: Optional[list[dict[str, A
     strong = [p for p in pending if p.strength == "strong"]
     review = [p for p in pending if p.strength != "strong"]
     decided = [p for p in pending if p.decision_source == "manual"]
+    table = ["| decided | org | overlap | shared | names | seasons | matches | team ids | evidence |",
+             "|---|---|---|---|---|---|---|---|---|"]
     lines = [
         "# Org identity proposals",
         "",
@@ -695,8 +663,7 @@ def render_report(proposals: list[Proposal], unmapped: Optional[list[dict[str, A
         "",
         "## Strong proposals (identical names, corroborated)",
         "",
-        "| decided | org | overlap | shared | names | seasons | matches | team ids | evidence |",
-        "|---|---|---|---|---|---|---|---|---|",
+        *table,
     ]
 
     def row(p: Proposal) -> str:
@@ -710,9 +677,7 @@ def render_report(proposals: list[Proposal], unmapped: Optional[list[dict[str, A
                 f"{p.matches} | {ids} | {ev}{note} |")
 
     lines += [row(p) for p in strong] or ["| | | | | none | | | | |"]
-    lines += ["", "## Review required (names differ, merge only on roster evidence)", "",
-              "| decided | org | overlap | shared | names | seasons | matches | team ids | evidence |",
-              "|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "## Review required (names differ, merge only on roster evidence)", "", *table]
     lines += [row(p) for p in review] or ["| | | | | none | | | | |"]
     lines += ["", f"## Reviewed and rejected ({len(rejected)})", "",
               "Decided: these are different organisations. They are not proposed again.", "",

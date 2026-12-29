@@ -49,7 +49,6 @@ HISTORY_START = datetime(2025, 1, 1, tzinfo=timezone.utc)
 WINDOW_DAYS = 91
 MIN_WINDOW_DAYS = 7
 PAGE = 100
-MAX_ITEMS_PER_WINDOW = 600  # FACEIT offset cap: a full 600 means we are probably missing items
 
 
 def _now() -> datetime:
@@ -174,10 +173,10 @@ class Crawler:
 
     # ------------------------------------------------------------------- crawl
 
-    def _classify(self, competition_id: str, name: str, first_match_at: Optional[datetime], region: Optional[str]) -> Classification:
+    def _classify(self, competition_id: str, name: str, first_match_at: Optional[datetime]) -> Classification:
         key = competition_id or name
         if key not in self._class_cache:
-            proposed = classify_history_competition(name, first_match_at, region)
+            proposed = classify_history_competition(name, first_match_at)
             self._class_cache[key] = self.decisions.apply(competition_id, proposed) if competition_id else proposed
         return self._class_cache[key]
 
@@ -241,7 +240,7 @@ class Crawler:
                 batch: list[tuple[dict[str, Any], MatchRecord, Classification]] = []
                 for it in seen.values():
                     rec = parse_history_item(it)
-                    cls = self._classify(rec.championship_id or "", rec.competition_name or "", rec.started_at, rec.region)
+                    cls = self._classify(rec.championship_id or "", rec.competition_name or "", rec.started_at)
                     main_items += int(cls.include)
                     batch.append((it, rec, cls))
                 self._record_history_matches(cur, batch, generation, pid)
@@ -433,7 +432,7 @@ class Crawler:
         self.conn.commit()
         out = []
         for r in rows:
-            cls = self._classify(r["competition_id"], r["competition_name"] or "", r["first_match_at"], r["region"])
+            cls = self._classify(r["competition_id"], r["competition_name"] or "", r["first_match_at"])
             last = r["last_match_at"]
             out.append({
                 "championship_id": r["competition_id"],
@@ -468,8 +467,7 @@ class Crawler:
             cur.execute(
                 """
                 SELECT c.championship_id, c.name, c.include, c.scope_region, c.tier, c.season, c.first_match_at, c.last_match_at,
-                       count(m.match_id) AS matches, count(*) FILTER (WHERE m.ingest_state = 'complete') AS complete,
-                       count(DISTINCT m.faction1_team_id) + 0 AS _f1
+                       count(m.match_id) AS matches, count(*) FILTER (WHERE m.ingest_state = 'complete') AS complete
                 FROM championships c LEFT JOIN matches m USING (championship_id)
                 WHERE c.source = 'history'
                 GROUP BY c.championship_id ORDER BY c.first_match_at
@@ -491,7 +489,6 @@ class Crawler:
                     (comp["championship_id"], comp["championship_id"]),
                 )
                 comp["teams"] = cur.fetchone()["teams"]
-                comp.pop("_f1", None)
                 comp["weeks"] = weeks
                 comp["gaps"] = _gap_flags(weeks, comp)
         self.conn.commit()
@@ -511,7 +508,7 @@ def _gap_flags(weeks: list[dict[str, Any]], comp: dict[str, Any]) -> list[str]:
         missing = [(first + timedelta(days=7 * i)).isoformat() for i in range(expected_weeks) if (first + timedelta(days=7 * i)) not in present]
         flags.append(f"{len(missing)} empty week(s) inside the span: {', '.join(missing[:6])}")
     if len(counts) >= 3:
-        med = statistics.median(counts[1:-1]) if len(counts) > 2 else statistics.median(counts)
+        med = statistics.median(counts[1:-1])
         low = [f"{w['week'].isoformat()}={w['n']}" for w in weeks[1:-1] if med and w["n"] < 0.25 * med]
         if low:
             flags.append(f"thin week(s) vs median {med:g}: {', '.join(low)}")

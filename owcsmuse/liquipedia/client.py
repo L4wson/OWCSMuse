@@ -32,7 +32,7 @@ from typing import Any, Callable, Optional
 import httpx
 
 from ..log import get_logger, log_event
-from .store import Store
+from .store import Store, retry_after_seconds
 
 log = get_logger("owcsmuse.liquipedia")
 
@@ -119,12 +119,8 @@ class Fetched:
         return list((self.payload or {}).get("result") or [])
 
 
-def _retry_after_seconds(headers: dict[str, str]) -> Optional[float]:
-    v = headers.get("retry-after")
-    try:
-        return float(v) if v is not None else None
-    except ValueError:
-        return None
+def _pause(retry_after: Optional[float]) -> timedelta:
+    return timedelta(seconds=retry_after) if retry_after else DEFAULT_RATE_LIMIT_PAUSE
 
 
 class LiquipediaClient:
@@ -158,7 +154,7 @@ class LiquipediaClient:
         if not last:
             return None
         at, retry_after = last
-        until = at + (timedelta(seconds=retry_after) if retry_after else DEFAULT_RATE_LIMIT_PAUSE)
+        until = at + _pause(retry_after)
         return until if until > self._clock() else None
 
     def _scrub(self, value: Any) -> Any:
@@ -229,9 +225,8 @@ class LiquipediaClient:
                   ratelimit={k: v for k, v in headers.items() if "ratelimit" in k or k == "retry-after"})
 
         if resp.status_code == 429:
-            retry_after = _retry_after_seconds(headers)
-            raise LiquipediaRateLimited(raw_id, retry_after,
-                                        now + (timedelta(seconds=retry_after) if retry_after else DEFAULT_RATE_LIMIT_PAUSE))
+            retry_after = retry_after_seconds(headers)
+            raise LiquipediaRateLimited(raw_id, retry_after, now + _pause(retry_after))
         if resp.status_code != 200:
             raise LiquipediaHTTPError(resp.status_code, raw_id, _error_text(payload, body_text))
         if isinstance(payload, dict) and payload.get("error"):

@@ -6,9 +6,12 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
+
+import psycopg
 
 from . import __version__, staleness
 from .aggregates import MATERIALIZED_VIEWS, available_stats, refresh, stat_coverage_summary, stat_leaderboard
@@ -53,13 +56,29 @@ def _print(obj: Any) -> None:
     print(json.dumps(obj, indent=2, default=str))
 
 
+def _db(settings: Settings) -> psycopg.Connection:
+    return connect(settings.database_url, schema=settings.db_schema)
+
+
+def _raw_db(settings: Settings) -> psycopg.Connection:
+    """The connection raw payloads are stored on: autocommit, so a response is kept whatever the parse then does."""
+    return connect(settings.database_url, autocommit=True, schema=settings.db_schema)
+
+
+def _write(path: str, text: str) -> str:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    return str(out)
+
+
 def _client(settings: Settings, raw_conn=None) -> FaceitClient:
     sink = RawPayloadStore(raw_conn) if raw_conn is not None else None
     return FaceitClient(settings, sink=sink)
 
 
 def cmd_migrate(args: argparse.Namespace, settings: Settings) -> int:
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         applied = migrate(conn, settings.migrations_dir, settings.db_schema)
         # Reviewed OWCS competition names are data, not schema: keep them in step on every deploy. Only decided
         # names are written; with no decisions file this is a no-op.
@@ -79,14 +98,14 @@ def cmd_migrate(args: argparse.Namespace, settings: Settings) -> int:
 
 def cmd_heroes(args: argparse.Namespace, settings: Settings) -> int:
     from . import heroes
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         _print(heroes.load(conn, args.heroes))
     return 0
 
 
 def cmd_groups(args: argparse.Namespace, settings: Settings) -> int:
     from . import groups
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         _print(groups.load(conn, args.groups))
     return 0
 
@@ -94,9 +113,7 @@ def cmd_groups(args: argparse.Namespace, settings: Settings) -> int:
 def cmd_discover(args: argparse.Namespace, settings: Settings) -> int:
     pattern = re.compile(args.pattern, re.IGNORECASE) if args.pattern else OWCS_PATTERN
     names = args.name or list(DEFAULT_SEARCH_NAMES)
-    raw_conn = None
-    if not args.no_db:
-        raw_conn = connect(settings.database_url, autocommit=True, schema=settings.db_schema)
+    raw_conn = None if args.no_db else _raw_db(settings)
     decisions = Decisions(args.decisions)
     try:
         with _client(settings, raw_conn) as client:
@@ -119,17 +136,9 @@ def _scope_summary(manifest: dict[str, Any], manifest_path: Any, report_path: An
         "championships": len(champs),
         "included": sum(1 for c in champs if c["include"]),
         "manual_decisions": sum(1 for c in champs if c.get("decision_source") == "manual"),
-        "by_region_tier": _count_by(champs, lambda c: f"{c.get('scope_region')}/{c.get('tier')}"),
+        "by_region_tier": dict(sorted(Counter(f"{c.get('scope_region')}/{c.get('tier')}" for c in champs).items())),
         "included_names": sorted(c["name"] for c in champs if c["include"]),
     }
-
-
-def _count_by(items: list[dict[str, Any]], key) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for it in items:
-        k = key(it)
-        out[k] = out.get(k, 0) + 1
-    return dict(sorted(out.items()))
 
 
 def cmd_classify(args: argparse.Namespace, settings: Settings) -> int:
@@ -145,13 +154,9 @@ def cmd_classify(args: argparse.Namespace, settings: Settings) -> int:
 def cmd_decide(args: argparse.Namespace, settings: Settings) -> int:
     """Record a reviewed decision for one championship in the decisions file."""
     decisions = Decisions(args.decisions)
-    include = True if args.include else (False if args.exclude else None)
-    name = None
-    if args.manifest:
-        for c in read_manifest(args.manifest)["championships"]:
-            if c["championship_id"] == args.championship_id:
-                name = c["name"]
-                break
+    include = True if args.include else False if args.exclude else None
+    champs = read_manifest(args.manifest)["championships"] if args.manifest else []
+    name = next((c["name"] for c in champs if c["championship_id"] == args.championship_id), None)
     d = decisions.set(args.championship_id, region=args.region, tier=args.tier, include=include,
                       season=args.season, note=args.note, name=name)
     path = decisions.save()
@@ -161,7 +166,7 @@ def cmd_decide(args: argparse.Namespace, settings: Settings) -> int:
 
 def cmd_load_manifest(args: argparse.Namespace, settings: Settings) -> int:
     manifest = read_manifest(args.manifest)
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         out = Collector(conn, None, settings).load_manifest(manifest, accept_proposals=args.accept_proposals)
     _print(out)
     return 0
@@ -174,11 +179,8 @@ def cmd_check_listings(args: argparse.Namespace, settings: Settings) -> int:
         if args.championship:
             champs = [c for c in champs if c["championship_id"] in args.championship]
     else:
-        conn = connect(settings.database_url, schema=settings.db_schema)
-        try:
+        with _db(settings) as conn:
             champs = Collector(conn, None, settings).included_championships(args.championship or None)
-        finally:
-            conn.close()
     rows = []
     with _client(settings, None) as client:
         for ch in champs:
@@ -191,14 +193,14 @@ def cmd_check_listings(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_refresh(args: argparse.Namespace, settings: Settings) -> int:
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         timings = refresh(conn, args.view or None)
     _print({"refreshed": timings, "total_seconds": round(sum(timings.values()), 3)})
     return 0
 
 
 def cmd_stats(args: argparse.Namespace, settings: Settings) -> int:
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         if args.stat:
             if args.leaderboard:
                 out = stat_leaderboard(conn, args.stat, args.season, args.championship, args.min_maps, args.limit, args.order)
@@ -211,7 +213,7 @@ def cmd_stats(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_resolve(args: argparse.Namespace, settings: Settings) -> int:
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         cands = resolve(conn, args.query, args.type, args.limit, args.min_score if args.min_score is not None else MIN_SCORE)
     _print([c.as_dict() for c in cands])
     return 0
@@ -220,8 +222,8 @@ def cmd_resolve(args: argparse.Namespace, settings: Settings) -> int:
 def _crawler(settings: Settings, with_client: bool, decisions_path: Optional[str] = None):
     from .crawl import Crawler
 
-    raw_conn = connect(settings.database_url, autocommit=True, schema=settings.db_schema)
-    conn = connect(settings.database_url, schema=settings.db_schema)
+    raw_conn = _raw_db(settings)
+    conn = _db(settings)
     client = _client(settings, raw_conn) if with_client else None
     decisions = Decisions(decisions_path or DEFAULT_DECISIONS_PATH)
     return conn, raw_conn, client, Crawler(conn, client, settings, RawPayloadStore(raw_conn), decisions)
@@ -255,10 +257,8 @@ def cmd_crawl(args: argparse.Namespace, settings: Settings) -> int:
             _print(crawler.status())
         elif args.crawl_cmd == "competitions":
             comps = crawler.competitions()
-            path = Path(args.out)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(comps, indent=2, default=str, ensure_ascii=False) + "\n", encoding="utf-8")
-            _print({"written": str(path), "competitions": len(comps), "proposed_included": sum(1 for c in comps if c["include"]),
+            written = _write(args.out, json.dumps(comps, indent=2, default=str, ensure_ascii=False) + "\n")
+            _print({"written": written, "competitions": len(comps), "proposed_included": sum(1 for c in comps if c["include"]),
                     "names": [(c["name"], c["matches_seen"], c["include"]) for c in comps]})
     finally:
         if client:
@@ -268,14 +268,17 @@ def cmd_crawl(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+_PLAN_EXIT = {"complete": 0, "budget": 0, "rate_limited": 3, "failed": 4}
+
+
 def cmd_liquipedia(args: argparse.Namespace, settings: Settings) -> int:
     """Liquipedia via the LiquipediaDB API. Sends nothing unless OWCS_LIQUIPEDIA_ENABLED=1, and plans before it spends."""
     from .liquipedia import (LiquipediaClient, LiquipediaDisabled, LiquipediaError, LiquipediaRateLimited, PgStore,
                              requests_enabled, run_plan)
     from .liquipedia.stage1 import MATCH_ENDPOINT, PAGE_FIELD, VERIFY_PARAMS, describe_shape, stage1_plan
 
-    raw_conn = connect(settings.database_url, autocommit=True, schema=settings.db_schema)
-    conn = connect(settings.database_url, schema=settings.db_schema)
+    raw_conn = _raw_db(settings)
+    conn = _db(settings)
     key = settings.liquipedia_api_key.get_secret_value() if settings.liquipedia_api_key else None
     store = PgStore(raw_conn, settings.liquipedia_wiki)
     client = LiquipediaClient(key, store, base_url=settings.liquipedia_base_url, wiki=settings.liquipedia_wiki,
@@ -348,11 +351,11 @@ def cmd_liquipedia(args: argparse.Namespace, settings: Settings) -> int:
                 return 0
             result = run_plan(client, plan, max_requests=args.max_requests)
             _print(result.as_dict())
-            return {"complete": 0, "budget": 0, "rate_limited": 3, "failed": 4}[result.outcome]
+            return _PLAN_EXIT[result.outcome]
         if args.lp_cmd == "phantoms":
             from .liquipedia import phantoms as lp_phantoms
             from .liquipedia.pipeline import run_reconciliation
-            with connect(settings.database_url, schema=settings.db_schema) as conn:
+            with _db(settings) as conn:
                 run = run_reconciliation(conn, team_map_path=args.team_map, use_proposals=True)
                 rep = lp_phantoms.find(conn, run, args.team_map)
             Path(args.report).write_text(lp_phantoms.render(rep), encoding="utf-8")
@@ -378,16 +381,10 @@ def cmd_liquipedia(args: argparse.Namespace, settings: Settings) -> int:
             return 0
         result = run_plan(client, plan, max_requests=args.max_requests)
         _print(result.as_dict())
-        return {"complete": 0, "budget": 0, "rate_limited": 3, "failed": 4}[result.outcome]
-    except LiquipediaDisabled as exc:
-        print(str(exc), file=sys.stderr)
-        return 2
-    except LiquipediaRateLimited as exc:
-        print(str(exc), file=sys.stderr)
-        return 3
+        return _PLAN_EXIT[result.outcome]
     except LiquipediaError as exc:
         print(str(exc), file=sys.stderr)
-        return 4
+        return 2 if isinstance(exc, LiquipediaDisabled) else 3 if isinstance(exc, LiquipediaRateLimited) else 4
     finally:
         conn.close()
         raw_conn.close()
@@ -501,13 +498,11 @@ def cmd_competitions(args: argparse.Namespace, settings: Settings) -> int:
                 "left_for_review": sum(1 for p in proposals if p.status == "pending" and p.proposed)})
         return 0
     if args.comp_cmd == "load":
-        with connect(settings.database_url, schema=settings.db_schema) as conn:
+        with _db(settings) as conn:
             _print(comp_names.load(conn, decisions, proposals))
         return 0
     if args.comp_cmd == "propose":
-        report = Path(args.report)
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(comp_names.render_report(proposals), encoding="utf-8")
+        _write(args.report, comp_names.render_report(proposals))
     _print({"report": args.report, "competitions": len(proposals),
             "decided": sum(p.status == "decided" for p in proposals),
             "proposed_pending": sum(p.status == "pending" and bool(p.proposed) for p in proposals),
@@ -526,9 +521,9 @@ def cmd_identity(args: argparse.Namespace, settings: Settings) -> int:
     team_map = TeamMap(args.team_map)
     if args.identity_cmd == "decide":
         guid = args.player
-        if getattr(args, "nickname", None):
+        if args.nickname:
             # the GUID by a FACEIT name (nickname or in-game name), which must name exactly one player
-            with connect(settings.database_url, schema=settings.db_schema) as conn, conn.cursor() as cur:
+            with _db(settings) as conn, conn.cursor() as cur:
                 cur.execute("""SELECT player_id, nickname, game_player_name FROM players
                                 WHERE fold_name(nickname) = fold_name(%s) OR fold_name(game_player_name) = fold_name(%s)
                                    OR player_id IN (SELECT player_id FROM player_nicknames WHERE fold_name(nickname) = fold_name(%s))""",
@@ -539,7 +534,7 @@ def cmd_identity(args: argparse.Namespace, settings: Settings) -> int:
                 return 2
             guid = hits[0]["player_id"]
         decisions.set(args.page, None if args.new else guid, args.handle or args.page.split("_(")[0].replace("_", " "),
-                      args.note, args.real_name, display=getattr(args, "display", None))
+                      args.note, args.real_name, display=args.display)
         _print({"decisions_file": str(decisions.save()), "page": args.page, "decision": decisions.data[args.page]})
         return 0
     if args.identity_cmd == "forget":
@@ -551,7 +546,7 @@ def cmd_identity(args: argparse.Namespace, settings: Settings) -> int:
         d = decisions.reject(args.page, args.player, args.reason)
         _print({"decisions_file": str(decisions.save()), "rejected": d})
         return 0
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         if args.identity_cmd == "load":
             _print(lp_identity.load_identity(conn, decisions, team_map))
             return 0
@@ -564,9 +559,7 @@ def cmd_identity(args: argparse.Namespace, settings: Settings) -> int:
                 "left_for_review": sum(1 for p in proposals if p.strength == "review" and not p.decided)})
         return 0
     if args.identity_cmd == "propose":
-        report = Path(args.report)
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(lp_identity.render_report(proposals, team_map), encoding="utf-8")
+        _write(args.report, lp_identity.render_report(proposals, team_map))
     _print({"report": args.report, "pages": len(proposals),
             "decided": sum(1 for p in proposals if p.decided),
             "strong": sum(1 for p in proposals if p.strength == "strong" and not p.decided),
@@ -578,12 +571,12 @@ def cmd_identity(args: argparse.Namespace, settings: Settings) -> int:
 
 def cmd_orgs(args: argparse.Namespace, settings: Settings) -> int:
     decisions = OrgDecisions(args.decisions)
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         if args.orgs_cmd == "decide":
-            (decisions.add_window if getattr(args, "add", False) else decisions.set)(
+            (decisions.add_window if args.add else decisions.set)(
                 args.team_id, args.org, args.org_name or args.org, args.note,
-                valid_from=getattr(args, "valid_from", None), valid_to=getattr(args, "valid_to", None),
-                valid_from_name=getattr(args, "valid_from_name", None), valid_to_name=getattr(args, "valid_to_name", None))
+                valid_from=args.valid_from, valid_to=args.valid_to,
+                valid_from_name=args.valid_from_name, valid_to_name=args.valid_to_name)
             path = decisions.save()
             _print({"decisions_file": str(path), "team_id": args.team_id, "decision": decisions.get(args.team_id)})
             return 0
@@ -608,11 +601,8 @@ def cmd_orgs(args: argparse.Namespace, settings: Settings) -> int:
             return 0
         proposals = decisions.apply(propose_orgs(conn))
         if args.orgs_cmd == "propose":
-            report = Path(args.report)
-            report.parent.mkdir(parents=True, exist_ok=True)
-            report.write_text(render_org_report(proposals, unmapped_teams(conn)), encoding="utf-8")
             _print({
-                "report": str(report),
+                "report": _write(args.report, render_org_report(proposals, unmapped_teams(conn))),
                 "proposals": len(proposals),
                 "strong": sum(1 for p in proposals if p.strength == "strong" and p.decision_source != "rejected"),
                 "review_required": sum(1 for p in proposals
@@ -656,13 +646,8 @@ def cmd_alias(args: argparse.Namespace, settings: Settings) -> int:
         decisions.save()
         _print({"alias": args.alias, "removed": removed})
         return 0
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
-        if args.alias_cmd == "load":
-            _print(load_alias_decisions(conn, decisions))
-            return 0
-        if args.alias_cmd == "status":
-            _print({"aliases": list_aliases(conn)})
-            return 0
+    with _db(settings) as conn:
+        _print(load_alias_decisions(conn, decisions) if args.alias_cmd == "load" else {"aliases": list_aliases(conn)})
     return 0
 
 
@@ -697,7 +682,7 @@ def cmd_limitations(args: argparse.Namespace, settings: Settings) -> int:
 
 def cmd_check(args: argparse.Namespace, settings: Settings) -> int:
     """Warehouse invariants. Exit 1 on any discrepancy, so CI fails on a wrong-but-plausible answer."""
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         results = run_checks(conn, args.only or None)
         conn.rollback()  # read-only
     if args.json:
@@ -710,7 +695,7 @@ def cmd_check(args: argparse.Namespace, settings: Settings) -> int:
 def cmd_ask(args: argparse.Namespace, settings: Settings) -> int:
     from .nlq.pipeline import ask, render_text
 
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         answer = ask(conn, args.question, parser=args.parser, debug=args.debug,
                      with_evidence=not args.no_evidence, evidence_for=args.evidence_for,
                      evidence_page=args.page, evidence_page_size=args.page_size)
@@ -740,11 +725,11 @@ def cmd_queries(args: argparse.Namespace, settings: Settings) -> int:
     from . import querylog
 
     if args.prune:
-        with connect(settings.database_url, schema=settings.db_schema) as conn:
+        with _db(settings) as conn:
             print(json.dumps(querylog.prune(conn), indent=2))
         return 0
     since = _since(args.since)
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         if args.from_saved:
             items = querylog.replay_saved(conn, since)
         else:
@@ -767,8 +752,8 @@ MATCHES_FAILED = 4
 
 
 def _run_phases(args: argparse.Namespace, settings: Settings, do_list: bool, do_detail: bool) -> int:
-    raw_conn = connect(settings.database_url, autocommit=True, schema=settings.db_schema)
-    conn = connect(settings.database_url, schema=settings.db_schema)
+    raw_conn = _raw_db(settings)
+    conn = _db(settings)
     out: dict[str, Any] = {}
     try:
         with _client(settings, raw_conn) as client:
@@ -776,12 +761,8 @@ def _run_phases(args: argparse.Namespace, settings: Settings, do_list: bool, do_
             if do_list:
                 out["list"] = collector.run_list(args.championship or None).__dict__
             if do_detail:
-                out["detail"] = collector.run_detail(
-                    args.championship or None,
-                    getattr(args, "limit", None),
-                    getattr(args, "include_failed", False),
-                    getattr(args, "refresh", False),
-                ).__dict__
+                out["detail"] = collector.run_detail(args.championship or None, args.limit, args.include_failed,
+                                                     args.refresh).__dict__
     finally:
         conn.close()
         raw_conn.close()
@@ -802,8 +783,8 @@ def cmd_backfill(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_reprocess(args: argparse.Namespace, settings: Settings) -> int:
-    raw_conn = connect(settings.database_url, autocommit=True, schema=settings.db_schema)
-    conn = connect(settings.database_url, schema=settings.db_schema)
+    raw_conn = _raw_db(settings)
+    conn = _db(settings)
     try:
         collector = Collector(conn, None, settings, RawPayloadStore(raw_conn))
         out = collector.reprocess(args.championship or None, args.limit)
@@ -815,7 +796,7 @@ def cmd_reprocess(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_status(args: argparse.Namespace, settings: Settings) -> int:
-    with connect(settings.database_url, schema=settings.db_schema) as conn:
+    with _db(settings) as conn:
         out = Collector(conn, None, settings).status()
     _print(out)
     return 0
@@ -1166,7 +1147,7 @@ def _check_not_stale(args: argparse.Namespace, settings: Settings) -> None:
     applied = None
     if args.command not in _NO_DATABASE and not getattr(args, "no_db", False):
         try:
-            with connect(settings.database_url, schema=settings.db_schema) as conn:
+            with _db(settings) as conn:
                 applied = staleness.applied_migrations(conn)
         except Exception:
             applied = None  # unreachable: the command reports that itself

@@ -86,6 +86,36 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _match_columns(rec: MatchRecord) -> dict[str, Any]:
+    """The `matches` columns LIST and DETAIL both write from a parsed match."""
+    r = rec.result
+    return {
+        "match_id": rec.match_id,
+        "championship_id": rec.championship_id,
+        "competition_name": rec.competition_name,
+        "game_id": rec.game_id,
+        "region": rec.region,
+        "best_of": rec.best_of,
+        "status": rec.status,
+        "round": rec.round,
+        "group": rec.group,
+        "scheduled_at": rec.scheduled_at,
+        "configured_at": rec.configured_at,
+        "started_at": rec.started_at,
+        "finished_at": rec.finished_at,
+        "faceit_url": rec.faceit_url,
+        "f1_id": rec.faction1.team_id if rec.faction1 else None,
+        "f2_id": rec.faction2.team_id if rec.faction2 else None,
+        "f1_name": rec.faction1.name if rec.faction1 else None,
+        "f2_name": rec.faction2.name if rec.faction2 else None,
+        "winner": r.winner_faction,
+        "winner_team": rec.winner_team_id,
+        "f1_score": r.faction1_score,
+        "f2_score": r.faction2_score,
+        "maps_picked": len(rec.picks) or None,
+    }
+
+
 class Collector:
     def __init__(
         self,
@@ -247,7 +277,6 @@ class Collector:
 
     def _upsert_stub(self, cur: psycopg.Cursor, rec: MatchRecord, championship_id: str) -> bool:
         """Insert or refresh a match stub. Never clobbers a DETAIL-derived result. Returns True on insert."""
-        r = rec.result
         cur.execute(
             """
             INSERT INTO matches (
@@ -301,34 +330,12 @@ class Collector:
             RETURNING (xmax = 0) AS inserted
             """,
             {
-                "match_id": rec.match_id,
+                **_match_columns(rec),
                 "championship_id": rec.championship_id or championship_id,
-                "competition_name": rec.competition_name,
-                "game_id": rec.game_id,
-                "region": rec.region,
-                "best_of": rec.best_of,
-                "status": rec.status,
-                "round": rec.round,
-                "group": rec.group,
-                "scheduled_at": rec.scheduled_at,
-                "configured_at": rec.configured_at,
-                "started_at": rec.started_at,
-                "finished_at": rec.finished_at,
-                "faceit_url": rec.faceit_url,
-                "f1_id": rec.faction1.team_id if rec.faction1 else None,
-                "f2_id": rec.faction2.team_id if rec.faction2 else None,
-                "f1_name": rec.faction1.name if rec.faction1 else None,
-                "f2_name": rec.faction2.name if rec.faction2 else None,
                 "ingest_state": "skipped" if rec.involves_bye else "stub",
-                "winner": r.winner_faction,
-                "winner_team": rec.winner_team_id,
-                "f1_score": r.faction1_score,
-                "f2_score": r.faction2_score,
-                "maps_picked": len(rec.picks) or None,
             },
         )
-        row = cur.fetchone()
-        return bool(row and row["inserted"])
+        return cur.fetchone()["inserted"]
 
     # ================================================================== DETAIL
 
@@ -554,7 +561,6 @@ class Collector:
                 else:
                     state, error = "skipped", None  # cancelled / not played: nothing to score
 
-                r = rec.result
                 cur.execute(
                     """
                     INSERT INTO matches (match_id, championship_id, status, result_source, ingest_state)
@@ -603,30 +609,8 @@ class Collector:
                     WHERE match_id = %(match_id)s
                     """,
                     {
-                        "match_id": mid,
-                        "championship_id": rec.championship_id,
-                        "competition_name": rec.competition_name,
-                        "game_id": rec.game_id,
-                        "region": rec.region,
-                        "best_of": rec.best_of,
-                        "status": rec.status,
-                        "round": rec.round,
-                        "group": rec.group,
-                        "scheduled_at": rec.scheduled_at,
-                        "configured_at": rec.configured_at,
-                        "started_at": rec.started_at,
-                        "finished_at": rec.finished_at,
-                        "faceit_url": rec.faceit_url,
-                        "f1_id": rec.faction1.team_id if rec.faction1 else None,
-                        "f2_id": rec.faction2.team_id if rec.faction2 else None,
-                        "f1_name": rec.faction1.name if rec.faction1 else None,
-                        "f2_name": rec.faction2.name if rec.faction2 else None,
-                        "winner": r.winner_faction,
-                        "winner_team": rec.winner_team_id,
-                        "f1_score": r.faction1_score,
-                        "f2_score": r.faction2_score,
+                        **_match_columns(rec),
                         "flipped": flipped,
-                        "maps_picked": len(rec.picks) or None,
                         "maps_played": len(rounds) or None,
                         "state": state,
                         "error": error,
@@ -839,7 +823,10 @@ class Collector:
 
     @staticmethod
     def _upsert_players_batch(cur: psycopg.Cursor, rows: list[dict[str, Any]]) -> None:
-        """Batched form of _upsert_player: one executemany for players, one for nickname history."""
+        """GUID is identity; nickname and in-game name are mutable attributes, each with its own history table.
+
+        Batched: one executemany per table (it pipelines the round trips, which matters on a remote pooler).
+        """
         if not rows:
             return
         cur.executemany(
@@ -874,47 +861,3 @@ class Collector:
         game_rows = [{"id": r["id"], "name": r["gpname"], "seen": r["seen"]} for r in rows if r.get("gpname")]
         if game_rows:
             cur.executemany(GAME_NAME_UPSERT, game_rows)
-
-    @staticmethod
-    def _upsert_player(
-        cur: psycopg.Cursor,
-        player_id: str,
-        nickname: Optional[str],
-        game_player_id: Optional[str],
-        game_player_name: Optional[str],
-        avatar: Optional[str],
-        seen_at: datetime,
-    ) -> None:
-        """GUID is identity; nickname is a mutable attribute with history in player_nicknames."""
-        nick = nickname or player_id
-        cur.execute(
-            """
-            INSERT INTO players (player_id, nickname, game_player_id, game_player_name, avatar, first_seen_at, last_seen_at)
-            VALUES (%(id)s, %(nick)s, %(gpid)s, %(gpname)s, %(avatar)s, %(seen)s, %(seen)s)
-            ON CONFLICT (player_id) DO UPDATE SET
-                nickname = CASE WHEN %(seen)s >= COALESCE(players.last_seen_at, %(seen)s) THEN EXCLUDED.nickname ELSE players.nickname END,
-                game_player_name = CASE WHEN EXCLUDED.game_player_name IS NOT NULL
-                                         AND %(seen)s >= COALESCE(players.last_seen_at, %(seen)s)
-                                        THEN EXCLUDED.game_player_name ELSE players.game_player_name END,
-                game_player_id = COALESCE(EXCLUDED.game_player_id, players.game_player_id),
-                avatar = COALESCE(EXCLUDED.avatar, players.avatar),
-                first_seen_at = LEAST(players.first_seen_at, EXCLUDED.first_seen_at),
-                last_seen_at  = GREATEST(players.last_seen_at, EXCLUDED.last_seen_at),
-                updated_at = now()
-            """,
-            {"id": player_id, "nick": nick, "gpid": game_player_id, "gpname": game_player_name,
-             "avatar": avatar or None, "seen": seen_at},
-        )
-        if nickname:
-            cur.execute(
-                """
-                INSERT INTO player_nicknames (player_id, nickname, first_seen_at, last_seen_at)
-                VALUES (%(id)s, %(nick)s, %(seen)s, %(seen)s)
-                ON CONFLICT (player_id, nickname) DO UPDATE SET
-                    first_seen_at = LEAST(player_nicknames.first_seen_at, EXCLUDED.first_seen_at),
-                    last_seen_at  = GREATEST(player_nicknames.last_seen_at, EXCLUDED.last_seen_at)
-                """,
-                {"id": player_id, "nick": nickname, "seen": seen_at},
-            )
-        if game_player_name:
-            cur.execute(GAME_NAME_UPSERT, {"id": player_id, "name": game_player_name, "seen": seen_at})

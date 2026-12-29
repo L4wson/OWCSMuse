@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal, ROUND_HALF_UP
@@ -10,29 +11,29 @@ from typing import Any, Optional
 
 import psycopg
 
-from ..liquipedia.attribution import answer_attribution, attribution_block, attribution_for
+from ..liquipedia.attribution import answer_attribution, attribution_block, attribution_for, page_url
 from ..liquipedia.attribution import render_lines as render_attribution
 from ..aggregates import stat_coverage_summary
 from ..limitations import applicable as applicable_limitations
 from ..log import get_logger, log_event
 from ..resolve import Candidate, fold, resolve
+from . import bans
 from .columns import UNDESCRIBED
-from .compile import Compiled, Resolved, compile_query
+from .compile import Compiled, Resolved, _where, compile_query, side_clause
 from .evidence import (DEFAULT_PAGE_SIZE, Evidence, answer_matches, entity_of, fetch_evidence, fetch_missing_series,
                        is_map_grain)
 from .membership import history_matches, team_history
 from .parser import parse_question
 from .sentence import render_sentence, render_unanswerable
 from .schema import StructuredQuery, Unanswerable
-from .validate import SchemaInfo, resolve_period, validate
+from .validate import SchemaInfo, Validated, resolve_period, validate
 from .words import KnownNames, only_listed
 
 log = get_logger("owcsmuse.nlq")
 
-# Resolution policy: accept the top candidate when it is a strong match and
-# clearly ahead of any different entity; otherwise ask.
+# Resolution policy: accept the top candidate when it is a strong match and no
+# different entity is one too; otherwise ask.
 ACCEPT_SCORE = 0.9
-CLEAR_MARGIN = 0.15
 
 
 class ParserUnavailable(RuntimeError):
@@ -86,11 +87,6 @@ def _cannot(question: str, u: Unanswerable, query: Optional[StructuredQuery] = N
     return a
 
 
-def question_hint(name: str, entity_id: str) -> str:
-    """How to re-ask using an id instead of an ambiguous name."""
-    return entity_id
-
-
 def _decide(cands: list[Candidate]) -> tuple[Optional[Candidate], bool]:
     """(chosen, ambiguous). A genuine tie between entities is ambiguous.
 
@@ -110,13 +106,9 @@ def _decide(cands: list[Candidate]) -> tuple[Optional[Candidate], bool]:
     # against an org "Timeless Ethereal" with no series loaded asked which). Both with data is still a real question.
     others = [c for c in cands[1:] if (c.entity_type, c.entity_id) != (top.entity_type, top.entity_id)
               and (c.matches or not top.matches)]
-    if top.score >= ACCEPT_SCORE and (not others or others[0].score <= top.score - CLEAR_MARGIN or others[0].score < ACCEPT_SCORE):
+    if top.score >= ACCEPT_SCORE and (not others or others[0].score < ACCEPT_SCORE):
         return top, False
-    if top.score >= ACCEPT_SCORE and others and others[0].score >= ACCEPT_SCORE:
-        return None, True
-    if top.score < ACCEPT_SCORE:
-        return None, True
-    return top, False
+    return None, True
 
 
 def candidate_question(question: str, typed: Optional[str], candidate: Candidate) -> str:
@@ -155,7 +147,7 @@ def resolve_entities(conn: psycopg.Connection, q: StructuredQuery,
                                     reason=f"'{name}' is a word of the question, not a name",
                                     suggestions=["Name the player or team, or leave the name out to rank everyone."])
         # an org is a team-shaped entity; None lets a bare name resolve to either kind
-        etype = {"player": "player", "team": None, "opponent": None, "subject": None}[role]
+        etype = "player" if role == "player" else None
         cands = resolve(conn, name, etype, limit=6)
         chosen, ambiguous = _decide(cands)
         if chosen is None:
@@ -171,7 +163,7 @@ def resolve_entities(conn: psycopg.Connection, q: StructuredQuery,
             identical = sum(1 for c in cands if (c.current_name or "").lower() == (cands[0].current_name or "").lower())
             if identical > 1:
                 tip = ("These are different FACEIT entities with the same name, so no spelling tells them apart. "
-                       f"Re-ask with the id, e.g. \"{question_hint(name, cands[0].entity_id)}\".")
+                       f"Re-ask with the id, e.g. \"{cands[0].entity_id}\".")
             else:
                 tip = "Re-ask with the exact name, or with the id shown in brackets."
             for c in cands:
@@ -185,12 +177,10 @@ def resolve_entities(conn: psycopg.Connection, q: StructuredQuery,
         if role == "opponent":
             r.opponent_id, r.opponent_type = chosen.entity_id, chosen.entity_type
         elif chosen.entity_type == "player":
-            r.player_id = chosen.entity_id
-            r.subject_type = "player"
+            r.player_id, r.subject_type = chosen.entity_id, "player"
         else:
             r.team_id, r.subject_type = chosen.entity_id, chosen.entity_type
-    ans = Answer(status="ok", question="", entities=entities)
-    return r, ans
+    return r, Answer(status="ok", question="", entities=entities)
 
 
 _PLAYER_EQUIVALENT = {"record": "map_win_rate", "win_rate": "map_win_rate", "wins": "map_wins", "losses": "map_losses",
@@ -217,9 +207,8 @@ def _retarget(q: StructuredQuery, r: Resolved) -> StructuredQuery:
 def _entities_for_limitations(r: Resolved) -> list[tuple[str, Optional[str]]]:
     """The resolved entities, as (id, kind) pairs, for narrowing a limitation to this slice."""
     out: list[tuple[str, Optional[str]]] = []
-    left = r.player_id if r.subject_type == "player" else r.team_id
-    if left:
-        out.append((left, r.subject_type))
+    if r.subject_id:
+        out.append((r.subject_id, r.subject_type))
     if r.opponent_id:
         out.append((r.opponent_id, r.opponent_type))
     return out
@@ -228,7 +217,7 @@ def _entities_for_limitations(r: Resolved) -> list[tuple[str, Optional[str]]]:
 def _results_only_alternatives(question: str, q: StructuredQuery, r: Resolved) -> list[str]:
     """What a results-only slice CAN answer: the same entities at series grain, and the question without the region."""
     out: list[str] = []
-    left = r.names.get("subject") or r.names.get("player") or r.names.get("team")
+    left = r.subject_name
     right = r.names.get("opponent")
     if left and right:
         out.append(f"{left} series record against {right}")
@@ -242,15 +231,13 @@ def _results_only_alternatives(question: str, q: StructuredQuery, r: Resolved) -
         season = f"{q.filters.season} " if q.filters.season else ""
         out.append(f"{season}{champ} standings")
         out.append(f"team with the most series wins at the {season}{champ}")
-    region = q.filters.region
-    if region:
-        import re as _re
-        stripped = _re.sub(r"\b(in|for)\s+(the\s+)?(korea|south korea|korean|na|emea|eu|europe|north america|international)\b",
-                           "", question or "", flags=_re.I).strip()
-        stripped = _re.sub(r"\s{2,}", " ", stripped)
+    if q.filters.region:
+        stripped = re.sub(r"\b(in|for)\s+(the\s+)?(korea|south korea|korean|na|emea|eu|europe|north america|international)\b",
+                           "", question or "", flags=re.I).strip()
+        stripped = re.sub(r"\s{2,}", " ", stripped)
         if stripped and stripped != question:
             out.append(stripped)
-    return [a for i, a in enumerate(out) if a not in out[:i]]
+    return list(dict.fromkeys(out))
 
 
 def _alternatives(question: str, q: StructuredQuery, r: Resolved,
@@ -261,7 +248,7 @@ def _alternatives(question: str, q: StructuredQuery, r: Resolved,
     answer to everything else: when the entities resolved and the data simply is
     not in the slice that was asked for, the useful reply is a question that is.
     """
-    left = r.names.get("subject") or r.names.get("player") or r.names.get("team")
+    left = r.subject_name
     right = r.names.get("opponent")
     out: list[str] = []
 
@@ -286,37 +273,35 @@ def _alternatives(question: str, q: StructuredQuery, r: Resolved,
 
     # Never offer the question that just failed.
     asked = (question or "").strip().lower()
-    seen: list[str] = []
-    for candidate in out:
-        if candidate.strip().lower() != asked and candidate not in seen:
-            seen.append(candidate)
-    return seen[:4]
+    return [c for c in dict.fromkeys(out) if c.strip().lower() != asked][:4]
+
+
+def _one(conn: psycopg.Connection, event: str, sql: str, params: list) -> Optional[dict]:
+    """One row of counts that explains an answer. None, logged as `event`, when it fails: it never costs the answer."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+            row = cur.fetchone()
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        log_event(log, logging.WARNING, event, exc_info=True)
+        return None
+    return row
 
 
 def _pairing_sides(conn: psycopg.Connection, q: StructuredQuery, r: Resolved) -> dict[str, int]:
     """How a pairing's series split, by line-up for a player (042): {'opposed': on opposite sides, 'same_side': on one}.
     'same_side' is a player on the org's own side, or two players on one line-up - teammates, never opponents."""
-    from .compile import side_clause
-    left_id = r.player_id if r.subject_type == "player" else r.team_id
-    if not (left_id and r.opponent_id):
-        return {"opposed": 0, "same_side": 0}
-    a_sql, a_params = side_clause(left_id, r.subject_type, r, "team_id", alias="f")
+    a_sql, a_params = side_clause(r.subject_id, r.subject_type, r, "team_id", alias="f")
     opp_sql, opp_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id", alias="f")
     same_sql, same_params = side_clause(r.opponent_id, r.opponent_type, r, "team_id", alias="f")
     season = "(%s::int IS NULL OR f.season = %s) AND (%s::text IS NULL OR f.region = %s)"
     cut = [q.filters.season] * 2 + [q.filters.region] * 2
-    try:
-        with conn.cursor() as cur:
-            cur.execute(f"""SELECT (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {opp_sql} AND {season}) AS opposed,
-                                   (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {same_sql} AND {season}) AS same_side""",
-                        a_params + opp_params + cut + a_params + same_params + cut)
-            row = cur.fetchone()
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        log_event(log, logging.WARNING, "pairing_sides_failed", exc_info=True)
-        return {"opposed": 0, "same_side": 0}
-    return {"opposed": int(row["opposed"] or 0), "same_side": int(row["same_side"] or 0)}
+    return _one(conn, "pairing_sides_failed",
+                f"""SELECT (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {opp_sql} AND {season}) AS opposed,
+                           (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {same_sql} AND {season}) AS same_side""",
+                a_params + opp_params + cut + a_params + same_params + cut) or {"opposed": 0, "same_side": 0}
 
 
 def _season_region(q: StructuredQuery) -> str:
@@ -329,8 +314,7 @@ def _never_opposed_reason(q: StructuredQuery, r: Resolved, sides: dict[str, int]
     """A pairing that was only ever on one side: a player and his own team, or two teammates."""
     if sides["opposed"] or not sides["same_side"]:
         return None
-    left = r.names.get("subject") or r.names.get("player") or r.names.get("team") or ""
-    right = r.names.get("opponent") or ""
+    left, right = r.subject_name, r.names["opponent"]
     where = _season_region(q)
     n = sides["same_side"]
     if r.subject_type == "player" and r.opponent_type == "player":
@@ -339,89 +323,47 @@ def _never_opposed_reason(q: StructuredQuery, r: Resolved, sides: dict[str, int]
     return f"{player} played for {team}{where} ({n} series), never against them"
 
 
-def _missing_team_maps_note(conn: psycopg.Connection, q: StructuredQuery, r: Resolved, rows: list[dict]) -> list[str]:
-    """Team v team: the series between them with no map results from any source (neither FACEIT's rounds nor
-    Liquipedia's games), by org key like the record itself. Since 041 a Liquipedia-only series has maps; only a
-    FACEIT result_only series Liquipedia does not cover has none."""
-    a, b = r.org_key(r.team_id, r.subject_type), r.org_key(r.opponent_id, r.opponent_type)
-    try:
-        with conn.cursor() as cur:
-            cur.execute(
-                """SELECT count(*) AS matches, sum(coalesce(f.map_wins, 0) + coalesce(f.map_losses, 0)) AS maps,
+def _missing_maps_note(conn: psycopg.Connection, q: StructuredQuery, r: Resolved, rows: list[dict]) -> list[str]:
+    """Series both sides played with no map results from any source (neither FACEIT's rounds nor Liquipedia's games).
+
+    A versus record is map grain, so such a series contributes nothing. Saying so is the difference between "0-0"
+    meaning "never met" and meaning "met, but no source recorded the maps". With a player on either side these are the
+    series the two were on opposite sides of (042's line-ups, so never his own team's) that put no map into the record:
+    since 045 every played map counts, stats or not.
+    """
+    left_key, right_key = r.org_key(r.subject_id, r.subject_type), r.org_key(r.opponent_id, r.opponent_type)
+    a_sql, a_params = side_clause(r.subject_id, r.subject_type, r, "team_id", alias="f")
+    b_sql, b_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id", alias="f")
+    met, further, whose = "They were on opposite sides in", "on opposite sides", "those series'"
+    pair = " AND v.player_id = %s AND v.opponent_org_key = %s"
+    if r.subject_type == "player" and r.opponent_type == "player":
+        view, pair_params = "fact_player_versus", [r.subject_id, r.opponent_id]
+        pair = " AND v.player_id = %s AND v.opponent_player_id = %s"
+    elif r.subject_type == "player":
+        view, pair_params = "fact_player_map_results", [r.subject_id, right_key]
+    elif r.opponent_type == "player":
+        view, pair_params = "fact_player_map_results", [r.opponent_id, left_key]
+    else:
+        view, pair, pair_params = "fact_team_maps", "", []
+        met, further, whose = "They did meet:", "between them", "their"
+    row = _one(conn, "missing_maps_note_failed",
+               f"""SELECT count(*) AS matches, sum(coalesce(f.map_wins, 0) + coalesce(f.map_losses, 0)) AS maps,
                           array_agg(DISTINCT f.season ORDER BY f.season) AS seasons
                      FROM fact_team_matches f
-                    WHERE f.org_key = %s AND f.opponent_org_key = %s AND (%s::int IS NULL OR f.season = %s)
+                    WHERE {a_sql} AND {b_sql} AND (%s::int IS NULL OR f.season = %s)
                       AND (%s::text IS NULL OR f.region = %s)
-                      AND NOT EXISTS (SELECT 1 FROM fact_team_maps m WHERE m.match_id = f.match_id)""",
-                (a, b, q.filters.season, q.filters.season, q.filters.region, q.filters.region))
-            row = cur.fetchone()
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        log_event(log, logging.WARNING, "missing_maps_note_failed", exc_info=True)
-        return []
+                      AND NOT EXISTS (SELECT 1 FROM {view} v WHERE v.match_id = f.match_id{pair})""",
+               a_params + b_params + [q.filters.season] * 2 + [q.filters.region] * 2 + pair_params)
     if not row or not row["matches"]:
         return []
-    n, maps, seasons = row["matches"], row["maps"] or 0, ", ".join(map(str, row["seasons"] or []))
-    if not rows or not (rows[0].get("maps") or 0):
-        return [f"They did meet: {n} series in season {seasons} ({maps} maps by series score), but no source records "
-                "their map results, so none can count toward a map record."]
-    return [f"A further {n} series between them in season {seasons} ({maps} maps by series score) have no map results "
-            "from any source and are excluded from the record above."]
+    n = row["matches"]
+    span = f"in season {', '.join(map(str, row['seasons'] or []))} ({row['maps'] or 0} maps by series score)"
+    if not rows or not rows[0]["maps"]:
+        return [f"{met} {n} series {span}, but no source records {whose} map results, so none can count toward a map "
+                "record."]
+    return [f"A further {n} series {further} {span} have no map results from any source and are excluded from the "
+            "record above."]
 
-
-def _missing_maps_note(conn: psycopg.Connection, q: StructuredQuery, r: Resolved, rows: list[dict]) -> list[str]:
-    """Series both sides played that carry no map stats.
-
-    A versus record is map grain, so a `result_only` series contributes nothing.
-    Saying so is the difference between "0-0" meaning "never met" and meaning
-    "met, but FACEIT recorded no maps".
-    """
-    left_id = r.player_id if r.subject_type == "player" else r.team_id
-    left_type = r.subject_type
-    if not (left_id and r.opponent_id):
-        return []
-    if left_type != "player" and r.opponent_type != "player":
-        return _missing_team_maps_note(conn, q, r, rows)
-    # a player on either side: the series the two were on opposite sides of (042's line-ups, so never his own team's)
-    # that put no map into the record - since 045 every played map counts, stats or not, so these are the series with
-    # no map result from any source
-    from .compile import side_clause
-    a_sql, a_params = side_clause(left_id, left_type, r, "team_id", alias="f")
-    b_sql, b_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id", alias="f")
-    if left_type == "player" and r.opponent_type == "player":
-        view = "fact_player_versus"
-        pair, pair_params = "v.player_id = %s AND v.opponent_player_id = %s", [left_id, r.opponent_id]
-    elif left_type == "player":
-        view = "fact_player_map_results"
-        pair, pair_params = "v.player_id = %s AND v.opponent_org_key = %s", [left_id, r.org_key(r.opponent_id, r.opponent_type)]
-    else:
-        view = "fact_player_map_results"
-        pair, pair_params = "v.player_id = %s AND v.opponent_org_key = %s", [r.opponent_id, r.org_key(left_id, left_type)]
-    try:
-        with conn.cursor() as cur:
-            cur.execute(
-                f"""SELECT count(*) AS matches, sum(coalesce(f.map_wins, 0) + coalesce(f.map_losses, 0)) AS maps,
-                           array_agg(DISTINCT f.season ORDER BY f.season) AS seasons
-                      FROM fact_team_matches f
-                     WHERE {a_sql} AND {b_sql} AND (%s::int IS NULL OR f.season = %s)
-                       AND (%s::text IS NULL OR f.region = %s)
-                       AND NOT EXISTS (SELECT 1 FROM {view} v WHERE v.match_id = f.match_id AND {pair})""",
-                a_params + b_params + [q.filters.season, q.filters.season, q.filters.region, q.filters.region] + pair_params)
-            row = cur.fetchone()
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        log_event(log, logging.WARNING, "missing_maps_note_failed", exc_info=True)
-        return []
-    if not row or not row["matches"]:
-        return []
-    n, maps, seasons = row["matches"], row["maps"] or 0, ", ".join(map(str, row["seasons"] or []))
-    if not rows or not (rows[0].get("maps") or 0):
-        return [f"They were on opposite sides in {n} series in season {seasons} ({maps} maps by series score), but no "
-                "source records those series' map results, so none can count toward a map record."]
-    return [f"A further {n} series on opposite sides in season {seasons} ({maps} maps by series score) have no map "
-            "results from any source and are excluded from the record above."]
 
 def _slice_phrase(q: StructuredQuery) -> str:
     f = q.filters
@@ -441,28 +383,14 @@ def _slice_phrase(q: StructuredQuery) -> str:
 
 def _entity_footprint(conn: psycopg.Connection, r: Resolved) -> Optional[dict]:
     """What the resolved entity has anywhere in scope: its seasons and how much, ignoring the question's filters."""
-    if r.player_id and r.subject_type in (None, "player"):
-        sql = ("SELECT array_agg(DISTINCT season ORDER BY season) AS seasons, count(DISTINCT match_id) AS matches, "
-               "count(*) AS maps FROM fact_player_maps WHERE player_id = %s")
-        params, unit = [r.player_id], "maps with stats"
-    elif r.team_id:
-        key = r.org_key(r.team_id, r.subject_type)
-        sql = ("SELECT array_agg(DISTINCT season ORDER BY season) AS seasons, count(DISTINCT match_id) AS matches, "
-               "count(DISTINCT match_id) AS maps FROM fact_team_matches WHERE org_key = %s")
-        params, unit = [key], "series"
+    if r.subject_type == "player":
+        unit, counted, source, key = "maps with stats", "count(*)", "fact_player_maps WHERE player_id", r.player_id
     else:
-        return None
-    try:
-        with conn.cursor() as cur:
-            cur.execute(sql, params)
-            row = cur.fetchone()
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        log_event(log, logging.WARNING, "entity_footprint_failed", exc_info=True)
-        return None
-    seasons = [x for x in (row["seasons"] or []) if x is not None] if row else []
-    return {"seasons": seasons, "matches": row["matches"] if row else 0, "count": row["maps"] if row else 0, "unit": unit}
+        unit, counted, source = "series", "count(DISTINCT match_id)", "fact_team_matches WHERE org_key"
+        key = r.org_key(r.team_id, r.subject_type)
+    row = _one(conn, "entity_footprint_failed", f"SELECT array_agg(DISTINCT season ORDER BY season) AS seasons, "
+                                                f"{counted} AS n FROM {source} = %s", [key])
+    return row and {"seasons": [x for x in (row["seasons"] or []) if x is not None], "count": row["n"], "unit": unit}
 
 
 def _empty_slice(conn: psycopg.Connection, question: str, q: StructuredQuery, r: Resolved) -> tuple[str, list[str], list[str]]:
@@ -473,7 +401,7 @@ def _empty_slice(conn: psycopg.Connection, question: str, q: StructuredQuery, r:
     """
     generic = ("the query is valid but nothing in scope matches these filters",
                ["Loosen the season / tournament / map filter, or check `status` for what has been ingested."], [])
-    name = r.names.get("subject") or r.names.get("player") or r.names.get("team")
+    name = r.subject_name
     foot = _entity_footprint(conn, r) if name else None
     if not foot:
         return generic
@@ -492,6 +420,11 @@ def _empty_slice(conn: psycopg.Connection, question: str, q: StructuredQuery, r:
         swaps = []
     tips = [f"{name} appears in {have}. Drop or change the filter to see them."]
     return reason, tips, [s for s in swaps if s != question][:3]
+
+
+def _sentence(query: dict, rows: list[dict], entities: dict[str, dict]) -> Optional[dict]:
+    sentence = render_sentence(query, rows, entities)
+    return sentence.as_dict() if sentence else None
 
 
 def _membership_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, r: Resolved, pre: Answer,
@@ -520,11 +453,14 @@ def _membership_answer(conn: psycopg.Connection, question: str, q: StructuredQue
                f"({str(rows[0]['to_at'])[:10]}), and a team change after that is not visible here."]
     a.limitations = applicable_limitations(conn, q.intent, None, season=q.filters.season, entities=_entities_for_limitations(r),
                                            grain="series")
-    sentence = render_sentence(a.query, rows, pre.entities, a.description)
-    a.sentence = sentence.as_dict() if sentence else None
+    a.sentence = _sentence(a.query, rows, pre.entities)
     # a stint's from/to dates are Liquipedia's where a series is linked and dated there
     _attribute(conn, a, lambda: answer_attribution(conn, history_matches(conn, r.player_id, q.filters.season), "map"))
     return a
+
+
+def _championship_names(info: SchemaInfo, v: Validated) -> list[Optional[str]]:
+    return [info.championship_display.get(cid) or info.championships.get(cid) for cid in v.championship_ids]
 
 
 def _placement_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, r: Resolved, pre: Answer,
@@ -542,10 +478,7 @@ def _placement_answer(conn: psycopg.Connection, question: str, q: StructuredQuer
     if f.place is not None:
         clauses.append("place_high <= %s AND %s <= place_low")
         params += [f.place, f.place]
-    key = r.org_key(r.team_id, r.subject_type) if r.team_id else None
-    if key:
-        clauses.append("org_key = %s")
-        params.append(key)
+    _where(clauses, params, "org_key", r.org_key(r.team_id, r.subject_type))
     rows = run_compiled(conn, Compiled(
         sql=f"""SELECT championship_name AS championship, season, placement, place_high, place_low, display_name AS team,
                        team_name AS liquipedia_name, CASE WHEN team_id IS NULL THEN 'undecided' ELSE 'decided' END AS identity,
@@ -553,7 +486,7 @@ def _placement_answer(conn: psycopg.Connection, question: str, q: StructuredQuer
                   FROM placements WHERE {' AND '.join(clauses)}
                  ORDER BY season, championship_id, place_high, display_name""",
         params=params, description="event placings"))
-    names = [info.championship_display.get(cid) or info.championships.get(cid) for cid in v.championship_ids]
+    names = _championship_names(info, v)
     if not rows:
         who = r.names.get("subject") or r.names.get("team")
         reason = (f"{who} has no placing recorded at {', '.join(names)}" if who else
@@ -570,8 +503,7 @@ def _placement_answer(conn: psycopg.Connection, question: str, q: StructuredQuer
     undecided = sorted({x["liquipedia_name"] for x in rows if x["identity"] == "undecided"})
     if undecided:
         a.notes.append("named as Liquipedia names them, with no identity decided yet: " + ", ".join(undecided))
-    sentence = render_sentence(dict(a.query, championship_names=names), rows, pre.entities, a.description)
-    a.sentence = sentence.as_dict() if sentence else None
+    a.sentence = _sentence(dict(a.query, championship_names=names), rows, pre.entities)
     _attribute(conn, a, lambda: attribution_block(x["page_url"] for x in rows))
     return a
 
@@ -582,12 +514,8 @@ _REGION_LABEL = {"na": "NA", "emea": "EMEA", "korea": "Korea", "china": "China",
 def _group_members(conn: psycopg.Connection, group: str, seasons: Optional[list[int]] = None,
                    region: Optional[str] = None) -> list[dict]:
     clauses, params = ["group_key = %s"], [group]
-    if seasons:
-        clauses.append("season = ANY(%s)")
-        params.append(seasons)
-    if region:
-        clauses.append("region = %s")
-        params.append(region)
+    _where(clauses, params, "season", seasons)
+    _where(clauses, params, "region", region)
     return run_compiled(conn, Compiled(
         sql=f"""SELECT season, region, display_name AS team, liquipedia_name, org_key, page
                   FROM team_group_members WHERE {' AND '.join(clauses)} ORDER BY season, region, display_name""",
@@ -607,7 +535,6 @@ def _members_phrase(rows: list[dict]) -> str:
 
 
 def _group_pages(rows: list[dict]) -> list[str]:
-    from ..liquipedia.attribution import page_url
     return [page_url(p) for p in sorted({r["page"] for r in rows})]
 
 
@@ -625,7 +552,7 @@ def _group_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, p
                                                 + (f" in {_REGION_LABEL.get(f.region, f.region)}" if f.region else ""))
         return _cannot(question, u, q, used, pre.entities)
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows,
-               description=f"{f.group} teams", parser=used, notes=[])
+               description=f"{f.group} teams", parser=used)
     if f.season is None:
         a.notes.append(f"read as {season}, the latest season with {f.group} teams")
     a.notes.append("Partner status is per season and region, from Liquipedia's Stage 1 prize pools (qualifier \"Partner "
@@ -641,7 +568,6 @@ def _bans_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, r:
                  evidence_page_size: int, debug: bool) -> Answer:
     """Hero bans (049), from Liquipedia: a hero ranking, a team's bans, the teams that ban a hero, or the heroes never
     banned. Every value is Liquipedia's, so every page behind the slice is credited."""
-    from . import bans
     s = bans.validate_bans(conn, q, r, info, pre.entities)
     if isinstance(s, Unanswerable):
         alts = []
@@ -662,28 +588,38 @@ def _bans_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, r:
         else:
             reason = f"no hero was banned{where}"
         return _cannot(question, Unanswerable(code="no_data", reason=reason), q, used, pre.entities)
-    for row in rows:
-        entity = entity_of(row)
-        if entity:
-            row["entity"] = entity
+    _name_entities(rows)
     never = q.metric == "never_banned"
     what = (f"teams that never banned {s.hero}" if never else f"teams that ban {s.hero}") if q.entity == "team" else \
         ("heroes never banned" if never else "hero bans")
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows,
-               notes=bans.notes(conn, s, rows, facts), description=f"{what}, per map", parser=used,
+               notes=bans.notes(s, rows, facts), description=f"{what}, per map", parser=used,
                ranked_by="bans" if not never and (q.entity == "team" or not s.hero) else None)
     a.sentence = bans.sentence(s, rows, facts).as_dict()
     if with_evidence:
-        try:
-            a.evidence = bans.evidence(conn, s, rows, evidence_for, evidence_page, evidence_page_size).as_dict()
-        except Exception:
-            conn.rollback()
-            log_event(log, logging.ERROR, "evidence_failed", intent=q.intent, exc_info=True)
-            a.evidence = Evidence(reason="the evidence rows could not be loaded for this answer").as_dict()
-    _attribute(conn, a, lambda: bans.attribution(s, facts))
+        _evidence(conn, a, lambda: bans.evidence(conn, s, rows, evidence_for, evidence_page, evidence_page_size))
+    _attribute(conn, a, lambda: attribution_block(facts["pages"] or []))
     if debug:
         a.sql, a.params = bans.sql_of(s)
     return a
+
+
+def _name_entities(rows: list[dict]) -> None:
+    """Each ranked row names its own entity, so expanding one is mechanical."""
+    for row in rows:
+        entity = entity_of(row)
+        if entity:
+            row["entity"] = entity
+
+
+def _evidence(conn: psycopg.Connection, a: Answer, fetch) -> None:
+    """The rows behind the claim. A failure is said in the answer and never costs it."""
+    try:
+        a.evidence = fetch().as_dict()
+    except Exception:
+        conn.rollback()
+        log_event(log, logging.ERROR, "evidence_failed", intent=a.query["intent"], exc_info=True)
+        a.evidence = Evidence(reason="the evidence rows could not be loaded for this answer").as_dict()
 
 
 ATTRIBUTION_UNKNOWN = ("Liquipedia attribution could not be determined for this answer: values in it may come from "
@@ -697,7 +633,7 @@ def _attribute(conn: psycopg.Connection, a: Answer, compute) -> None:
     except Exception:
         conn.rollback()
         log_event(log, logging.ERROR, "attribution_failed", question=a.question, exc_info=True)
-        a.notes = list(a.notes or []) + [ATTRIBUTION_UNKNOWN]
+        a.notes = a.notes + [ATTRIBUTION_UNKNOWN]
 
 
 def run_compiled(conn: psycopg.Connection, c: Compiled) -> list[dict]:
@@ -753,12 +689,13 @@ def ask(conn: psycopg.Connection, question: str, parser: str = "rules", info: Op
     gaps: list[dict] = []
     a = _ask(conn, question, parser, info, debug, with_evidence, evidence_for, evidence_page, evidence_page_size,
              period_notes, gaps)
-    a.results_only = next((g for g in gaps if g["note"] in (a.notes or [])), None)
+    a.results_only = next((g for g in gaps if g["note"] in a.notes), None)
     if period_notes:
-        a.notes = period_notes + [n for n in (a.notes or []) if n not in period_notes]
+        a.notes = period_notes + [n for n in a.notes if n not in period_notes]
     a.read_as = read_as(a)
     if a.read_as:
-        a.notes = [x["text"] for x in a.read_as] + [n for n in (a.notes or []) if n not in {x["text"] for x in a.read_as}]
+        said = [x["text"] for x in a.read_as]
+        a.notes = said + [n for n in a.notes if n not in said]
     a.other_grain = other_grain(a)
     return a
 
@@ -867,15 +804,16 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
     v = validate(q, info)
     if isinstance(v, Unanswerable):
         # A stat that exists in other seasons is a question away from working.
-        seasons_with = sorted(info.stat_keys.get(q.metric or "", set()) or [])
-        swapped = None
+        seasons_with = sorted(info.stat_keys.get(q.metric or "", ()))
+        alts = []
         # (not for a results-only slice: another season does not give an event player stats it never had)
         if v.code != "results_only" and q.filters.season and seasons_with and q.filters.season not in seasons_with:
             swapped = question.replace(str(q.filters.season), str(seasons_with[-1]))
-        alts = [swapped] if swapped and swapped != question else []
+            if swapped != question:
+                alts.append(swapped)
         if v.code == "results_only":
             alts += _results_only_alternatives(question, q, r)
-        return _cannot(question, v, q, used, pre.entities if r else None, alts)
+        return _cannot(question, v, q, used, pre.entities, alts)
 
     if v.results_only:
         gaps.append(v.results_only)
@@ -884,6 +822,8 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
     c = compile_query(v, r)
     if isinstance(c, Unanswerable):
         return _cannot(question, c, q, used)
+
+    trace = (c.sql, c.params) if debug else (None, None)
 
     # 5. execute + coverage
     rows = run_compiled(conn, c)
@@ -918,9 +858,8 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
     if q.intent == "versus":
         limitations = [lim for lim in limitations if lim["id"] != "offline_map_stats"]
         notes += _missing_maps_note(conn, q, r, rows)
-        if rows and not (rows[0].get("maps") or 0):
-            left = r.names.get("subject") or r.names.get("player") or r.names.get("team") or ""
-            right = r.names.get("opponent") or ""
+        if rows and not rows[0]["maps"]:
+            left, right = r.subject_name, r.names["opponent"]
             where = _season_region(q)
             never = _never_opposed_reason(q, r, _pairing_sides(conn, q, r)) if "player" in (r.subject_type, r.opponent_type) else None
             if never:
@@ -954,8 +893,7 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
                     a.evidence = fetch_missing_series(conn, v, r, evidence_page, evidence_page_size).as_dict()
                 except Exception:
                     log_event(log, logging.WARNING, "missing_series_evidence_failed", exc_info=True)
-            if debug:
-                a.sql, a.params = c.sql, c.params
+            a.sql, a.params = trace
             return a
     if not rows and q.intent == "season_compare":
         name = r.names.get("subject") or r.names.get("team") or ""
@@ -969,8 +907,7 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
                          "or not played in those seasons at all. `ask \"<name> record\"` shows what is known."])
         a = _cannot(question, u, q, used, pre.entities, _alternatives(question, q, r, coverage))
         a.limitations = limitations
-        if debug:
-            a.sql, a.params = c.sql, c.params
+        a.sql, a.params = trace
         return a
     if not rows and c.min_maps_floor:
         # the floor, not the slice, may be what emptied it: say so rather than "nothing matches", and offer the question
@@ -983,16 +920,14 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
                              suggestions=["Ask with \"with at least 1 map\" to rank everyone, or widen the season."])
             a = _cannot(question, u, q, used, pre.entities, [f"{question} with at least 1 map"])
             a.coverage, a.notes, a.limitations = coverage, notes, limitations
-            if debug:
-                a.sql, a.params = c.sql, c.params
+            a.sql, a.params = trace
             return a
     if not rows and q.intent == "head_to_head":
         # a series record with nothing in it: say why - teammates, a player and his own team, or never opposed
         sides = _pairing_sides(conn, q, r)
-        left = r.names.get("subject") or r.names.get("player") or r.names.get("team") or ""
         where = f" in {q.filters.season}" if q.filters.season else ""
         reason = _never_opposed_reason(q, r, sides) or (
-            f"{left} and {r.names.get('opponent') or ''} were never on opposite sides of a series{where} in scope")
+            f"{r.subject_name} and {r.names['opponent']} were never on opposite sides of a series{where} in scope")
         u = Unanswerable(code="no_data", reason=reason,
                          suggestions=["A series record against someone counts the series they were on opposite sides of."])
         a = _cannot(question, u, q, used, pre.entities, _alternatives(question, q, r, coverage))
@@ -1004,18 +939,12 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
         alts = _alternatives(question, q, r, coverage)
         alts += [x for x in swaps if x not in alts]       # the seasons they do have, after the established offer
         a = _cannot(question, u, q, used, pre.entities, alts)
-        a.coverage = coverage
-        a.notes = notes
-        a.limitations = limitations
-        if debug:
-            a.sql, a.params = c.sql, c.params
+        a.coverage, a.notes, a.limitations = coverage, notes, limitations
+        a.sql, a.params = trace
         return a
     if q.intent in ("leaderboard", "map_stats"):
         # Expansion is then mechanical: the row names its own entity.
-        for row in rows:
-            entity = entity_of(row)
-            if entity:
-                row["entity"] = entity
+        _name_entities(rows)
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows, coverage=coverage,
                notes=notes, limitations=limitations, description=c.description, ranked_by=c.ranked_by, parser=used)
     if q.filters.group:
@@ -1023,35 +952,26 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
         # ranking of an unknown set
         members = _group_members(conn, q.filters.group, [q.filters.season] if q.filters.season else None, q.filters.region)
         who = f"Players on {q.filters.group} teams" if q.entity == "player" else f"{q.filters.group.capitalize()} teams"
-        a.notes = [f"{who} only, each counted in a season it was one: " + _members_phrase(members) + "."] + list(a.notes)
+        a.notes = [f"{who} only, each counted in a season it was one: " + _members_phrase(members) + "."] + a.notes
     if q.intent == "head_to_head" and "player" in (r.subject_type, r.opponent_type):
         who = r.names.get("player") or r.names.get("subject") or r.names.get("team") or "the first-named"
         a.notes = [f"Players do not win series, their teams do: this counts the series the two were on opposite sides "
-                   f"of (declared line-ups), each scored from {who}'s team's side."] + list(a.notes)
+                   f"of (declared line-ups), each scored from {who}'s team's side."] + a.notes
     # the floor is the compiler's, not the question's: handed to the sentence so it can say who was left out
-    sentence = render_sentence(dict(a.query, min_maps_floor=c.min_maps_floor,
-                                    championship_names=[info.championship_display.get(cid) or info.championships.get(cid)
-                                                        for cid in v.championship_ids]),
-                               rows, pre.entities, c.description)
-    a.sentence = sentence.as_dict() if sentence else None
+    a.sentence = _sentence(dict(a.query, min_maps_floor=c.min_maps_floor, championship_names=_championship_names(info, v)),
+                           rows, pre.entities)
     if with_evidence:
         # The aggregate is the claim; these are the rows that produce it.
-        try:
-            a.evidence = fetch_evidence(conn, v, r, rows, evidence_for, evidence_page, evidence_page_size,
-                                        c.coverage_stat).as_dict()
-        except Exception:
-            log_event(log, logging.ERROR, "evidence_failed", intent=q.intent, exc_info=True)
-            a.evidence = Evidence(reason="the evidence rows could not be loaded for this answer").as_dict()
+        _evidence(conn, a, lambda: fetch_evidence(conn, v, r, rows, evidence_for, evidence_page, evidence_page_size,
+                                                  c.coverage_stat))
     # Every match behind the answer, not the evidence page shown, and with or without evidence asked for: the values
     # were presented either way.
     _attribute(conn, a, lambda: attribution_for(conn, answer_matches(conn, v, r, rows, c.coverage_stat,
                                                                       missing_series=q.intent == "versus")))
     if q.filters.group:
         # the membership is Liquipedia's too: its Stage 1 prize pools are owed alongside the matches'
-        members = _group_members(conn, q.filters.group, [q.filters.season] if q.filters.season else None, q.filters.region)
         _attribute(conn, a, lambda: attribution_block(list((a.attribution or {}).get("pages") or []) + _group_pages(members)))
-    if debug:
-        a.sql, a.params = c.sql, c.params
+    a.sql, a.params = trace
     return a
 
 
@@ -1096,6 +1016,13 @@ def _evidence_lines(a: Answer, evidence_rows: int) -> list[str]:
     return lines
 
 
+def _tail_lines(a: Answer, evidence_rows: int) -> list[str]:
+    """What every answer and refusal ends with: its evidence, notes, known limitations and credits."""
+    return (_evidence_lines(a, evidence_rows) + [f"  note: {n}" for n in a.notes]
+            + [f"  known limitation ({lim['id']}): {lim['note']}" for lim in a.limitations]
+            + render_attribution(a.attribution))
+
+
 def render_text(a: Answer, max_rows: int = 25, evidence_rows: int = 5) -> str:
     lines: list[str] = []
     if a.status == "cannot_answer":
@@ -1104,13 +1031,7 @@ def render_text(a: Answer, max_rows: int = 25, evidence_rows: int = 5) -> str:
             lines.append(f"  - {s}")
         for alt in a.alternatives:
             lines.append(f"  try: {alt}")
-        lines += _evidence_lines(a, evidence_rows)
-        for n in a.notes:
-            lines.append(f"  note: {n}")
-        for lim in a.limitations:
-            lines.append(f"  known limitation ({lim['id']}): {lim['note']}")
-        lines += render_attribution(a.attribution)
-        return "\n".join(lines)
+        return "\n".join(lines + _tail_lines(a, evidence_rows))
     if a.status == "clarify":
         lines.append(f"Need a clarification: {a.reason}")
         for cands in a.candidates.values():
@@ -1132,7 +1053,7 @@ def render_text(a: Answer, max_rows: int = 25, evidence_rows: int = 5) -> str:
     rows = a.rows[:max_rows]
     if rows:
         # the columns a reader can use, as the API describes them: org_key printed "team:<uuid>" beside the team's name
-        cols = [c for c in rows[0].keys() if c not in UNDESCRIBED and not c.endswith("_id")]
+        cols = [c for c in rows[0] if c not in UNDESCRIBED and not c.endswith("_id")]
         widths = {c: max(len(c), *(len(_fmt(r.get(c))) for r in rows)) for c in cols}
         lines.append("  " + "  ".join(c.ljust(widths[c]) for c in cols))
         for r in rows:
@@ -1144,10 +1065,4 @@ def render_text(a: Answer, max_rows: int = 25, evidence_rows: int = 5) -> str:
         lines.append(f"  coverage: {cov.get('stat_key')} on {cov.get('maps_with_stat')}/{cov.get('maps_total')} maps "
                      f"({_fmt(float(cov.get('coverage_pct') or 0))}%), seasons with it: {_fmt(cov.get('seasons_with_stat'))}"
                      + (f", without: {_fmt(cov.get('seasons_without_stat'))}" if cov.get("seasons_without_stat") else ""))
-    lines += _evidence_lines(a, evidence_rows)
-    for n in a.notes:
-        lines.append(f"  note: {n}")
-    for lim in a.limitations:
-        lines.append(f"  known limitation ({lim['id']}): {lim['note']}")
-    lines += render_attribution(a.attribution)
-    return "\n".join(lines)
+    return "\n".join(lines + _tail_lines(a, evidence_rows))

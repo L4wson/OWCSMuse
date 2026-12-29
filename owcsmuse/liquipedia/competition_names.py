@@ -16,11 +16,12 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
 import psycopg
+
+from ..scope import decided_now, write_decisions
 
 DEFAULT_DECISIONS_PATH = "scope/competition_names.json"
 DEFAULT_REPORT_PATH = "scope/competition_names_report.md"
@@ -101,7 +102,7 @@ def _propose_one(cid: str, faceit_name: str, page: Optional[str], basis: str = "
             if not phase:
                 p.flags.append("FACEIT name carries no Regular Season / Playoffs suffix; phase taken from the page")
                 phase = "Regular Season" if pn.subpage == "Regular Season" else "Playoffs"
-            shape = "Regular Season" if pn.subpage == "Regular Season" else ("Playoffs" if pn.subpage is None else pn.subpage)
+            shape = pn.subpage or "Playoffs"        # the playoffs are the stage page itself
             if shape != phase:
                 p.flags.append(f"FACEIT says {phase} but the page's shape says {shape}")
             if league and league["region"] != pn.region:
@@ -140,16 +141,14 @@ class CompetitionDecisions:
     def set(self, cid: str, faceit_name: str, display_name: str, basis: str, page: Optional[str] = None,
             note: Optional[str] = None) -> None:
         self.data[cid] = {"faceit_name": faceit_name, "display_name": display_name, "basis": basis, "page": page,
-                          "note": note, "decided_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                          "note": note, "decided_at": decided_now()}
 
     def unset(self, cid: str) -> bool:
         return self.data.pop(cid, None) is not None
 
     def save(self) -> Path:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         doc = {"note": self.FILE_NOTE, "decisions": dict(sorted(self.data.items(), key=lambda kv: kv[1]["display_name"]))}
-        self.path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        return self.path
+        return write_decisions(self.path, doc)
 
     def apply(self, proposals: list[Proposal]) -> list[Proposal]:
         for p in proposals:
@@ -180,8 +179,8 @@ def propose(map_path: str | Path = DEFAULT_MAP_PATH, scope_path: str | Path = DE
     for cid, d in scope.items():
         if not d.get("include"):
             continue
-        name = d.get("name") or (pages.get(cid) or {}).get("name") or cid
-        page = (pages.get(cid) or {}).get("page")
+        mapped = pages.get(cid) or {}
+        name, page = d.get("name") or mapped.get("name") or cid, mapped.get("page")
         if cid in named:
             # named by the owner: an event page (Dreamhack Dallas's 2024 Major) may sit in the fetch map for its
             # matches, but it is not a stage page and never names the competition
@@ -194,10 +193,8 @@ def propose(map_path: str | Path = DEFAULT_MAP_PATH, scope_path: str | Path = DE
             p = _propose_one(cid, name, e["page"], "liquipedia-owner")
             p.flags.append("page supplied by the owner, not fetched" if e.get("verified", True)
                            else f"{UNSEEN} by analogy with the one the owner gave; not seen")
-        elif page:
-            p = _propose_one(cid, name, page)
         else:
-            p = _propose_one(cid, name, None)
+            p = _propose_one(cid, name, page)
         if p.proposed is None and page is None and _FACEIT_LEAGUE.match(name):
             p.flags.append("a FACEIT League competition with no mapped page")
         out.append(p)

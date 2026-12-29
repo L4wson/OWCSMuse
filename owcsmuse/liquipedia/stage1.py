@@ -9,12 +9,13 @@ sends nothing.
 from __future__ import annotations
 
 import json
-import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Optional
 
 import psycopg
 
+from .matches import FACEIT_ID
 from .planner import Plan, or_conditions, plan_requests
 from .store import Store
 
@@ -34,8 +35,6 @@ VERIFY_PARAMS = {"conditions": "[[date::>2026-06-13]] AND [[date::<2026-06-14]]"
 # One request that asks for far more rows than any cap could allow, of a single small field, over every match the wiki has:
 # whatever comes back is either the cap or (if fewer) proof that the wiki has fewer than that.
 LIMIT_PROBE_PARAMS = {"conditions": "[[date::>2000-01-01]]", "query": "match2id", "limit": 5000, "order": "date ASC"}
-
-FACEIT_ID = re.compile(r"1-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
 def underscored(page: str) -> str:
@@ -118,8 +117,6 @@ def project_page_probe(pages: list[str], budget: dict[str, Any], limit: int = PR
 
 def probe_pages(client, pages: list[str], limit: int = PROBE_LIMIT) -> dict[str, Any]:
     """Send the single probe request and say, per page, how many matches Liquipedia holds on it."""
-    from collections import Counter
-
     got = client.get(MATCH_ENDPOINT, page_probe_params(pages, limit))
     seen = Counter(underscored(str(r.get("pagename") or "")).lower() for r in got.rows)
     per_page = {underscored(p): seen.get(underscored(p).lower(), 0) for p in pages}

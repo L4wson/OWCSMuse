@@ -12,8 +12,6 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -21,23 +19,12 @@ import psycopg
 
 from .log import get_logger, log_event
 from .resolve import fold
+from .scope import decided_now, write_decisions
 
 log = get_logger("owcsmuse.aliases")
 
 DEFAULT_ALIAS_DECISIONS_PATH = Path("scope") / "alias_decisions.json"
 ENTITY_TYPES = frozenset({"player", "team", "org"})
-
-
-@dataclass
-class Alias:
-    alias: str          # folded
-    entity_type: str
-    entity_id: str
-    note: Optional[str] = None
-    decided_at: Optional[str] = None
-
-    def as_dict(self) -> dict[str, Any]:
-        return asdict(self)
 
 
 class AliasDecisions:
@@ -66,7 +53,7 @@ class AliasDecisions:
         if not key:
             raise ValueError(f"alias folds to nothing: {alias!r}")
         d = {"entity_type": entity_type, "entity_id": entity_id, "note": note,
-             "decided_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+             "decided_at": decided_now()}
         self.data[key] = {k: v for k, v in d.items() if v is not None}
         return self.data[key]
 
@@ -74,13 +61,11 @@ class AliasDecisions:
         return self.data.pop(fold(alias), None) is not None
 
     def save(self) -> Path:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         doc = {
             "note": self.FILE_NOTE,
             "aliases": dict(sorted(self.data.items())),
         }
-        self.path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        return self.path
+        return write_decisions(self.path, doc)
 
 
 def load_decisions(conn: psycopg.Connection, decisions: AliasDecisions) -> dict[str, int]:

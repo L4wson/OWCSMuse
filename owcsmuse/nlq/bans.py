@@ -25,13 +25,11 @@ from typing import Any, Optional
 import psycopg
 
 from .. import heroes as hero_list
-from ..liquipedia.attribution import attribution_block
-from .columns import describe
-from .compile import Resolved
-from .evidence import Evidence, clamp_page
+from .compile import Resolved, _where, _where_sql
+from .evidence import Evidence, clamp_page, fetch_rows, page_of
 from .schema import StructuredQuery, Unanswerable
 from .sentence import Sentence, _Builder, num, pct
-from .validate import SchemaInfo
+from .validate import SchemaInfo, no_region, no_season, several_matched
 
 AVAILABLE = "(h.available_from IS NULL OR (m.played_at AT TIME ZONE 'UTC')::date >= h.available_from)"
 _REGION = {"na": "NA", "emea": "EMEA", "international": "international events", "korea": "Korea"}
@@ -103,11 +101,9 @@ def validate_bans(conn: psycopg.Connection, q: StructuredQuery, r: Resolved, inf
         if intro is not None and f.season < intro:
             return _before_bans(f.season, intro, str(f.season))
         if f.season not in info.seasons:
-            have = ", ".join(str(x) for x in sorted(info.seasons)) or "none"
-            return Unanswerable(code="no_data", reason=f"no data for the {f.season} season; seasons with data: {have}")
+            return no_season(f.season, info)
     if f.region is not None and info.regions and f.region not in info.regions:
-        return Unanswerable(code="no_data", reason=f"no data for region '{f.region}'; regions with data: "
-                                                   f"{', '.join(sorted(info.regions))}")
+        return no_region(f.region, info)
     if f.map:
         s.map_name = info.match_map(f.map)
         if not s.map_name:
@@ -125,9 +121,7 @@ def validate_bans(conn: psycopg.Connection, q: StructuredQuery, r: Resolved, inf
             return _before_bans(max(seasons), intro, " and ".join(n for _, n in matches[:2]))
         s.championship_ids = [cid for cid, _ in matches]
         s.championship_names = [n for _, n in matches]
-        if len(matches) > 1:
-            s.notes.append(f"'{f.championship}' matched {len(matches)} tournaments; bans cover all of them: "
-                           + "; ".join(n for _, n in matches)[:300])
+        s.notes += several_matched(f.championship, matches, "tournaments; bans cover all of them")
     return s
 
 
@@ -137,13 +131,9 @@ def _slice(s: BanSlice, alias: str) -> tuple[list[str], list[Any]]:
     """The slice's filters on a row of hero_ban_maps or fact_hero_bans (`alias`)."""
     f = s.query.filters
     clauses, params = [], []
-    for col, val in (("season", f.season), ("region", f.region), ("map_name", s.map_name), ("game_mode", s.mode_name)):
-        if val is not None:
-            clauses.append(f"{alias}.{col} = %s")
-            params.append(val)
-    if s.championship_ids:
-        clauses.append(f"{alias}.championship_id = ANY(%s)")
-        params.append(s.championship_ids)
+    for col, val in (("season", f.season), ("region", f.region), ("map_name", s.map_name), ("game_mode", s.mode_name),
+                     ("championship_id", s.championship_ids or None)):
+        _where(clauses, params, f"{alias}.{col}", val)
     return clauses, params
 
 
@@ -154,9 +144,8 @@ def _maps_cte(s: BanSlice) -> tuple[str, list[Any]]:
         clauses.append("EXISTS (SELECT 1 FROM fact_hero_bans x WHERE x.series_id = hm.series_id "
                        "AND x.round_number = hm.round_number AND x.org_key = %s)")
         params.append(s.team_key)
-    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
     return (f"m AS (SELECT hm.series_id, hm.round_number, hm.played_at, hm.season, hm.liquipedia_page_url "
-            f"FROM hero_ban_maps hm{where})"), params
+            f"FROM hero_ban_maps hm{_where_sql(clauses)})"), params
 
 
 def _side(s: BanSlice) -> tuple[str, list[Any]]:
@@ -167,19 +156,23 @@ def _side(s: BanSlice) -> tuple[str, list[Any]]:
     return f" AND {col} = %s", [s.team_key]
 
 
+def _order(q: StructuredQuery, name: str) -> str:
+    """Never-banned rows by name; ranked ones by bans, then rate, then name."""
+    if q.metric == "never_banned":
+        return name
+    d = "ASC" if q.sort == "asc" else "DESC"
+    return f"bans {d}, ban_pct {d} NULLS LAST, {name}"
+
+
 def hero_rows_sql(s: BanSlice) -> tuple[str, list[Any]]:
     """One row per hero available in the slice: its bans, the maps it was available on, its ban rate."""
     q = s.query
     maps, params = _maps_cte(s)
     side, side_params = _side(s)
-    if q.metric == "never_banned":
-        keep, order = "coalesce(n.bans, 0) = 0", "hero"
-    else:
-        # one named hero answers even at zero ("Tracer was never banned in ..."); a ranking holds the heroes banned at
-        # least once, never-banned being its own question
-        keep = "coalesce(a.hero, n.hero) = %s" if s.hero else "coalesce(n.bans, 0) >= 1"
-        d = "ASC" if q.sort == "asc" else "DESC"
-        order = f"bans {d}, ban_pct {d} NULLS LAST, hero"
+    # one named hero answers even at zero ("Tracer was never banned in ..."); a ranking holds the heroes banned at
+    # least once, never-banned being its own question
+    never = q.metric == "never_banned"
+    keep = "coalesce(n.bans, 0) = 0" if never else "coalesce(a.hero, n.hero) = %s" if s.hero else "coalesce(n.bans, 0) >= 1"
     sql = (f"WITH {maps}, "
            f"b AS (SELECT fb.hero FROM fact_hero_bans fb JOIN m USING (series_id, round_number) WHERE true{side}), "
            "n AS (SELECT hero, count(*) AS bans FROM b GROUP BY hero), "
@@ -189,19 +182,15 @@ def hero_rows_sql(s: BanSlice) -> tuple[str, list[Any]]:
            "SELECT coalesce(a.hero, n.hero) AS hero, coalesce(n.bans, 0) AS bans, a.maps, "
            "round(100.0 * coalesce(n.bans, 0) / nullif(a.maps, 0), 1) AS ban_pct, a.available_from, a.seasons "
            "FROM a FULL JOIN n ON n.hero = a.hero "
-           f"WHERE {keep}) x ORDER BY {order} LIMIT %s")
-    return sql, params + side_params + ([s.hero] if s.hero and q.metric != "never_banned" else []) + [q.limit]
+           f"WHERE {keep}) x ORDER BY {_order(q, 'hero')} LIMIT %s")
+    return sql, params + side_params + ([s.hero] if s.hero and not never else []) + [q.limit]
 
 
 def team_rows_sql(s: BanSlice) -> tuple[str, list[Any]]:
     """One row per team in the slice: how often it banned the hero, over its maps the hero was available on."""
     q = s.query
     maps, params = _maps_cte(s)
-    if q.metric == "never_banned":
-        keep, order = "= 0", "team"
-    else:
-        d = "ASC" if q.sort == "asc" else "DESC"
-        keep, order = ">= 1", f"bans {d}, ban_pct {d} NULLS LAST, team"
+    keep = "= 0" if q.metric == "never_banned" else ">= 1"
     sql = (f"WITH {maps}, "
            "t AS (SELECT fb.org_key, fb.display_name, fb.hero, m.played_at, m.season, "
            f"            {AVAILABLE} AS available "
@@ -214,20 +203,8 @@ def team_rows_sql(s: BanSlice) -> tuple[str, list[Any]]:
            "array_agg(DISTINCT season ORDER BY season) AS seasons "
            "FROM t GROUP BY org_key "
            f"HAVING count(*) FILTER (WHERE available) > 0 AND count(*) FILTER (WHERE hero = %s) {keep}"
-           f") x ORDER BY {order} LIMIT %s")
+           f") x ORDER BY {_order(q, 'team')} LIMIT %s")
     return sql, params + [s.hero, s.hero, s.hero, s.hero, q.limit]
-
-
-def _rows(conn: psycopg.Connection, sql: str, params: list[Any]) -> list[dict[str, Any]]:
-    try:
-        with conn.cursor() as cur:
-            cur.execute(sql, params)
-            rows = [dict(x) for x in cur.fetchall()]
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    return rows
 
 
 def slice_facts(conn: psycopg.Connection, s: BanSlice) -> dict[str, Any]:
@@ -235,7 +212,7 @@ def slice_facts(conn: psycopg.Connection, s: BanSlice) -> dict[str, Any]:
     team holds (a linked series Liquipedia's record could not be oriented against)."""
     maps, params = _maps_cte(s)
     side, side_params = _side(s)
-    row = _rows(conn, f"""WITH {maps}
+    row = fetch_rows(conn, f"""WITH {maps}
         SELECT (SELECT count(*) FROM m) AS maps, (SELECT min(played_at) FROM m) AS first_at,
                (SELECT max(played_at) FROM m) AS last_at,
                (SELECT array_agg(DISTINCT liquipedia_page_url) FROM m WHERE liquipedia_page_url IS NOT NULL) AS pages,
@@ -246,23 +223,13 @@ def slice_facts(conn: psycopg.Connection, s: BanSlice) -> dict[str, Any]:
                 params + side_params)[0]
     # maps the warehouse holds in the same slice, in seasons with bans, that have none recorded: series Liquipedia does
     # not record (a FACEIT-only relegation series), or a linked record whose games carry no bans
-    f = s.query.filters
-    clauses, wparams = [], []
-    for col, val in (("season", f.season), ("region", f.region), ("map_name", s.map_name), ("game_mode", s.mode_name)):
-        if val is not None:
-            clauses.append(f"t.{col} = %s")
-            wparams.append(val)
-    if s.championship_ids:
-        clauses.append("t.championship_id = ANY(%s)")
-        wparams.append(s.championship_ids)
-    if s.team_key:
-        clauses.append("t.org_key = %s")
-        wparams.append(s.team_key)
+    clauses, wparams = _slice(s, "t")
+    _where(clauses, wparams, "t.org_key", s.team_key)
     clauses.append("t.season >= (SELECT min(bans_introduced_season) FROM hero_ban_settings)")
     clauses.append("NOT EXISTS (SELECT 1 FROM hero_ban_maps hm WHERE hm.series_id = t.series_id "
                    "AND hm.round_number = t.round_number)")
-    row["maps_without_bans"] = _rows(conn, "SELECT count(DISTINCT (t.series_id, t.round_number)) AS n FROM fact_team_maps t "
-                                           "WHERE " + " AND ".join(clauses), wparams)[0]["n"]
+    row["maps_without_bans"] = fetch_rows(conn, "SELECT count(DISTINCT (t.series_id, t.round_number)) AS n "
+                                                "FROM fact_team_maps t" + _where_sql(clauses), wparams)[0]["n"]
     return row
 
 
@@ -291,15 +258,10 @@ def evidence(conn: psycopg.Connection, s: BanSlice, rows: list[dict], evidence_f
            "FROM fact_hero_bans fb JOIN m USING (series_id, round_number) "
            "JOIN championships c ON c.championship_id = fb.championship_id "
            f"WHERE {cond} ORDER BY fb.played_at DESC, fb.match_id DESC, fb.round_number LIMIT %s OFFSET %s")
-    found = _rows(conn, sql, params + cparams + [page_size, (page - 1) * page_size])
-    total = int(found[0]["total_rows"]) if found else 0
-    for x in found:
-        x.pop("total_rows", None)
+    found = fetch_rows(conn, sql, params + cparams + [page_size, (page - 1) * page_size])
     label = f"{target['team']}'s bans of {s.hero}" if q.entity == "team" else f"the maps {target['hero']} was banned on"
-    return Evidence(available=bool(found), grain="map", description=label, rows=found, page=page, page_size=page_size,
-                    total_rows=total, total_pages=(total + page_size - 1) // page_size, has_more=page * page_size < total,
-                    columns=describe(found), expanded_for={"id": target.get(by), "name": target.get("team") or target.get("hero")},
-                    expandable_by=by)
+    return page_of(found, page, page_size, available=bool(found), grain="map", description=label,
+                   expanded_for={"id": target.get(by), "name": target.get("team") or target.get("hero")}, expandable_by=by)
 
 
 # ------------------------------------------------------------------ the sentence
@@ -307,15 +269,11 @@ def evidence(conn: psycopg.Connection, s: BanSlice, rows: list[dict], evidence_f
 def where_phrase(s: BanSlice) -> str:
     """' in NA 2025 on Ilios', ' at OWCS 2025 World Finals': the slice, as a reader would say it."""
     f = s.query.filters
-    out = ""
     if s.championship_names and len(s.championship_names) <= 2:
-        out += " at " + " and ".join(s.championship_names)
+        out = " at " + " and ".join(s.championship_names)
     else:
-        bits = [_REGION.get(f.region, f.region or "")] if f.region else []
-        if f.season:
-            bits.append(str(f.season))
-        if bits:
-            out += " in " + " ".join(b for b in bits if b)
+        bits = ([_REGION.get(f.region, f.region)] if f.region else []) + ([str(f.season)] if f.season else [])
+        out = " in " + " ".join(bits) if bits else ""
     if s.map_name:
         out += f" on {s.map_name}"
     elif s.mode_name:
@@ -351,24 +309,19 @@ def sentence(s: BanSlice, rows: list[dict], facts: dict) -> Sentence:
             b.add(f"{where}: ")
             _names(b, [r["team"] for r in rows], "team")
             return b.done()
-        who = ""
-        if s.team_key:
-            b.add("Heroes ")
-            _team(b, s)
-            who = " never banned" if not against else " never had banned against them"
         if not rows:
-            b.text = ""
-            b.spans = []
             b.add("Every hero available")
             if s.team_key:
                 b.add(" on ")
                 _team(b, s)
                 b.add("'s maps")
             return b.add(f"{where} was banned at least once").done()
-        if not s.team_key:
-            b.add(f"{num(len(rows))} hero{'es' if len(rows) != 1 else ''} available{where} {'were' if len(rows) != 1 else 'was'} never banned: ")
+        if s.team_key:
+            b.add("Heroes ")
+            _team(b, s)
+            b.add(f"{' never had banned against them' if against else ' never banned'}{where} ({num(len(rows))}): ")
         else:
-            b.add(f"{who}{where} ({num(len(rows))}): ")
+            b.add(f"{num(len(rows))} hero{'es' if len(rows) != 1 else ''} available{where} {'were' if len(rows) != 1 else 'was'} never banned: ")
         _names(b, [r["hero"] for r in rows], "hero")
         return b.done()
 
@@ -425,7 +378,7 @@ def sentence(s: BanSlice, rows: list[dict], facts: dict) -> Sentence:
     return b.done()
 
 
-def notes(conn: psycopg.Connection, s: BanSlice, rows: list[dict], facts: dict) -> list[str]:
+def notes(s: BanSlice, rows: list[dict], facts: dict) -> list[str]:
     q = s.query
     out = list(s.notes)
     out.append("Bans are Liquipedia's (one per team per map); FACEIT's room vote is not used.")
@@ -455,8 +408,7 @@ def notes(conn: psycopg.Connection, s: BanSlice, rows: list[dict], facts: dict) 
 
 
 def run(conn: psycopg.Connection, s: BanSlice) -> tuple[list[dict], dict]:
-    sql, params = team_rows_sql(s) if s.query.entity == "team" else hero_rows_sql(s)
-    rows = _rows(conn, sql, params)
+    rows = fetch_rows(conn, *sql_of(s))
     facts = slice_facts(conn, s)
     # how many rows share the first row's count, over every row the ranking kept (not the page): a sentence naming
     # three of ten heroes tied at one ban must say there are ten
@@ -464,10 +416,6 @@ def run(conn: psycopg.Connection, s: BanSlice) -> tuple[list[dict], dict]:
     for row in rows:
         row.pop("tied", None)
     return rows, facts
-
-
-def attribution(s: BanSlice, facts: dict) -> Optional[dict]:
-    return attribution_block(facts.get("pages") or [])
 
 
 def sql_of(s: BanSlice) -> tuple[str, list[Any]]:

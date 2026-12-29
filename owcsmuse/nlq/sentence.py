@@ -74,7 +74,7 @@ def num(value: Any) -> str:
         return "0"
     if isinstance(value, bool):
         return "yes" if value else "no"
-    if isinstance(value, (int,)):
+    if isinstance(value, int):
         return f"{value:,}"
     if isinstance(value, (float, Decimal)):
         d = Decimal(str(value))
@@ -573,8 +573,7 @@ _TEMPLATES = {
 }
 
 
-def render_sentence(query: dict, rows: Sequence[dict], entities: Optional[dict[str, dict]] = None,
-                    description: Optional[str] = None) -> Optional[Sentence]:
+def render_sentence(query: dict, rows: Sequence[dict], entities: Optional[dict[str, dict]] = None) -> Optional[Sentence]:
     """The one-sentence claim for an answer, or None when no template fits its rows."""
     if not rows:
         return None
@@ -582,7 +581,7 @@ def render_sentence(query: dict, rows: Sequence[dict], entities: Optional[dict[s
     if not template:
         return None
     try:
-        return template(list(rows), entities or {}, query or {})
+        return template(list(rows), entities or {}, query)
     except (KeyError, TypeError, ValueError, ArithmeticError):
         # A template must never be the reason an answer fails. Falling back to no
         # sentence keeps the aggregate and the evidence rows intact.

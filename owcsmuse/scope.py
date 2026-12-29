@@ -78,7 +78,6 @@ def classify(
     name: str,
     faceit_region: Optional[str] = None,
     status: Optional[str] = None,
-    championship_type: Optional[str] = None,
     championship_start: Optional[datetime] = None,
     organizer_is_owcs: bool = False,
     pattern: re.Pattern[str] = OWCS_PATTERN,
@@ -176,7 +175,6 @@ HISTORY_SEASON_RANGE = (4, 10)  # S4..S10 = 2025 Stage 1 .. 2026 Stage 3
 def classify_history_competition(
     name: str,
     first_match_at: Optional[datetime] = None,
-    faceit_region: Optional[str] = None,
 ) -> Classification:
     """Propose region / tier / season / include for a history-discovered competition."""
     ev: list[str] = ["discovered via player history (not exposed by championship endpoints)"]
@@ -222,6 +220,18 @@ def classify_history_competition(
 
 # ---------------------------------------------------------------- decisions
 
+def decided_now() -> str:
+    """The `decided_at` of a decision made now."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def write_decisions(path: Path, doc: dict[str, Any]) -> Path:
+    """Write a reviewed-decisions file (this one, orgs, aliases, Liquipedia's), readable and diffable."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
 class Decisions:
     """Reviewed overrides keyed by championship id, stored as JSON in the repo."""
 
@@ -255,7 +265,7 @@ class Decisions:
         for k, v in (("region", region), ("tier", tier), ("include", include), ("season", season), ("note", note), ("name", name)):
             if v is not None:
                 d[k] = v
-        d["decided_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        d["decided_at"] = decided_now()
         self.data[championship_id] = d
         return d
 
@@ -264,7 +274,7 @@ class Decisions:
         d = self.data.get(championship_id)
         if not d:
             return proposed
-        out = Classification(
+        return Classification(
             region=d.get("region", proposed.region),
             tier=d.get("tier", proposed.tier),
             season=d.get("season", proposed.season),
@@ -274,10 +284,8 @@ class Decisions:
             source="manual",
             note=d.get("note"),
         )
-        return out
 
     def save(self) -> Path:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         doc = {
             "note": (
                 "Reviewed scope decisions. Keys are FACEIT championship ids; values override the "
@@ -285,8 +293,7 @@ class Decisions:
             ),
             "decisions": dict(sorted(self.data.items(), key=lambda kv: (kv[1].get("name") or "", kv[0]))),
         }
-        self.path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        return self.path
+        return write_decisions(self.path, doc)
 
 
 # ------------------------------------------------------------------ manifest
@@ -300,13 +307,12 @@ def classify_manifest_entries(entries: Iterable[dict[str, Any]], decisions: Deci
         start = e.get("championship_start") or e.get("first_match_at")
         start_dt = datetime.fromisoformat(start) if isinstance(start, str) and start else None
         if e.get("found_via") == "history_crawl":
-            proposed = classify_history_competition(e.get("name") or "", start_dt, e.get("region"))
+            proposed = classify_history_competition(e.get("name") or "", start_dt)
         else:
             proposed = classify(
                 e.get("name") or "",
                 faceit_region=e.get("region"),
                 status=e.get("status"),
-                championship_type=e.get("type"),
                 championship_start=start_dt,
                 organizer_is_owcs=e.get("organizer_id") in owcs_orgs,
             )

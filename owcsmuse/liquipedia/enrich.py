@@ -17,13 +17,18 @@ from typing import Any
 import psycopg
 from psycopg.types.json import Jsonb
 
-from .matches import LPGame, LPMatch
-from .model import FaceitSide, orient
-from .pipeline import Run
-from .reconcile import EXACT
-from .teams import TeamMap, make_resolver
+from .. import names
+from ..resolve import fold
+from .matches import LPGame
+from .model import orient
+from .pipeline import Run, run_resolver
 
 PUSH_MODE = "push"
+
+_INSERT_ROUND = """INSERT INTO match_rounds
+     (match_id, round_number, map_guid, map_name, game_mode, score_summary, winner_team_id,
+      team1_team_id, team1_score, team2_team_id, team2_score, team_stats, raw_round_stats, source)
+   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
 
 
 @dataclass
@@ -52,104 +57,69 @@ def _round_scores(game: LPGame) -> tuple[int, int]:
     indicator (round_stats never carries the push distance). Liquipedia's Push score is the literal distance
     (e.g. 103.12), which does not fit an integer round-count column and would misrepresent the other rows of the
     same mode - so a Push map is normalised to the same win indicator FACEIT already uses everywhere else."""
-    if (game.mode or "").strip().lower() == PUSH_MODE:
-        return (1, 0) if game.winner == 1 else (0, 1) if game.winner == 2 else (0, 0)
-    if len(game.scores) == 2:
+    if (game.mode or "").strip().lower() != PUSH_MODE and len(game.scores) == 2:
         try:
             return int(game.scores[0]), int(game.scores[1])
         except (TypeError, ValueError):
             pass
-    return (1, 0) if game.winner == 1 else (0, 1) if game.winner == 2 else (0, 0)
-
-
-def _candidates(run: Run) -> list[tuple[LPMatch, FaceitSide, Any]]:
-    by_id = {f.match_id: f for f in run.faceit}
-    out = []
-    for lk in run.result.links:
-        # an exact link, or an ambiguous one a person confirmed; never a provisional or disagreeing pair
-        if ((lk.tier == EXACT or lk.decision == "confirmed") and lk.faceit_id and not lk.provisional
-                and by_id.get(lk.faceit_id) and by_id[lk.faceit_id].state == "result_only"):
-            out.append((lk.lp, by_id[lk.faceit_id], lk))
-    return out
+    return int(game.winner == 1), int(game.winner == 2)
 
 
 def plan(run: Run) -> EnrichResult:
     """Classify every exact-linked result_only match, writing nothing. All data needed is already in `run`
     (loaded from stored raw_payloads), so there is never a gap here that would need a new request."""
-    out = EnrichResult()
-    for lp, f, _lk in _candidates(run):
-        if not lp.games:
-            out.candidates.append(Candidate(f.match_id, lp.objectname, lp.page_url, "no_liquipedia_games"))
-        else:
-            out.candidates.append(Candidate(f.match_id, lp.objectname, lp.page_url, "enriched", games=len(lp.games)))
-    return out
+    return EnrichResult([Candidate(f.match_id, lp.objectname, lp.page_url, "enriched" if lp.games else "no_liquipedia_games",
+                                   games=lp.n_games) for lp, f, _lk in run.linked("result_only")])
 
 
 def enrich(conn: psycopg.Connection, run: Run, team_map_path: str) -> EnrichResult:
     """Insert match_rounds for every exact-linked result_only match FACEIT has none for, and correct the played
     date for the ones that gain rows. Skips (never overwrites) any match FACEIT already has rounds for."""
-    from .pipeline import load_team_windows
-    decided = TeamMap(team_map_path)
-    resolver = make_resolver(decided, {p.key: p for p in run.proposals}, use_proposals=True,
-                             team_windows=load_team_windows(conn))
-    candidates = _candidates(run)
+    candidates = run.linked("result_only")
     result = EnrichResult()
     if not candidates:
         return result
 
-    from .. import names
+    resolver = run_resolver(conn, run, team_map_path)
     canon = names.load(conn)   # FACEIT's spelling of each map and mode (048)
     match_ids = [f.match_id for _, f, _lk in candidates]
     with conn.cursor() as cur:
         cur.execute("SELECT match_id, faction1_team_id, faction2_team_id FROM matches WHERE match_id = ANY(%s)",
                     (match_ids,))
         team_ids = {r["match_id"]: (r["faction1_team_id"], r["faction2_team_id"]) for r in cur.fetchall()}
-        cur.execute("SELECT match_id, count(*) AS n FROM match_rounds WHERE match_id = ANY(%s) GROUP BY match_id",
-                    (match_ids,))
-        existing = {r["match_id"]: r["n"] for r in cur.fetchall()}
+        cur.execute("SELECT DISTINCT match_id FROM match_rounds WHERE match_id = ANY(%s)", (match_ids,))
+        existing = {r["match_id"] for r in cur.fetchall()}
 
         for lp, f, lk in candidates:
-            cand = Candidate(f.match_id, lp.objectname, lp.page_url, "enriched", disagreements=[])
-            if existing.get(f.match_id):
-                cand.action = "already_has_rounds"
-                result.candidates.append(cand)
-                continue
-            if not lp.games:
-                cand.action = "no_liquipedia_games"
-                result.candidates.append(cand)
-                continue
+            cand = Candidate(f.match_id, lp.objectname, lp.page_url, "enriched")
+            result.candidates.append(cand)
             flip, _basis = orient(lp, f, resolver)
-            if flip is None:
+            if f.match_id in existing:
+                cand.action = "already_has_rounds"
+            elif not lp.games:
+                cand.action = "no_liquipedia_games"
+            elif flip is None:
                 cand.action = "cannot_orient"
-                result.candidates.append(cand)
+            if cand.action != "enriched":
                 continue
             t1_id, t2_id = team_ids[f.match_id]
             rows = []
-            for i, game in enumerate(lp.games):
+            for i, game in enumerate(lp.games, start=1):
                 s1, s2 = _round_scores(game)
                 if flip:
                     s1, s2 = s2, s1
-                winner_id = None
-                if game.winner == 1:
-                    winner_id = t2_id if flip else t1_id
-                elif game.winner == 2:
-                    winner_id = t1_id if flip else t2_id
+                winner_id = {1: t2_id if flip else t1_id, 2: t1_id if flip else t2_id}.get(game.winner)
                 raw = {"liquipedia": {"map": game.map, "mode": game.mode, "winner": game.winner,
                                       "scores": list(game.scores), "page_url": lp.page_url}}
-                rows.append((f.match_id, i + 1, None, canon.map(game.map), canon.mode(game.mode), f"{s1} / {s2}", winner_id,
+                rows.append((f.match_id, i, None, canon.map(game.map), canon.mode(game.mode), f"{s1} / {s2}", winner_id,
                             t1_id, s1, t2_id, s2, None, Jsonb(raw), "liquipedia"))
-            cur.executemany(
-                """INSERT INTO match_rounds
-                     (match_id, round_number, map_guid, map_name, game_mode, score_summary, winner_team_id,
-                      team1_team_id, team1_score, team2_team_id, team2_score, team_stats, raw_round_stats, source)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", rows)
+            cur.executemany(_INSERT_ROUND, rows)
             cur.execute(
                 """UPDATE matches SET maps_played = %s, liquipedia_played_at = %s, date_source = 'liquipedia'
                     WHERE match_id = %s""",
                 (len(lp.games), lp.played_at, f.match_id))
             cand.games = len(lp.games)
             cand.disagreements = lk.disagreements  # already computed by Stage 1's own comparison
-            result.candidates.append(cand)
     conn.commit()
     return result
 
@@ -186,7 +156,6 @@ def judge(n: int, entry: dict[str, Any], pick_name: str | None, aligned: bool, f
           game: LPGame | None) -> str:
     """Whether a dropped position is a played map: Liquipedia must have a game there, on the same map, with the same
     winner. Pure, so the rule is testable without a database."""
-    from ..resolve import fold
     if not aligned:
         return "picks_unaligned"
     if flip is None:
@@ -202,13 +171,6 @@ def judge(n: int, entry: dict[str, Any], pick_name: str | None, aligned: bool, f
     return "recovered"
 
 
-def _complete_links(run: Run) -> list[tuple[LPMatch, FaceitSide, Any]]:
-    by_id = {f.match_id: f for f in run.faceit}
-    return [(lk.lp, by_id[lk.faceit_id], lk) for lk in run.result.links
-            if (lk.tier == EXACT or lk.decision == "confirmed") and lk.faceit_id and not lk.provisional
-            and by_id.get(lk.faceit_id) and by_id[lk.faceit_id].state == "complete"]
-
-
 def recover_dropped_maps(conn: psycopg.Connection, run: Run, team_map_path: str, write: bool = True) -> list[Recovery]:
     """Write the maps FACEIT's /stats dropped from a complete series, where Liquipedia corroborates them.
 
@@ -219,8 +181,7 @@ def recover_dropped_maps(conn: psycopg.Connection, run: Run, team_map_path: str,
     nothing: the detail payload and the Liquipedia record are both already stored. A detail re-apply clears a match's
     rounds, so this runs with every enrich, after the detail phase, the way Liquipedia's own rounds are restored.
     """
-    from .pipeline import load_team_windows
-    links = _complete_links(run)
+    links = run.linked("complete")
     if not links:
         return []
     ids = [f.match_id for _, f, _ in links]
@@ -242,9 +203,7 @@ def recover_dropped_maps(conn: psycopg.Connection, run: Run, team_map_path: str,
             if dropped_positions((detail.get(f.match_id) or {}).get("dr") or [], set(stored.get(f.match_id, {})))]
     if not todo:
         return []
-    resolver = make_resolver(TeamMap(team_map_path), {p.key: p for p in run.proposals}, use_proposals=True,
-                             team_windows=load_team_windows(conn))
-    from .. import names
+    resolver = run_resolver(conn, run, team_map_path)
     canon = names.load(conn)
     out: list[Recovery] = []
     for lp, f in todo:
@@ -273,12 +232,7 @@ def recover_dropped_maps(conn: psycopg.Connection, run: Run, team_map_path: str,
                              "faceit_results"))
         if rows and write:
             with conn.cursor() as cur:
-                cur.executemany(
-                    """INSERT INTO match_rounds
-                         (match_id, round_number, map_guid, map_name, game_mode, score_summary, winner_team_id,
-                          team1_team_id, team1_score, team2_team_id, team2_score, team_stats, raw_round_stats, source)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                       ON CONFLICT (match_id, round_number) DO NOTHING""", rows)
+                cur.executemany(_INSERT_ROUND + " ON CONFLICT (match_id, round_number) DO NOTHING", rows)
                 cur.execute("UPDATE matches SET maps_played = (SELECT count(*) FROM match_rounds r WHERE r.match_id = %s) "
                             "WHERE match_id = %s", (f.match_id, f.match_id))
     if write:

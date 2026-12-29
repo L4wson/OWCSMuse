@@ -19,6 +19,13 @@ from .attribution import page_url
 SETTLED_AFTER_DAYS = 14
 
 
+def retry_after_seconds(headers: Optional[dict[str, str]]) -> Optional[float]:
+    try:
+        return float((headers or {}).get("retry-after"))
+    except (TypeError, ValueError):
+        return None
+
+
 class Store(Protocol):
     def cached(self, endpoint: str, params: dict[str, Any]) -> Optional[dict[str, Any]]: ...
     def save(self, endpoint: str, params: dict[str, Any], status: int, payload: Any, body_text: Optional[str],
@@ -74,13 +81,7 @@ class PgStore:
             cur.execute("SELECT fetched_at, headers FROM raw_payloads WHERE source = 'liquipedia' AND http_status = 429 "
                         "ORDER BY fetched_at DESC LIMIT 1")
             row = cur.fetchone()
-        if not row:
-            return None
-        try:
-            retry_after = float((row["headers"] or {}).get("retry-after"))
-        except (TypeError, ValueError):
-            retry_after = None
-        return row["fetched_at"], retry_after
+        return (row["fetched_at"], retry_after_seconds(row["headers"])) if row else None
 
     def covered(self, endpoint: str, field: str, values: Iterable[str]) -> dict[str, dict[str, Any]]:
         values = list(values)

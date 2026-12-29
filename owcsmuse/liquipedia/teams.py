@@ -28,7 +28,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
-
 from ..aliases import AliasDecisions
 from ..resolve import fold
 from .matches import LPMatch
@@ -45,6 +44,7 @@ def _covers(entry: dict[str, Any], at: Optional[datetime]) -> bool:
     lo = datetime.fromisoformat(lo) if isinstance(lo, str) else lo
     hi = datetime.fromisoformat(hi) if isinstance(hi, str) else hi
     return (lo is None or at >= lo) and (hi is None or at < hi)
+
 
 DEFAULT_TEAM_MAP_PATH = "scope/liquipedia_team_map.json"
 LOCKED = ("na", "emea", "international")
@@ -180,9 +180,8 @@ def make_resolver(decided: TeamMap, proposals: Optional[dict[tuple[str, Optional
         if key:
             return key, "decided"
         if use_proposals and proposals:
-            rb = region_bucket(region)
-            for k in ((fold(name), rb), (fold(name), None)):
-                p = proposals.get(k)
+            for r in (region_bucket(region), None):
+                p = proposals.get((fold(name), r))
                 if p and p.org_key and p.strength == "strong":
                     return p.org_key, "proposed"
         return None
@@ -211,37 +210,31 @@ def propose(pairs: Iterable[tuple[LPMatch, FaceitSide]], all_lp_names: Iterable[
             votes[(fold(name), rb)][org] += 1
             seen_names[(fold(name), rb)].add(fname)
 
+    def reviewed(name: str, org_key: str, region: Optional[str]) -> TeamProposal:
+        return TeamProposal(name, org_key, "strong", region, ["decided in scope/liquipedia_team_map.json"], decided=True)
+
     out: list[TeamProposal] = []
     for name in sorted({n for n in all_lp_names if n}, key=fold):
         k = fold(name)
-        d = decided.org_key(name)
+        everywhere = decided.org_key(name)
         decided_regions = [r for r in LOCKED if decided.data.get(TeamMap.key(name, r))]
-        if d or len(decided_regions) == len(LOCKED):
-            for r in (None, *LOCKED):
-                key = decided.org_key(name, r) if r else d
-                if key and (r is None or decided.data.get(TeamMap.key(name, r))):
-                    out.append(TeamProposal(name, key, "strong", r, ["decided in scope/liquipedia_team_map.json"], decided=True))
+        # one region decided, the other (or the region-agnostic case) not: the decided half is kept, the rest proposed
+        if everywhere:
+            out.append(reviewed(name, everywhere, None))
+        out += [reviewed(name, decided.org_key(name, r), r) for r in decided_regions]
+        if everywhere or len(decided_regions) == len(LOCKED):
             continue
-        # one region decided, the other (or the region-agnostic case) is not: keep the decided half, still propose the rest
-        for r in decided_regions:
-            out.append(TeamProposal(name, decided.org_key(name, r), "strong", r, ["decided in scope/liquipedia_team_map.json"],
-                                    decided=True))
         by_region = {rb: c for (kk, rb), c in votes.items() if kk == k and rb not in decided_regions}
         tops = {rb: c.most_common(1)[0][0] for rb, c in by_region.items()}
         # different orgs in different regions - or a region already decided separately, which is the same fact
         split = bool(decided_regions) or len({t for rb, t in tops.items() if rb in LOCKED}) > 1
-        groups: dict[Optional[str], Counter[str]] = {}
-        if split:
-            groups = {rb: c for rb, c in by_region.items()}
-        elif by_region:
-            merged: Counter[str] = Counter()
-            for c in by_region.values():
-                merged.update(c)
-            groups = {None: merged}
+        groups: dict[Optional[str], Counter[str]] = by_region
+        if by_region and not split:
+            groups = {None: sum(by_region.values(), Counter())}
         for rb, tally in groups.items():
             (top, n), *rest = tally.most_common()
             names = set().union(*(seen_names[(k, r)] for r in (by_region if rb is None else [rb])))
-            p = TeamProposal(name, top, "review", rb, pairs=sum(tally.values()), conflicts={o: c for o, c in rest},
+            p = TeamProposal(name, top, "review", rb, pairs=sum(tally.values()), conflicts=dict(rest),
                              faceit_names=sorted(names))
             name_equal = any(fold(fn) == k for fn in p.faceit_names)
             p.evidence.append(f"stood opposite FACEIT org '{top}' in {n} of {p.pairs} id-linked matches"

@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from contextvars import ContextVar
-from typing import Any, Optional, Union
+from typing import Any, Iterable, Optional, Union
 
 from ..heroes import load_file as load_hero_file
 from ..resolve import fold
@@ -30,6 +30,11 @@ def _ascii(text: str) -> str:
     """Lower-case and strip accents but keep apostrophes and punctuation (unlike fold)."""
     nfkd = unicodedata.normalize("NFKD", text)
     return "".join(ch for ch in nfkd if not unicodedata.combining(ch)).lower()
+
+
+def _squeeze(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
 
 ParseResult = Union[StructuredQuery, Unanswerable]
 
@@ -143,9 +148,6 @@ CHAMPIONSHIP_TERMS = [
     "midseason championship", "midseason", "world finals", "champions clash", "major", "esports world cup",
 ]
 
-VERSUS_CUES = ["map record against", "record against", "against", " vs ", " vs. ", "versus", "head to head", "h2h",
-               "matchup", "when they played", "when they met"]
-MAP_RECORD_CUES = ["map record", "map wins", "map win rate", "maps against", "record against", "head to head", "h2h", "vs", "versus", "against"]
 # What actually asks for the series-grain record ("Twisted Minds series record
 # against ENCE"), as opposed to a bare "record"/"wins"/"win rate" alongside
 # "vs" - both collapse to the same METRIC_SYNONYMS entry (e.g. "series record"
@@ -191,7 +193,7 @@ def _clean_name(s: Optional[str]) -> Optional[str]:
         return None
     if is_entity_token(s):
         return s.strip()      # never stop-worded, stripped or metric-matched
-    s = re.sub(r"\s+", " ", s).strip(" ?.,!'\"")
+    s = _squeeze(s).strip(" ?.,!'\"")
     known = _KNOWN.get()
     # a name the warehouse holds, spelled out, before anything is stripped from it: "Anyone's Legend" keeps its "'s"
     span = known_span([w.strip(" ?.,!\"") for w in s.split()], known)
@@ -216,7 +218,19 @@ def _normalize(q: str) -> str:
     q = q.replace("k/d", "kd").replace("k / d", "kd")
     q = re.sub(r"[?!.]+$", "", q)
     q = re.sub(r"\bewc\b", "esports world cup", q, flags=re.I)   # the event's own name, so it matches a championship
-    return re.sub(r"\s+", " ", q).strip()
+    return _squeeze(q)
+
+
+def _first_said(q: str, table: Iterable[tuple[str, str]]) -> Optional[str]:
+    """What the first phrase of `table` the question says, as whole words, stands for."""
+    for phrase, meaning in table:
+        if re.search(r"\b" + re.escape(phrase) + r"\b", q):
+            return meaning
+    return None
+
+
+def _longest_first(table: dict[str, str]) -> list[tuple[str, str]]:
+    return sorted(table.items(), key=lambda kv: -len(kv[0]))
 
 
 def _has(q: str, cues: list[str]) -> bool:
@@ -242,7 +256,7 @@ def _find_metric(q: str) -> tuple[Optional[str], str]:
             if per10 and metric not in DERIVED_METRICS:
                 metric = metric + "/10m"
             rest = _PER10.sub(" ", q[: m.start()] + " " + q[m.end():])
-            return metric, re.sub(r"\s+", " ", rest).strip()
+            return metric, _squeeze(rest)
     return None, q
 
 
@@ -268,20 +282,11 @@ def _find_role(q: str) -> Optional[str]:
 
 def _find_map(q: str) -> Optional[str]:
     fq = fold(q)
-    for fm, name in sorted(_MAP_BY_FOLD.items(), key=lambda kv: -len(kv[0])):
-        if re.search(r"\b" + re.escape(fm) + r"\b", fq):
-            return name
-    for alias, name in _MAP_ALIASES.items():
-        if re.search(r"\b" + re.escape(alias) + r"\b", fq):
-            return name
-    return None
+    return _first_said(fq, _longest_first(_MAP_BY_FOLD)) or _first_said(fq, _MAP_ALIASES.items())
 
 
 def _find_region(q: str) -> Optional[str]:
-    for term, region in sorted(REGION_TERMS.items(), key=lambda kv: -len(kv[0])):
-        if re.search(r"\b" + re.escape(term) + r"\b", q):
-            return region
-    return None
+    return _first_said(q, _longest_first(REGION_TERMS))
 
 
 def _find_championship(q: str) -> Optional[str]:
@@ -325,6 +330,11 @@ def _find_period(q: str) -> Optional[str]:
     return None
 
 
+def _find_filters(q: str, **more: Any) -> Filters:
+    return Filters(season=_find_season(q), mode=_find_mode(q), map=_find_map(q), region=_find_region(q),
+                   championship=_find_championship(q), period=_find_period(q), **more)
+
+
 def _find_min_maps(q: str) -> Optional[int]:
     m = re.search(r"\b(?:at least|min(?:imum)?)\s+(\d{1,4})\s+maps?\b", q)
     return int(m.group(1)) if m else None
@@ -344,7 +354,7 @@ def _strip_filters(q: str, keep_years: bool = False) -> str:
     q = _strip_filter_words(q, keep_years)
     for i, name in enumerate(held):
         q = q.replace(f"qqknown{i}qq", name)
-    return re.sub(r"\s+", " ", q).strip()
+    return _squeeze(q)
 
 
 def _strip_filter_words(q: str, keep_years: bool) -> str:
@@ -371,7 +381,7 @@ def _strip_filter_words(q: str, keep_years: bool) -> str:
     for rx, _ in _PERIODS:
         q = re.sub(r"\b(?:in|during|for|from|of)?\s*" + rx, " ", q)
     q = re.sub(r"\ball time\b|\boverall\b|\bso far\b|\bever\b|\bper map\b|\bon average\b", " ", q)
-    return re.sub(r"\s+", " ", q).strip()
+    return _squeeze(q)
 
 
 _H2H = [
@@ -405,16 +415,6 @@ _MEMBERSHIP = [
     re.compile(r"^(?P<n>[a-z0-9_.\-' ]+?)\s+(?:team history|teams|previous teams|former teams|team)$"),
     re.compile(r"^(?:team history|teams|previous teams|former teams|current team)\s+(?:of|for)\s+(?P<n>.+)$"),
 ]
-
-
-def _find_membership_subject(q: str) -> Optional[str]:
-    for rx in _MEMBERSHIP:
-        m = rx.match(q)
-        if m:
-            name = _clean_name(m.group("n"))
-            if name:
-                return name
-    return None
 
 
 _SIDE_SEASON = re.compile(r"^\s*(?P<y>20[2-3]\d)\s+(?P<rest>.+)$|^(?P<rest2>.+?)\s+(?:in\s+)?(?P<y2>20[2-3]\d)\s*$")
@@ -454,14 +454,17 @@ def _team_cue(q: str, qualifier: Optional[str]) -> bool:
     return _has(q, ["team"])
 
 
-def _find_subject(q: str) -> Optional[str]:
-    for rx in _SUBJECT_PATTERNS:
+def _name_by(patterns: list[re.Pattern[str]], q: str) -> Optional[str]:
+    """The name in the first of `patterns` that finds one."""
+    for rx in patterns:
         m = rx.search(q)
-        if m:
-            name = _clean_name(m.group("n"))
-            if name:
-                return name
+        if m and (name := _clean_name(m.group("n"))):
+            return name
     return None
+
+
+def _find_subject(q: str) -> Optional[str]:
+    return _name_by(_SUBJECT_PATTERNS, q)
 
 
 def _player_for_team(body: str) -> Optional[tuple[str, str]]:
@@ -562,7 +565,7 @@ def _hero_forms() -> list[tuple[str, str]]:
     for h in load_hero_file().heroes:
         for n in (h.name, *h.aliases):
             a = _ascii(n)
-            for form in (a, re.sub(r"[.:]", "", a), re.sub(r"\s+", " ", re.sub(r"[.:]", " ", a)).strip()):
+            for form in (a, re.sub(r"[.:]", "", a), _squeeze(re.sub(r"[.:]", " ", a))):
                 if form:
                     out.setdefault(form, h.name)
     return sorted(out.items(), key=lambda kv: (-len(kv[0]), kv[0]))
@@ -576,7 +579,7 @@ def _find_hero(q: str) -> tuple[Optional[str], str]:
     for form, name in _HEROES:
         m = re.search(r"(?<![a-z0-9])" + re.escape(form) + r"(?![a-z0-9])", q)
         if m:
-            return name, re.sub(r"\s+", " ", q[: m.start()] + " " + q[m.end():]).strip()
+            return name, _squeeze(q[: m.start()] + " " + q[m.end():])
     return None, q
 
 
@@ -592,8 +595,6 @@ def _parse_bans(q: str) -> ParseResult:
         return Unanswerable(code="unsupported_question",
                             reason="hero bans cannot be sliced by role: the hero list records no roles",
                             suggestions=["Ask without the role, e.g. `most banned hero in 2025`."])
-    filters = Filters(season=_find_season(q), mode=_find_mode(q), map=_find_map(q), region=_find_region(q),
-                      championship=_find_championship(q), period=_find_period(q))
     hero, rest = _find_hero(q)
     never = bool(_NEVER.search(q))
     sort = "asc" if (_has(q, ASC_CUES) or re.search(r"\brarely\b", q)) and not never else "desc"
@@ -601,7 +602,7 @@ def _parse_bans(q: str) -> ParseResult:
     body = re.sub(r"'s\b", " ", _strip_filters(rest))
     team = None if team_rank else _clean_name(body)
     against = bool(team and re.search(r"\bagainst\b|\bopponents?\b|\bvs\b|\bversus\b", q))
-    f = filters.model_copy(update={"hero": hero, "team": team, "ban_side": ("against" if against else "by") if team else None})
+    f = _find_filters(q, hero=hero, team=team, ban_side=("against" if against else "by") if team else None)
     return StructuredQuery(intent="hero_bans", entity="team" if team_rank else "hero",
                            metric="never_banned" if never else "bans", filters=f, sort=sort,
                            limit=_find_limit(q) or (100 if never else 10))
@@ -635,13 +636,13 @@ def _parse_question(question: str) -> ParseResult:
         return Unanswerable(code="invalid_query", reason="empty question")
     q = _expand_event_words(_normalize(question))
     if _PARTNER_PLAYER.search(q):
-        rest = re.sub(r"\s+", " ", _PARTNER_PLAYER.sub(lambda m: f" {m.group('who') or ''} ", q)).strip()
+        rest = _squeeze(_PARTNER_PLAYER.sub(lambda m: f" {m.group('who') or ''} ", q))
         parsed = _parse(rest)
         if isinstance(parsed, StructuredQuery) and parsed.entity == "player":
             return parsed.model_copy(update={"filters": parsed.filters.model_copy(update={"group": "partner"})})
     if _PARTNER.search(q):
         season, region = _find_season(q), _find_region(q)
-        rest = re.sub(r"\s+", " ", _PARTNER.sub(" team ", q)).strip()
+        rest = _squeeze(_PARTNER.sub(" team ", q))
         if not _RANKING.search(rest):
             return StructuredQuery(intent="team_group", entity="team", metric="members",
                                    filters=Filters(group="partner", season=season, region=region))
@@ -652,12 +653,16 @@ def _parse_question(question: str) -> ParseResult:
     return _parse(q)
 
 
+# Metrics that rank or describe teams unless a player is named; counting maps or series is a record question too.
+_TEAM_METRICS = frozenset({"win_rate", "record", "wins", "losses", "map_wins", "map_losses", "map_win_rate"})
+_RECORD_METRICS = _TEAM_METRICS | {"matches", "maps"}
+
+
 def _parse(q: str) -> ParseResult:
     # --- hard stops first: things we know we cannot answer
-    for term, why in OUT_OF_SCOPE_TERMS:
-        if re.search(r"\b" + re.escape(term) + r"\b", q):
-            return Unanswerable(code="out_of_scope", reason=why,
-                                suggestions=["Scope is OWCS NA + EMEA main competition on FACEIT: regional stages, playoffs and international events."])
+    if why := _first_said(q, OUT_OF_SCOPE_TERMS):
+        return Unanswerable(code="out_of_scope", reason=why,
+                            suggestions=["Scope is OWCS NA + EMEA main competition on FACEIT: regional stages, playoffs and international events."])
     # --- heroes: bans are recorded (Liquipedia's, 049), picks are not
     if _BAN.search(q) and not _PICK.search(q):
         return _parse_bans(q)
@@ -665,20 +670,15 @@ def _parse(q: str) -> ParseResult:
         return Unanswerable(code="unsupported_question", reason=PICKS_REASON,
                             suggestions=["Hero bans are recorded: e.g. `most banned hero in 2025`, `which heroes does "
                                          "Twisted Minds ban most`, `which teams ban Tracer the most`."])
-    for term, why in UNSUPPORTED_QUESTION_TERMS:
-        if re.search(r"\b" + re.escape(term) + r"\b", q):
-            return Unanswerable(code="unsupported_question", reason=why,
-                                suggestions=["The warehouse answers records, head-to-heads, stat leaderboards, placings "
-                                             "and team histories."])
-    for term, why in UNSUPPORTED_METRIC_TERMS:
-        if re.search(r"\b" + re.escape(term) + r"\b", q):
-            return Unanswerable(code="unsupported_metric", reason=why,
-                                suggestions=["Ask `what stats are available` to see the tracked stat keys."])
+    if why := _first_said(q, UNSUPPORTED_QUESTION_TERMS):
+        return Unanswerable(code="unsupported_question", reason=why,
+                            suggestions=["The warehouse answers records, head-to-heads, stat leaderboards, placings "
+                                         "and team histories."])
+    if why := _first_said(q, UNSUPPORTED_METRIC_TERMS):
+        return Unanswerable(code="unsupported_metric", reason=why,
+                            suggestions=["Ask `what stats are available` to see the tracked stat keys."])
 
-    filters = Filters(
-        season=_find_season(q), mode=_find_mode(q), map=_find_map(q), region=_find_region(q), championship=_find_championship(q),
-        role=_find_role(q), period=_find_period(q),
-    )
+    filters = _find_filters(q, role=_find_role(q))
     metric, q_wo_metric = _find_metric(q)
     limit = _find_limit(q)
     min_maps = _find_min_maps(q)
@@ -686,7 +686,7 @@ def _parse(q: str) -> ParseResult:
     aggregation = "avg_per_map" if _has(q, AVG_CUES) else "total"
 
     # --- which team is a player on, and which have they been on
-    team_subject = _find_membership_subject(_strip_filters(q))
+    team_subject = _name_by(_MEMBERSHIP, _strip_filters(q))
     if team_subject:
         return StructuredQuery(intent="team_membership", entity="player", metric="team",
                                filters=Filters(subject=team_subject, season=filters.season, period=filters.period))
@@ -702,9 +702,9 @@ def _parse(q: str) -> ParseResult:
                                metric=metric if metric and metric not in DERIVED_METRICS else None,
                                filters=Filters(season=filters.season))
 
-    body = _strip_filters(q_wo_metric if metric else q)
-    versus_body = _strip_filters(q_wo_metric if metric else q, keep_years=True)
-    q_cue = re.sub(r"\bper map\b|\bon average\b", " ", q_wo_metric if metric else q)
+    body = _strip_filters(q_wo_metric)
+    versus_body = _strip_filters(q_wo_metric, keep_years=True)
+    q_cue = re.sub(r"\bper map\b|\bon average\b", " ", q_wo_metric)
 
     # --- versus / head to head / season comparison
     for rx in _H2H:
@@ -747,11 +747,8 @@ def _parse(q: str) -> ParseResult:
     if _has(q_cue, MAP_ENTITY_CUES) or _has(q_cue, MODE_ENTITY_CUES):
         entity = "mode" if _has(q_cue, MODE_ENTITY_CUES) else "map"
         subject = _find_subject(re.sub(r"\b(by|per)\s+(map|mode)s?\b|\bmap breakdown\b|\bmap pool\b", " ", body).strip())
-        f = filters.model_copy(update={"map": None if entity == "map" else filters.map,
-                                       "mode": None if entity == "mode" else filters.mode})
-        if subject:
-            f = f.model_copy(update={"subject": subject})
-        met = metric if metric else ("map_win_rate" if (subject or _has(q, ["win rate", "winrate", "best", "worst"])) else "maps")
+        f = filters.model_copy(update={entity: None, "subject": subject})
+        met = metric or ("map_win_rate" if (subject or _has(q, ["win rate", "winrate", "best", "worst"])) else "maps")
         return StructuredQuery(intent="map_stats", entity=entity, metric=met, filters=f, aggregation=aggregation, sort=sort,
                                limit=limit or 10, min_maps=min_maps)
 
@@ -760,9 +757,9 @@ def _parse(q: str) -> ParseResult:
         if metric is None:
             return Unanswerable(code="unsupported_metric", reason="a leaderboard needs a stat (e.g. eliminations, healing, K/D, win rate)",
                                 suggestions=["Ask `what stats are available`."])
-        qualifier = _find_team_qualifier(q_wo_metric if metric else q)
+        qualifier = _find_team_qualifier(q_wo_metric)
         subject = qualifier or _find_subject(body)  # "which TM player", "most eliminations for Twisted Minds" -> team slice
-        entity = "team" if (_team_cue(q, qualifier) or metric in ("win_rate", "record", "wins", "losses", "map_wins", "map_losses", "map_win_rate")) else "player"
+        entity = "team" if (_team_cue(q, qualifier) or metric in _TEAM_METRICS) else "player"
         f = filters.model_copy(update={"team": subject}) if (subject and entity == "player") else filters
         return StructuredQuery(intent="leaderboard", entity=entity, metric=metric, filters=f, aggregation=aggregation,
                                sort=sort, limit=limit or 10, min_maps=min_maps)
@@ -775,7 +772,7 @@ def _parse(q: str) -> ParseResult:
                             suggestions=[f"Ask about one of them: `{both[0]} {metric or 'record'}`, `{both[1]} record`."])
 
     # --- team record / counts for a named entity (kind resolved later)
-    if metric in ("record", "win_rate", "wins", "losses", "matches", "maps", "map_wins", "map_losses", "map_win_rate") or _has(q, ["record", "standings"]):
+    if metric in _RECORD_METRICS or _has(q, ["record", "standings"]):
         subject = _find_subject(body)
         if not subject:
             return Unanswerable(code="unsupported_question", reason="which team? name the team, e.g. `Twisted Minds record in 2024`")
@@ -789,11 +786,11 @@ def _parse(q: str) -> ParseResult:
         agg = aggregation if metric not in DERIVED_METRICS else "total"
         return StructuredQuery(intent="entity_stat", entity="team" if role == "team" else "player", metric=metric,
                                filters=filters.model_copy(update={role: subject}), aggregation=agg)
-    if metric and not subject:
+    if metric:
         # "eliminations in 2024" -> nobody named: rank everyone
         return StructuredQuery(intent="leaderboard", entity="player", metric=metric, filters=filters, aggregation=aggregation,
                                sort=sort, limit=limit or 10, min_maps=min_maps)
-    if subject and not metric:
+    if subject:
         return Unanswerable(code="unsupported_metric", reason=f"which stat for '{subject}'? e.g. eliminations, healing, K/D, record",
                             suggestions=["Ask `what stats are available`."])
     return Unanswerable(code="unsupported_question",
