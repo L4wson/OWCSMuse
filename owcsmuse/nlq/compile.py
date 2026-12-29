@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Optional, Union
 
-from .schema import DERIVED_METRICS, Unanswerable
+from .schema import DERIVED_METRICS, StructuredQuery, Unanswerable
 from .validate import TYPED_STATS, Validated
 
 
