@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any
 
 from .model import FaceitSide
@@ -22,23 +22,22 @@ def _f_line(f: FaceitSide) -> str:
 
 def _bye_hint(run: Run, f: FaceitSide) -> str:
     """Why a FACEIT-only match may not be a played series: it was scored in the same minute the bracket's byes were."""
-    near = [b for b in run.bye_times.get(f.championship_id, []) if f.time and abs((b - f.time).total_seconds()) <= 120]
-    if near and f.state == "result_only":
-        return f"    - suspect: no map stats, and scored within {min(abs((b - f.time).total_seconds()) for b in near):.0f} s of a bracket bye"
+    apart = [abs((b - f.time).total_seconds()) for b in run.bye_times.get(f.championship_id, []) if f.time]
+    if apart and min(apart) <= 120 and f.state == "result_only":
+        return f"    - suspect: no map stats, and scored within {min(apart):.0f} s of a bracket bye"
     return ""
 
 
 def render(run: Run) -> str:
     res = run.result
     tiers = res.by_tier()
+    faceit = {f.match_id: f for f in run.faceit}
     by_comp: dict[str, dict[str, Any]] = defaultdict(lambda: defaultdict(list))
     for lk in res.links:
         by_comp[run.page_names.get(lk.lp.pagename, lk.lp.pagename)][lk.tier].append(lk)
     for f in res.faceit_unlinked:
         by_comp[f.competition]["faceit_only"].append(f)
-    faceit_total = defaultdict(int)
-    for f in run.faceit:
-        faceit_total[f.competition] += 1
+    faceit_total = Counter(f.competition for f in run.faceit)
 
     L: list[str] = []
     a = run.alignment()
@@ -56,7 +55,7 @@ def render(run: Run) -> str:
            f"{a['inside_window']} of {a['pairs']} inside the matching window "
            f"(-{res.window.before_min} to +{res.window.after_min} min)." if a else "no id-linked pairs."), ""]
 
-    tot = {k: 0 for k in ("lp", "exact", "strong", "ambiguous", "unmatched", "faceit_only", "disagree")}
+    rows = []
     L += ["## Summary by competition", "",
           "| competition | Liquipedia | FACEIT | exact | strong | ambiguous | Liquipedia only | FACEIT only | disagreements |",
           "|---|---|---|---|---|---|---|---|---|"]
@@ -64,14 +63,13 @@ def render(run: Run) -> str:
         c = by_comp[name]
         n_lp = sum(len(c[t]) for t in (EXACT, STRONG, AMBIGUOUS, UNMATCHED))
         dis = sum(1 for lk in c[EXACT] + c[STRONG] if lk.disagreements)
-        row = (n_lp, faceit_total.get(name, 0), len(c[EXACT]), len(c[STRONG]), len(c[AMBIGUOUS]), len(c[UNMATCHED]),
+        row = (n_lp, faceit_total[name], len(c[EXACT]), len(c[STRONG]), len(c[AMBIGUOUS]), len(c[UNMATCHED]),
                len(c["faceit_only"]), dis)
         L.append(f"| {name} | " + " | ".join(map(str, row)) + " |")
-        for k, v in zip(("lp", "faceit", "exact", "strong", "ambiguous", "unmatched", "faceit_only", "disagree"), row,
-                        strict=True):
-            tot[k] = tot.get(k, 0) + v
-    L.append(f"| **total** | **{tot['lp']}** | **{len(run.faceit)}** | **{tot['exact']}** | **{tot['strong']}** | "
-             f"**{tot['ambiguous']}** | **{tot['unmatched']}** | **{tot['faceit_only']}** | **{tot['disagree']}** |")
+        rows.append(row)
+    tot = [sum(col) for col in zip(*rows, strict=True)] or [0] * 8
+    tot[1] = len(run.faceit)        # every FACEIT series read, whether or not its competition has a row
+    L.append("| **total** | " + " | ".join(f"**{n}**" for n in tot) + " |")
     L.append("")
     prov = [lk for lk in res.links if lk.faceit_id and lk.provisional]
     if prov:
@@ -103,8 +101,7 @@ def render(run: Run) -> str:
     L += [f"## Linked pairs where the two sources disagree ({len(dis)})", "",
           "Either source can be wrong. `maps` tells which is more likely: FACEIT's own stats count the maps played.", ""]
     for lk in dis:
-        f = next(x for x in run.faceit if x.match_id == lk.faceit_id)
-        L += [f"- [{lk.tier}] {_lp_line(lk.lp)}", f"  FACEIT: {_f_line(f)}", f"  page: {lk.lp.page_url}"]
+        L += [f"- [{lk.tier}] {_lp_line(lk.lp)}", f"  FACEIT: {_f_line(faceit[lk.faceit_id])}", f"  page: {lk.lp.page_url}"]
         for d in lk.disagreements:
             L.append(f"  - **{d['field']}**: Liquipedia {d['liquipedia']!r}, FACEIT {d['faceit']!r}" + (f" - {d['note']}" if d.get("note") else ""))
     L.append("")
@@ -151,8 +148,8 @@ def render(run: Run) -> str:
             L.append("- FACEIT matches with no Liquipedia counterpart:")
             for f in sorted(c["faceit_only"], key=lambda f: f.time.timestamp() if f.time else 0):
                 L.append(f"  - {_f_line(f)}")
-                if _bye_hint(run, f):
-                    L.append(_bye_hint(run, f))
+                if hint := _bye_hint(run, f):
+                    L.append(hint)
         if c[UNMATCHED]:
             L.append("- Liquipedia matches with no FACEIT counterpart:")
             for lk in c[UNMATCHED]:

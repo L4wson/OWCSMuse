@@ -191,17 +191,17 @@ def parse_row(row: dict[str, Any], raw_id: int, wiki: str = "overwatch") -> Opti
         notes.append("links mention FACEIT but hold no match id")
 
     def players_of(o: dict[str, Any]) -> tuple[LPPlayer, ...]:
-        out = []
-        for p in o.get("match2players") or []:
-            lp = parse_player(p.get("name"), p.get("displayname"), p.get("flag")) if isinstance(p, dict) else None
-            if lp:
-                out.append(lp)
-        return tuple(out)
+        named = (parse_player(p.get("name"), p.get("displayname"), p.get("flag"))
+                 for p in o.get("match2players") or [] if isinstance(p, dict))
+        return tuple(p for p in named if p)
 
     def template_of(o: dict[str, Any]) -> tuple[Optional[str], Optional[str]]:
         tt = o.get("teamtemplate") if isinstance(o.get("teamtemplate"), dict) else {}
         return ((tt.get("template") or o.get("template") or "").strip() or None,
                 (tt.get("page") or "").strip().replace(" ", "_") or None)
+
+    def score_of(o: dict[str, Any]) -> Optional[int]:
+        return _int(o.get("score")) if o.get("status") in (None, "", "S") else None      # "S": a played score
 
     t1, pg1 = template_of(o1)
     t2, pg2 = template_of(o2)
@@ -220,8 +220,7 @@ def parse_row(row: dict[str, Any], raw_id: int, wiki: str = "overwatch") -> Opti
         region=region_of(row["pagename"]), played_at=played_at, best_of=_int(row.get("bestof")),
         finished=bool(row.get("finished")), winner=winner, walkover=row.get("walkover") or "",
         team1=(o1.get("name") or "").strip(), team2=(o2.get("name") or "").strip(),
-        score1=_int(o1.get("score")) if o1.get("status") in (None, "", "S") else None,
-        score2=_int(o2.get("score")) if o2.get("status") in (None, "", "S") else None,
+        score1=score_of(o1), score2=score_of(o2),
         status1=o1.get("status") or "", status2=o2.get("status") or "", section=(row.get("section") or None),
         faceit_match_id=faceit, games=games, placeholder=placeholder, notes=tuple(notes),
         players1=players_of(o1), players2=players_of(o2), team1_template=t1, team2_template=t2,
@@ -245,13 +244,10 @@ def dedupe(matches: Iterable[LPMatch]) -> tuple[list[LPMatch], Duplicates]:
     kept: dict[tuple[str, str], LPMatch] = {}
     for m in matches:
         key = (m.bracket_id, m.match2id)
-        if key in kept:
-            old = kept[key]
-            keep, drop = (m, old) if (m.n_games, m.finished) > (old.n_games, old.finished) else (old, m)
-            kept[key] = keep
-            dups.same_match.append((keep, drop))
-        else:
-            kept[key] = m
+        old = kept.setdefault(key, m)
+        if old is not m:
+            kept[key], drop = (m, old) if (m.n_games, m.finished) > (old.n_games, old.finished) else (old, m)
+            dups.same_match.append((kept[key], drop))
     out = list(kept.values())
     by_id: dict[str, list[LPMatch]] = {}
     for m in out:

@@ -206,7 +206,7 @@ def check(conn: psycopg.Connection, scope_dir: Path = SCOPE) -> tuple[list[dict[
             loaded_links[key] = (r["decision"], r["faceit_match_id"])
         elif want and r["tier"] in ("exact", "strong") and r["faceit_match_id"] == want:
             loaded_links[key] = ("confirmed", want)
-    keyed = {k for k in decided_links}
+    keyed = set(decided_links)
     for r in links:   # a decision in the table that no file entry explains
         if r["decision"] and r["lp_objectname"] not in keyed and f"faceit:{r['named']}" not in keyed:
             loaded_links[r["lp_objectname"]] = (r["decision"], r["faceit_match_id"])

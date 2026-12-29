@@ -34,7 +34,6 @@ TYPED_STATS: dict[str, str] = {
     "Time Played": "time_played",
 }
 
-TEAM_METRICS = {"record", "win_rate", "wins", "losses", "matches", "maps", "map_wins", "map_losses", "map_win_rate"}
 PLAYER_DERIVED = {"kd_ratio", "maps", "matches", "map_win_rate", "map_wins", "map_losses", "wins", "losses"}
 
 
@@ -145,20 +144,12 @@ class SchemaInfo:
     # choice the same in every process regardless, and never takes a rarer spelling because a question typed it.
     def match_map(self, name: str) -> Optional[str]:
         f = fold(name)
-        for m in sorted(self.maps):
-            if fold(m) == f:
-                return m
-        for m in sorted(self.maps):
-            if f and f in fold(m):
-                return m
-        return None
+        maps = sorted(self.maps)
+        return next((m for m in maps if fold(m) == f), None) or next((m for m in maps if f and f in fold(m)), None)
 
     def match_mode(self, name: str) -> Optional[str]:
         f = fold(name)
-        for m in sorted(self.modes):
-            if fold(m) == f:
-                return m
-        return None
+        return next((m for m in sorted(self.modes) if fold(m) == f), None)
 
     def match_championships(self, text: str, season: Optional[int] = None, region: Optional[str] = None) -> list[tuple[str, str]]:
         """All included championships one of whose names contains every word of `text` (folded).
@@ -221,7 +212,7 @@ def needs(q: StructuredQuery, info: SchemaInfo) -> str:
         return "maps"            # a player's record too: it counts every map played, with stats or without (045)
     if q.metric == "kd_ratio" or (q.entity == "player" and q.intent in ("leaderboard", "entity_stat", "map_stats")):
         return "player_stats"
-    if q.intent in ("versus", "map_stats", "season_compare") or (q.metric or "").startswith("map"):
+    if q.intent in ("map_stats", "season_compare") or (q.metric or "").startswith("map"):
         return "maps"
     return "series"
 
@@ -230,14 +221,10 @@ def slice_championships(q: StructuredQuery, info: SchemaInfo, champ_ids: list[st
     """The championships a question draws on: the resolved filter, else every included one in its season/region."""
     if champ_ids:
         return list(champ_ids)
-    out = []
-    for cid in info.championships:
-        if q.filters.season is not None and info.championship_season.get(cid) not in (None, q.filters.season):
-            continue
-        if q.filters.region is not None and info.championship_region.get(cid) not in (None, q.filters.region):
-            continue
-        out.append(cid)
-    return out
+    f = q.filters
+    return [cid for cid in info.championships
+            if (f.season is None or info.championship_season.get(cid) in (None, f.season))
+            and (f.region is None or info.championship_region.get(cid) in (None, f.region))]
 
 
 def capability(q: StructuredQuery, info: SchemaInfo, champ_ids: list[str]) -> tuple[str, list[str]]:
@@ -288,18 +275,20 @@ def resolve_period(q: StructuredQuery, info: SchemaInfo) -> Union[tuple[Structur
     if not f.period:
         return q, None
     words = _PERIOD_WORDS[f.period]
+
+    def read_as(**found: Any) -> StructuredQuery:
+        return q.model_copy(update={"filters": f.model_copy(update={**found, "period": None})})
+
     if f.period in ("this_season", "last_season"):
         played = info.seasons_played() or sorted(info.seasons)
         if f.season is not None:
-            return q.model_copy(update={"filters": f.model_copy(update={"period": None})}), (
-                f"'{words}' was given with {f.season}; the year asked for is used")
+            return read_as(), f"'{words}' was given with {f.season}; the year asked for is used"
         if not played or (f.period == "last_season" and len(played) < 2):
             return Unanswerable(code="no_data", reason=f"there is no {words} in scope: seasons with data: "
                                 + (", ".join(map(str, played)) or "none"))
         season = played[-1] if f.period == "this_season" else played[-2]
         why = "the most recent season in scope" if f.period == "this_season" else "the season before the most recent in scope"
-        return (q.model_copy(update={"filters": f.model_copy(update={"season": season, "period": None})}),
-                f"'{words}' is read as the {season} season, {why}.")
+        return read_as(season=season), f"'{words}' is read as the {season} season, {why}."
     stages = info.stages(f.region, f.season)
     need = 1 if f.period == "this_stage" else 2
     if len(stages) < need:
@@ -312,7 +301,7 @@ def resolve_period(q: StructuredQuery, info: SchemaInfo) -> Union[tuple[Structur
     played = f", played {min(dates):%Y-%m-%d} to {max(dates):%Y-%m-%d}" if dates else ""
     why = "the most recent stage in scope" if f.period == "this_stage" else "the stage before the most recent in scope"
     champ = f"stage {n}" + (f" {f.championship}" if f.championship else "")
-    return (q.model_copy(update={"filters": f.model_copy(update={"season": season, "championship": champ, "period": None})}),
+    return (read_as(season=season, championship=champ),
             f"'{words}' is read as OWCS {season} Stage {n} ({' and '.join(regions) or 'all regions'}), {why}{played}.")
 
 
@@ -325,11 +314,31 @@ def _validate_placement(q: StructuredQuery, info: SchemaInfo) -> ValidationResul
     if not matches:
         return Unanswerable(code="no_data", reason=f"no tournament in scope matches '{f.championship}'"
                                                    + (f" in {f.season}" if f.season else ""))
-    notes = []
-    if len(matches) > 1:
-        notes.append(f"'{f.championship}' matched {len(matches)} events; placings are listed for each: "
-                     + "; ".join(n for _, n in matches)[:300])
-    return Validated(query=q, championship_ids=[cid for cid, _ in matches], notes=notes)
+    return Validated(query=q, championship_ids=[cid for cid, _ in matches],
+                     notes=several_matched(f.championship, matches, "events; placings are listed for each"))
+
+
+def several_matched(asked: str, matches: list[tuple[str, str]], covers: str) -> list[str]:
+    """The note that a competition's words matched more than one, naming them; nothing when it was one."""
+    if len(matches) < 2:
+        return []
+    return [f"'{asked}' matched {len(matches)} {covers}: " + "; ".join(n for _, n in matches)[:300]]
+
+
+def no_season(season: int, info: SchemaInfo) -> Unanswerable:
+    have = ", ".join(str(s) for s in sorted(info.seasons)) or "none"
+    return Unanswerable(code="no_data", reason=f"no data for the {season} season; seasons with data: {have}")
+
+
+def no_region(region: str, info: SchemaInfo) -> Unanswerable:
+    return Unanswerable(code="no_data", reason=f"no data for region '{region}'; regions with data: {', '.join(sorted(info.regions))}")
+
+
+def _unknown_stat(metric: str, info: SchemaInfo, otherwise: list[str]) -> Unanswerable:
+    """A stat the warehouse does not hold: the close names, or `otherwise`."""
+    close = get_close_matches(metric, list(info.stat_keys), n=3, cutoff=0.6)
+    return Unanswerable(code="unsupported_metric", reason=f"'{metric}' is not a stat in the warehouse",
+                        suggestions=[f"did you mean: {', '.join(close)}"] if close else otherwise)
 
 
 def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
@@ -343,10 +352,9 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
 
     # --- per-side seasons on a comparison
     for side in ("subject_season", "opponent_season"):
-        val = getattr(f, side, None)
+        val = getattr(f, side)
         if val is not None and val not in info.seasons:
-            have = ", ".join(str(s) for s in sorted(info.seasons)) or "none"
-            return Unanswerable(code="no_data", reason=f"no data for the {val} season; seasons with data: {have}")
+            return no_season(val, info)
 
     if q.intent == "placement":
         return _validate_placement(q, info)
@@ -379,35 +387,32 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
                 suggestions=[f"'{q.metric}' can filter or group results once that is supported; "
                              "ask `what stats are available` for the numeric keys."])
         elif q.metric not in info.stat_keys:
-            close = get_close_matches(q.metric, list(info.stat_keys), n=3, cutoff=0.6)
             base = q.metric.replace("/10m", "")
             if q.metric.endswith("/10m") and base in info.stat_keys:
                 return Unanswerable(code="unsupported_metric",
                                     reason=f"per-10-minute {base} is only available where FACEIT provides it (2026-era payloads); "
                                            f"no season in the warehouse carries '{q.metric}'",
                                     suggestions=[f"Ask for total or per-map {base} instead."])
-            return Unanswerable(code="unsupported_metric", reason=f"'{q.metric}' is not a stat in the warehouse",
-                                suggestions=[f"did you mean: {', '.join(close)}"] if close else ["Ask `what stats are available`."])
+            return _unknown_stat(q.metric, info, ["Ask `what stats are available`."])
     elif q.metric is not None and q.metric not in info.stat_keys:
-        close = get_close_matches(q.metric, list(info.stat_keys), n=3, cutoff=0.6)
-        return Unanswerable(code="unsupported_metric", reason=f"'{q.metric}' is not a stat in the warehouse",
-                            suggestions=[f"did you mean: {', '.join(close)}"] if close else [])
+        return _unknown_stat(q.metric, info, [])
 
     # --- season
     if f.season is not None and f.season not in info.seasons:
-        have = ", ".join(str(s) for s in sorted(info.seasons)) or "none"
-        return Unanswerable(code="no_data", reason=f"no data for the {f.season} season; seasons with data: {have}")
+        return no_season(f.season, info)
+
+    player_stats = needs(q, info) == "player_stats"
 
     # --- region
     if f.region is not None and info.regions and f.region not in info.regions:
         # a declared results-only region refuses a player-stat question for that reason, not for lack of data
-        if info.region_player_stats.get(f.region) is False and needs(q, info) == "player_stats":
+        if info.region_player_stats.get(f.region) is False and player_stats:
             return Unanswerable(code="results_only",
                                 reason=f"{f.region.upper()} is a results-only region: no source records player stats there, "
                                        "so there is no player leaderboard to give",
                                 suggestions=["Records, head-to-heads and placings are answerable for a results-only region; "
                                              "player stats exist only where FACEIT recorded them (NA and EMEA)."])
-        return Unanswerable(code="no_data", reason=f"no data for region '{f.region}'; regions with data: {', '.join(sorted(info.regions))}")
+        return no_region(f.region, info)
 
     # --- map / mode
     map_name = mode_name = None
@@ -430,9 +435,7 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
             return Unanswerable(code="no_data", reason=f"no tournament in scope matches '{f.championship}'",
                                 suggestions=[f"tournaments in scope: {', '.join(sorted(set(info.championship_display.values() or info.championships.values())))[:400]}"])
         champ_ids = [cid for cid, _ in matches]
-        if len(matches) > 1:
-            notes.append(f"'{f.championship}' matched {len(matches)} tournaments; results cover all of them: "
-                         + "; ".join(n for _, n in matches)[:300])
+        notes += several_matched(f.championship, matches, "tournaments; results cover all of them")
 
     # --- K/D is a player's number: asked of teams it ranked them by maps or series and answered ok
     if q.metric == "kd_ratio" and q.entity == "team" and q.intent in ("leaderboard", "entity_stat", "team_record"):
@@ -454,14 +457,14 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
 
     # --- combinations the compiler supports
     stat_key = None if q.metric in DERIVED_METRICS else q.metric
-    if q.intent in ("leaderboard", "entity_stat") and q.entity == "player" and stat_key and (map_name or mode_name or f.team or f.region or f.role):
-        if stat_key not in TYPED_STATS:
-            reason = (f"'{stat_key}' can only be sliced by season or tournament, not by map, mode, team or region "
-                      f"(only these stats support that: {', '.join(TYPED_STATS)})")
-            if f.role:
-                reason = (f"'{stat_key}' can only be filtered by role for these stats: {', '.join(TYPED_STATS)} "
-                          "(role is per map, so it needs a stat that is tracked per map)")
-            return Unanswerable(code="unsupported_metric", reason=reason)
+    if (q.intent in ("leaderboard", "entity_stat") and q.entity == "player" and stat_key and stat_key not in TYPED_STATS
+            and (map_name or mode_name or f.team or f.region or f.role)):
+        reason = (f"'{stat_key}' can only be sliced by season or tournament, not by map, mode, team or region "
+                  f"(only these stats support that: {', '.join(TYPED_STATS)})")
+        if f.role:
+            reason = (f"'{stat_key}' can only be filtered by role for these stats: {', '.join(TYPED_STATS)} "
+                      "(role is per map, so it needs a stat that is tracked per map)")
+        return Unanswerable(code="unsupported_metric", reason=reason)
     if q.intent == "season_compare" and f.subject_season == f.opponent_season:
         return Unanswerable(code="invalid_query", reason="both sides name the same season, so there is nothing to compare")
     if q.intent == "head_to_head" and (map_name or mode_name):
@@ -474,22 +477,21 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
     # not because its season happens to lack this one stat elsewhere ("final blows at EWC 2024": 2024's FACEIT
     # payloads carry 9 keys, but EWC 2024 carries none).
     cap, parts = capability(q, info, champ_ids)
+    missing = "player stats" if player_stats else "map results"
 
     # --- metric availability in the requested season slice
-    if cap != "none" and stat_key and f.season is not None and f.season not in info.stat_keys.get(stat_key, set()):
-        with_stat = ", ".join(str(s) for s in sorted(info.stat_keys.get(stat_key, set()))) or "none"
+    if cap != "none" and stat_key and f.season is not None and f.season not in info.stat_keys.get(stat_key, ()):
+        with_stat = ", ".join(map(str, sorted(info.stat_keys.get(stat_key, ())))) or "none"
         return Unanswerable(code="no_data", reason=f"'{stat_key}' is not recorded for the {f.season} season (seasons with it: {with_stat})")
 
     if cap == "none":
-        what = "player stats" if needs(q, info) == "player_stats" else "map results"
-        where = ", ".join(parts) if parts else "this slice"
+        where = ", ".join(parts)
         return Unanswerable(code="results_only",
-                            reason=f"no source records {what} for {where}: results only, so there is nothing to rank or average",
+                            reason=f"no source records {missing} for {where}: results only, so there is nothing to rank or average",
                             suggestions=["Records, head-to-heads and placings are answerable there; player stats exist only "
                                          "where FACEIT recorded per-map stats."])
     results_only = None
     if cap == "partial":
-        missing = "player stats" if needs(q, info) == "player_stats" else "map results"
         note = ("results only for " + ", ".join(parts) + f": no source records {missing} there, so that part is not in "
                 "this answer")
         notes.append(note)
@@ -499,5 +501,5 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
                         "events": [{"name": name, "season": season_of.get(name)} for name in parts]}
 
     return Validated(query=q, championship_ids=champ_ids, map_name=map_name, mode_name=mode_name, notes=notes,
-                     results_only_parts=parts if cap == "partial" else [], results_only=results_only,
+                     results_only_parts=parts, results_only=results_only,
                      stat_kind=info.stat_kinds.get(stat_key or ""))

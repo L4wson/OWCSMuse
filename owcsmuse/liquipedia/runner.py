@@ -14,11 +14,11 @@ the ledger never claims a page is held when only part of it is.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from ..log import get_logger, log_event
-from .attribution import page_url
 from .client import (BudgetExhausted, LiquipediaClient, LiquipediaError, LiquipediaHalted, LiquipediaRateLimited)
 from .planner import Plan
 
@@ -41,15 +41,6 @@ class RunResult:
     def as_dict(self) -> dict[str, Any]:
         return {k: getattr(self, k) for k in ("outcome", "requests_sent", "cache_hits", "batches_done", "batches_total",
                                               "rows", "stopped_by", "detail", "short_batches")}
-
-
-def _count(rows: list[dict[str, Any]], field_name: str) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for r in rows:
-        v = r.get(field_name)
-        if v is not None:
-            out[str(v)] = out.get(str(v), 0) + 1
-    return out
 
 
 class StageCeiling(LiquipediaError):
@@ -80,16 +71,13 @@ def run_plan(client: LiquipediaClient, plan: Plan, max_pages_per_batch: int = 50
                 offset += plan.limit
             else:
                 raise LiquipediaError(f"batch still returning full pages after {max_pages_per_batch} requests")
-        except LiquipediaRateLimited as exc:
-            res.outcome, res.stopped_by, res.detail = "rate_limited", "429", str(exc)
-            break
-        except (BudgetExhausted, LiquipediaHalted, StageCeiling) as exc:
-            res.outcome, res.stopped_by, res.detail = "budget", type(exc).__name__, str(exc)
-            break
         except LiquipediaError as exc:
-            res.outcome, res.stopped_by, res.detail = "failed", type(exc).__name__, str(exc)
+            limited = isinstance(exc, LiquipediaRateLimited)
+            spent = isinstance(exc, (BudgetExhausted, LiquipediaHalted, StageCeiling))
+            res.outcome = "rate_limited" if limited else "budget" if spent else "failed"
+            res.stopped_by, res.detail = "429" if limited else type(exc).__name__, str(exc)
             break
-        counts = _count(rows, plan.field)
+        counts = Counter(str(r[plan.field]) for r in rows if r.get(plan.field) is not None)
         client.store.mark_covered(plan.endpoint, plan.field,
                                   [{"value": v, "rows_seen": counts.get(v.replace("_", " ")) or counts.get(v)}
                                    for v in batch.values], raw_ids)
@@ -104,5 +92,4 @@ def run_plan(client: LiquipediaClient, plan: Plan, max_pages_per_batch: int = 50
     return res
 
 
-def page_urls_for(values) -> list[str]:
-    return [page_url(v) for v in values]
+

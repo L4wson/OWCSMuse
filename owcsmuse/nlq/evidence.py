@@ -18,7 +18,7 @@ from typing import Any, Optional
 import psycopg
 
 from .columns import describe
-from .compile import Resolved, _group, side_clause
+from .compile import Resolved, _group, _where, side_clause
 from .schema import DERIVED_METRICS
 from .validate import Validated
 
@@ -35,8 +35,6 @@ class EvidenceQuery:
     params: list[Any]
     grain: str                       # map | series
     description: str
-    subject_kind: Optional[str] = None
-    subject_id: Optional[str] = None
 
 
 @dataclass
@@ -160,27 +158,22 @@ def _is(column: str, value: Any) -> str:
     return f"{column} = ANY(%s)" if isinstance(value, list) else f"{column} = %s"
 
 
-def _filters(v: Validated, alias: str, *, season: bool = True, champ: bool = True,
-             map_mode: bool = True, region: bool = True) -> tuple[list[str], list[Any]]:
+def _filters(v: Validated, *, map_mode: bool = True) -> tuple[list[str], list[Any]]:
     clauses: list[str] = []
     params: list[Any] = []
     f = v.query.filters
-    if season and f.season:
-        clauses.append(f"{alias}.season = %s")
-        params.append(f.season)
-    if champ and v.championship_ids:
-        clauses.append(f"{alias}.championship_id = ANY(%s)")
-        params.append(list(v.championship_ids))
-    if map_mode and v.map_name:
-        clauses.append(f"{alias}.map_name = %s")
-        params.append(v.map_name)
-    if map_mode and v.mode_name:
-        clauses.append(f"{alias}.game_mode = %s")
-        params.append(v.mode_name)
-    if region and f.region:
-        clauses.append(f"{alias}.region = %s")
-        params.append(f.region)
+    _where(clauses, params, "s.season", f.season)
+    _where(clauses, params, "s.championship_id", v.championship_ids or None)
+    if map_mode:
+        _where(clauses, params, "s.map_name", v.map_name)
+        _where(clauses, params, "s.game_mode", v.mode_name)
+    _where(clauses, params, "s.region", f.region)
     return clauses, params
+
+
+def _from(table: str, clauses: list[str], joins: str = "") -> str:
+    return (f"{table} s JOIN championships c ON c.championship_id = s.championship_id {joins}"
+            "WHERE " + " AND ".join(clauses))
 
 
 def _player_maps(v: Validated, player_id: str, extra: list[str], extra_params: list[Any],
@@ -190,7 +183,7 @@ def _player_maps(v: Validated, player_id: str, extra: list[str], extra_params: l
     if stat_key:
         select = select + ", stat_num(s.stats ->> %s) AS stat_value, %s AS stat_key"
         select_params = [stat_key, stat_key]
-    clauses, params = _filters(v, "s")
+    clauses, params = _filters(v)
     clauses = [_is("s.player_id", player_id)] + clauses + extra
     params = [player_id] + params + extra_params
     # the map's score, oriented to the player's side, straight from its round: fact_team_maps carries the same two
@@ -199,20 +192,15 @@ def _player_maps(v: Validated, player_id: str, extra: list[str], extra_params: l
     # Only shown, never filtered on, so the match ids alone (answer_matches) skip it.
     score_join = ("" if page_size >= ALL_ROWS else
                   "LEFT JOIN match_rounds mr ON mr.match_id = s.match_id AND mr.round_number = s.round_number ")
-    from_where = ("fact_player_maps s "
-                  "JOIN championships c ON c.championship_id = s.championship_id "
-                  + score_join + "WHERE " + " AND ".join(clauses))
-    return _paged(select, from_where, select_params, params, page, page_size)
+    return _paged(select, _from("fact_player_maps", clauses, score_join), select_params, params, page, page_size)
 
 
 def _player_record_maps(v: Validated, table: str, player_id: str, extra: str, extra_param: Any,
                         page: int, page_size: int) -> tuple[str, list[Any]]:
     """The maps of a player's record against someone, from the table the record itself was counted on (compile, versus)."""
-    clauses, params = _filters(v, "s")
+    clauses, params = _filters(v)
     joins = "" if page_size >= ALL_ROWS else _PLAYER_RECORD_JOINS       # only shown, never filtered on
-    from_where = (f"{table} s JOIN championships c ON c.championship_id = s.championship_id {joins}"
-                  "WHERE " + " AND ".join(["s.player_id = %s", extra] + clauses))
-    return _paged(_PLAYER_RECORD_COLUMNS, from_where, [], [player_id, extra_param] + params, page, page_size,
+    return _paged(_PLAYER_RECORD_COLUMNS, _from(table, ["s.player_id = %s", extra] + clauses, joins), [], [player_id, extra_param] + params, page, page_size,
                   url=f"coalesce(lm.page_url, {MATCH_URL.format(col='s.match_id')})")
 
 
@@ -221,29 +209,24 @@ def _slice_clauses(v: Validated, r: Resolved, by_player: bool) -> tuple[list[str
     The same clauses compile.py puts on the claim."""
     clauses: list[str] = []
     params: list[Any] = []
-    if by_player and v.query.filters.role:
-        clauses.append("s.role = %s")
-        params.append(v.query.filters.role)
-    if by_player and r.team_id:
-        clauses.append("s.org_key = %s")
-        params.append(r.org_key(r.team_id, r.subject_type))
+    if by_player:
+        _where(clauses, params, "s.role", v.query.filters.role)
+        _where(clauses, params, "s.org_key", r.org_key(r.team_id, r.subject_type))
     _group(clauses, params, "s", v.query.filters.group)
     return clauses, params
 
 
 def _team_maps(v: Validated, org_key: str, extra: list[str], extra_params: list[Any],
                page: int, page_size: int) -> tuple[str, list[Any]]:
-    clauses, params = _filters(v, "s")
+    clauses, params = _filters(v)
     clauses = [_is("s.org_key", org_key)] + clauses + extra
     params = [org_key] + params + extra_params
-    from_where = ("fact_team_maps s JOIN championships c ON c.championship_id = s.championship_id "
-                  "WHERE " + " AND ".join(clauses))
-    return _paged(_TEAM_MAP_COLUMNS, from_where, [], params, page, page_size, url="s.source_url")
+    return _paged(_TEAM_MAP_COLUMNS, _from("fact_team_maps", clauses), [], params, page, page_size, url="s.source_url")
 
 
 def _neutral_maps(v: Validated, extra: list[str], extra_params: list[Any],
                   page: int, page_size: int) -> tuple[str, list[Any]]:
-    clauses, params = _filters(v, "s")
+    clauses, params = _filters(v)
     clauses = (clauses + extra) or ["true"]
     inner = _NEUTRAL_MAP_INNER.format(where=" AND ".join(clauses))
     return _paged("s.*", f"({inner}) s", [], params + extra_params, page, page_size)
@@ -251,17 +234,27 @@ def _neutral_maps(v: Validated, extra: list[str], extra_params: list[Any],
 
 def _team_series(v: Validated, column: str, value: str, extra: list[str], extra_params: list[Any],
                  page: int, page_size: int) -> tuple[str, list[Any]]:
-    clauses, params = _filters(v, "s", map_mode=False)
+    clauses, params = _filters(v, map_mode=False)
     clauses = [_is(f"s.{column}", value)] + clauses + extra
     params = [value] + params + extra_params
-    from_where = ("fact_team_matches s JOIN championships c ON c.championship_id = s.championship_id "
-                  "WHERE " + " AND ".join(clauses))
-    return _paged(_TEAM_SERIES_COLUMNS, from_where, [], params, page, page_size, url="s.source_url")
+    return _paged(_TEAM_SERIES_COLUMNS, _from("fact_team_matches", clauses), [], params, page, page_size, url="s.source_url")
 
 
-def _side_clause(entity_id: str, entity_type: Optional[str], r: Resolved, side: str) -> tuple[str, list[Any]]:
-    """Restrict a series row to one side being this entity, player or org (compile.side_clause, one definition)."""
-    return side_clause(entity_id, entity_type, r, side)
+def _entity_maps(v: Validated, kind: Optional[str], entity_id: str, extra: list[str], extra_params: list[Any],
+                 page: int, page_size: int, stat_key: Optional[str]) -> tuple[str, list[Any]]:
+    if kind == "player":
+        return _player_maps(v, entity_id, extra, extra_params, page, page_size, stat_key)
+    return _team_maps(v, entity_id, extra, extra_params, page, page_size)
+
+
+def _pairing_series(v: Validated, r: Resolved, page: int, page_size: int, only: Optional[list[str]] = None,
+                    url: Optional[str] = None) -> tuple[str, list[Any]]:
+    """The series with the two named sides on opposite sides, by the clauses the record itself is counted on."""
+    a_sql, a_params = side_clause(r.subject_id, r.subject_type, r, "team_id")
+    b_sql, b_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id")
+    clauses, params = _filters(v, map_mode=False)
+    return _paged(_TEAM_SERIES_COLUMNS, _from("fact_team_matches", (only or []) + [a_sql, b_sql] + clauses), [],
+                  a_params + b_params + params, page, page_size, url=url)
 
 
 def compile_missing_series(v: Validated, r: Resolved, page: int, page_size: int) -> Optional[EvidenceQuery]:
@@ -271,19 +264,10 @@ def compile_missing_series(v: Validated, r: Resolved, page: int, page_size: int)
     because the pairing never happened, these rows are the proof of that: real
     series, real results, no maps.
     """
-    subject_id = r.player_id if r.subject_type == "player" else r.team_id
-    if not (subject_id and r.opponent_id):
+    if not (r.subject_id and r.opponent_id):
         return None
-    a_sql, a_params = _side_clause(subject_id, r.subject_type, r, "team_id")
-    b_sql, b_params = _side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id")
-    clauses, params = _filters(v, "s", map_mode=False)
-    clauses = ["s.ingest_state = 'result_only'", a_sql, b_sql] + clauses
-    params = a_params + b_params + params
-    from_where = ("fact_team_matches s JOIN championships c ON c.championship_id = s.championship_id "
-                  "WHERE " + " AND ".join(clauses))
-    sql, all_params = _paged(_TEAM_SERIES_COLUMNS, from_where, [], params, page, page_size)
-    return EvidenceQuery(sql, all_params, "series",
-                         "series they played whose maps FACEIT never recorded", r.subject_type, subject_id)
+    sql, params = _pairing_series(v, r, page, page_size, only=["s.ingest_state = 'result_only'"])
+    return EvidenceQuery(sql, params, "series", "series they played whose maps FACEIT never recorded")
 
 
 # ------------------------------------------------------------------ compilation
@@ -298,10 +282,10 @@ def is_map_grain(v: Validated) -> bool:
     return bool(v.map_name or v.mode_name) or (v.query.metric in _MAP_GRAIN_METRICS)
 
 
-def _subject_from(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]) -> tuple[Optional[str], Optional[str]]:
+def _subject_from(r: Resolved, expand: Optional[dict[str, Any]]) -> tuple[Optional[str], Optional[str]]:
     """(kind, id) of whoever the rows should be about: the ranked row when expanding, else the subject."""
     if expand and expand.get("id") and expand.get("type") in ("player", "org", "team"):
-        return expand.get("type") or ("player" if v.query.entity == "player" else "org"), expand["id"]
+        return expand["type"], expand["id"]
     if r.player_id and r.subject_type == "player":
         return "player", r.player_id
     if r.team_id:
@@ -318,7 +302,7 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
     if intent == "stat_availability":
         return None
 
-    kind, subject_id = _subject_from(v, r, expand)
+    kind, subject_id = _subject_from(r, expand)
 
     if intent == "versus":
         if not (r.opponent_id and subject_id):
@@ -331,7 +315,7 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
                 table, extra, other = ("fact_player_map_results", "s.opponent_org_key = %s",
                                        r.org_key(r.opponent_id, r.opponent_type))
             sql, params = _player_record_maps(v, table, subject_id, extra, other, page, page_size)
-            return EvidenceQuery(sql, params, "map", "every map behind this record", kind, subject_id)
+            return EvidenceQuery(sql, params, "map", "every map behind this record")
         if opponent_is_player:
             # org vs player: the maps where that player faced this org, from the org's side
             extra = ["EXISTS (SELECT 1 FROM fact_player_map_results o WHERE o.match_id = s.match_id"
@@ -342,51 +326,35 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
             extra = ["s.opponent_org_key = %s"]
             extra_params = [r.org_key(r.opponent_id, r.opponent_type)]
         sql, params = _team_maps(v, subject_id, extra, extra_params, page, page_size)
-        return EvidenceQuery(sql, params, "map", "every map behind this record", kind, subject_id)
+        return EvidenceQuery(sql, params, "map", "every map behind this record")
 
     if intent == "head_to_head":
-        subject_id = r.player_id if r.subject_type == "player" else r.team_id
-        if not (subject_id and r.opponent_id):
+        if not (r.subject_id and r.opponent_id):
             return None
-        # the same two sides as the record: it filtered raw team ids, so with an org on either side the record
-        # answered and its evidence was empty
-        a_sql, a_params = _side_clause(subject_id, r.subject_type, r, "team_id")
-        b_sql, b_params = _side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id")
-        clauses, params = _filters(v, "s", map_mode=False)
-        from_where = ("fact_team_matches s JOIN championships c ON c.championship_id = s.championship_id "
-                      "WHERE " + " AND ".join([a_sql, b_sql] + clauses))
-        sql, all_params = _paged(_TEAM_SERIES_COLUMNS, from_where, [], a_params + b_params + params, page, page_size,
-                                 url="s.source_url")
-        return EvidenceQuery(sql, all_params, "series", "every series behind this record", r.subject_type or "team",
-                             subject_id)
+        sql, params = _pairing_series(v, r, page, page_size, url="s.source_url")
+        return EvidenceQuery(sql, params, "series", "every series behind this record")
 
     if intent == "season_compare":
         seasons = [s for s in (q.filters.subject_season, q.filters.opponent_season) if s]
         if not (subject_id and seasons):
             return None
         cut, cut_params = _slice_clauses(v, r, by_player=False)       # a season comparison takes no role and no team
-        if kind == "player":
-            sql, params = _player_maps(v, subject_id, ["s.season = ANY(%s)"] + cut, [seasons] + cut_params, page, page_size,
-                                       stat_key)
-        else:
-            sql, params = _team_maps(v, subject_id, ["s.season = ANY(%s)"] + cut, [seasons] + cut_params, page, page_size)
-        return EvidenceQuery(sql, params, "map", "every map in both seasons", kind, subject_id)
+        sql, params = _entity_maps(v, kind, subject_id, ["s.season = ANY(%s)"] + cut, [seasons] + cut_params, page,
+                                   page_size, stat_key)
+        return EvidenceQuery(sql, params, "map", "every map in both seasons")
 
     if intent == "map_stats":
         extra, extra_params = [], []
         if expand and expand.get("type") in ("map", "mode") and expand.get("id"):
             column = "map_name" if expand["type"] == "map" else "game_mode"
             extra, extra_params = [_is(f"s.{column}", expand["id"])], [expand["id"]]
-        if kind == "player" and subject_id:
-            sql, params = _player_maps(v, subject_id, extra, extra_params, page, page_size, stat_key)
-        elif subject_id:
-            sql, params = _team_maps(v, subject_id, extra, extra_params, page, page_size)
+        if subject_id:
+            sql, params = _entity_maps(v, kind, subject_id, extra, extra_params, page, page_size, stat_key)
         else:
             sql, params = _neutral_maps(v, extra, extra_params, page, page_size)
         label = (expand or {}).get("id")
         return EvidenceQuery(sql, params, "map",
-                             f"every map played on {label}" if label else "every map in this breakdown",
-                             kind, subject_id)
+                             f"every map played on {label}" if label else "every map in this breakdown")
 
     if not subject_id:
         return None
@@ -399,17 +367,14 @@ def compile_evidence(v: Validated, r: Resolved, expand: Optional[dict[str, Any]]
         has_rows = ("EXISTS (SELECT 1 FROM fact_player_maps p WHERE p.match_id = s.match_id"
                     " AND p.round_number = s.round_number AND p.team_id = s.team_id)")
         sql, params = _team_maps(v, subject_id, [has_rows] + cut, cut_params, page, page_size)
-        return EvidenceQuery(sql, params, "map", "every map behind this number", kind, subject_id)
+        return EvidenceQuery(sql, params, "map", "every map behind this number")
     if kind != "player" and (intent == "team_record" or q.entity == "team") and not is_map_grain(v):
         sql, params = _team_series(v, "org_key", subject_id, cut, cut_params, page, page_size)
-        return EvidenceQuery(sql, params, "series", "every series behind this record", kind, subject_id)
+        return EvidenceQuery(sql, params, "series", "every series behind this record")
 
-    # entity_stat, leaderboard row expansion, map_stats with a subject
-    if kind == "player":
-        sql, params = _player_maps(v, subject_id, cut, cut_params, page, page_size, stat_key)
-        return EvidenceQuery(sql, params, "map", "every map behind this number", kind, subject_id)
-    sql, params = _team_maps(v, subject_id, cut, cut_params, page, page_size)
-    return EvidenceQuery(sql, params, "map", "every map behind this number", kind, subject_id)
+    # entity_stat, leaderboard row expansion
+    sql, params = _entity_maps(v, kind, subject_id, cut, cut_params, page, page_size, stat_key)
+    return EvidenceQuery(sql, params, "map", "every map behind this number")
 
 
 # ------------------------------------------------------------------- execution
@@ -442,39 +407,43 @@ def expansion_target(rows: list[dict[str, Any]], evidence_for: Optional[str]) ->
     """
     if not rows:
         return None
-    target = entity_of
     if evidence_for:
         for row in rows:
             if evidence_for in (row.get("player_id"), row.get("org_key"), row.get("map_name"), row.get("game_mode")):
-                return target(row)
+                return entity_of(row)
         # an id that is not in this page is still a legitimate ask
         kind = "org" if evidence_for.startswith("team:") or "-" not in evidence_for else "player"
         return {"id": evidence_for, "type": kind, "name": None, "column": f"{kind}_id"}
-    return target(rows[0])
+    return entity_of(rows[0])
 
 
-def _run(conn: psycopg.Connection, compiled: EvidenceQuery, page: int, page_size: int,
-         expand: Optional[dict[str, Any]] = None, expandable_by: Optional[str] = None) -> Evidence:
+def fetch_rows(conn: psycopg.Connection, sql: str, params: list[Any]) -> list[dict[str, Any]]:
     try:
         with conn.cursor() as cur:
-            cur.execute(compiled.sql, compiled.params)
-            fetched = [dict(x) for x in cur.fetchall()]
+            cur.execute(sql, params)
+            rows = [dict(x) for x in cur.fetchall()]
         conn.commit()
     except Exception:
         conn.rollback()
         raise
+    return rows
+
+
+def page_of(fetched: list[dict[str, Any]], page: int, page_size: int, **fields: Any) -> Evidence:
+    """One fetched page and its paging state, from the `total_rows` every row carries."""
     total = int(fetched[0]["total_rows"]) if fetched else 0
     for row in fetched:
         row.pop("total_rows", None)
-    return Evidence(
-        available=True, grain=compiled.grain, description=compiled.description, rows=fetched,
-        columns=describe(fetched),
-        page=page, page_size=page_size, total_rows=total,
-        total_pages=(total + page_size - 1) // page_size if total else 0,
-        has_more=page * page_size < total,
-        expanded_for=expand, expandable_by=expandable_by,
-        reason=None if fetched else "no rows match this slice",
-    )
+    return Evidence(rows=fetched, columns=describe(fetched), page=page, page_size=page_size, total_rows=total,
+                    total_pages=(total + page_size - 1) // page_size, has_more=page * page_size < total, **fields)
+
+
+def _run(conn: psycopg.Connection, compiled: EvidenceQuery, page: int, page_size: int,
+         expand: Optional[dict[str, Any]] = None, expandable_by: Optional[str] = None) -> Evidence:
+    fetched = fetch_rows(conn, compiled.sql, compiled.params)
+    return page_of(fetched, page, page_size, available=True, grain=compiled.grain, description=compiled.description,
+                   expanded_for=expand, expandable_by=expandable_by,
+                   reason=None if fetched else "no rows match this slice")
 
 
 def fetch_missing_series(conn: psycopg.Connection, v: Validated, r: Resolved,
@@ -496,22 +465,16 @@ def fetch_evidence(conn: psycopg.Connection, v: Validated, r: Resolved, rows: li
     if q.intent == "stat_availability":
         return Evidence(reason="stat availability is already a per-season listing; there are no rows behind it")
 
-    expand = None
     ranked = q.intent in ("leaderboard", "map_stats")
-    if ranked:
-        expand = expansion_target(rows, evidence_for)
-        if not expand:
-            return Evidence(reason="this ranking has no row that can be expanded")
-    elif evidence_for:
-        expand = expansion_target(rows, evidence_for)
+    expand = expansion_target(rows, evidence_for) if ranked or evidence_for else None
+    if ranked and not expand:
+        return Evidence(reason="this ranking has no row that can be expanded")
 
     compiled = compile_evidence(v, r, expand, page, page_size, stat_key)
     if compiled is None:
         return Evidence(reason="this answer has no per-row grain")
 
-    return _run(conn, compiled, page, page_size,
-                expand=expand if (ranked or evidence_for) else None,
-                expandable_by=(expand or {}).get("column") if ranked else None)
+    return _run(conn, compiled, page, page_size, expand=expand, expandable_by=expand["column"] if ranked else None)
 
 
 # ------------------------------------------------------------------- what the answer drew on
@@ -527,7 +490,6 @@ def answer_matches(conn: psycopg.Connection, v: Validated, r: Resolved, rows: li
     expanded, or an answer asked without evidence still presented values from these matches. A versus answer's
     missing series (a note counts their maps by series score) are series-grain too.
     """
-    queries: list[EvidenceQuery] = []
     if v.query.intent in ("leaderboard", "map_stats"):
         # every ranked row in one query: one each was ten passes over fact_team_maps, 2 s of a team leaderboard
         ids: dict[str, list[str]] = {}
@@ -535,22 +497,15 @@ def answer_matches(conn: psycopg.Connection, v: Validated, r: Resolved, rows: li
             target = row.get("entity") or entity_of(row)
             if target:
                 ids.setdefault(target["type"], []).append(target["id"])
-        for kind, each in ids.items():
-            q = compile_evidence(v, r, {"type": kind, "id": each}, 1, ALL_ROWS, stat_key)
-            if q:
-                queries.append(q)
+        queries = [compile_evidence(v, r, {"type": kind, "id": each}, 1, ALL_ROWS, stat_key) for kind, each in ids.items()]
     else:
-        q = compile_evidence(v, r, None, 1, ALL_ROWS, stat_key)
-        if q:
-            queries.append(q)
+        queries = [compile_evidence(v, r, None, 1, ALL_ROWS, stat_key)]
     if missing_series:
-        q = compile_missing_series(v, r, 1, ALL_ROWS)
-        if q:
-            queries.append(q)
+        queries.append(compile_missing_series(v, r, 1, ALL_ROWS))
     out: dict[str, set[str]] = {}
     try:
         with conn.cursor() as cur:
-            for q in queries:
+            for q in filter(None, queries):
                 cur.execute(f"SELECT DISTINCT match_id FROM ({q.sql}) x", q.params)
                 out.setdefault(q.grain, set()).update(x["match_id"] for x in cur.fetchall() if x["match_id"])
         conn.commit()

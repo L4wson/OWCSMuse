@@ -40,6 +40,15 @@ class Resolved:
             return None
         return entity_id if entity_type == "org" else f"team:{entity_id}"
 
+    @property
+    def subject_id(self) -> Optional[str]:
+        return self.player_id if self.subject_type == "player" else self.team_id
+
+    @property
+    def subject_name(self) -> Optional[str]:
+        """The first-named side as the question's own role named it."""
+        return self.names.get("subject") or self.names.get("player") or self.names.get("team")
+
 
 @dataclass
 class Compiled:
@@ -66,6 +75,9 @@ CompileResult = Union[Compiled, Unanswerable]
 LEADERBOARD_MIN_MAPS = 4
 
 
+# a player's name as answers show it, for `players p`
+_NAME = "player_display_name(p.display_name, p.nickname, p.game_player_name)"
+
 # how a table's caption says a metric
 _METRIC_WORDS = {"wins": "series wins", "losses": "series losses", "matches": "series played", "win_rate": "series win rate",
                  "record": "series win rate", "map_wins": "map wins", "map_losses": "map losses",
@@ -91,7 +103,6 @@ def _min_maps(v: Validated) -> tuple[int, Optional[int]]:
     if q.intent == "leaderboard" and q.entity == "player" and small_sample_wins:
         return LEADERBOARD_MIN_MAPS, LEADERBOARD_MIN_MAPS
     return 1, None
-
 
 
 def _primary_role(clauses: list, role: Optional[str]) -> None:
@@ -129,6 +140,39 @@ def _where(clauses: list[str], params: list[Any], col: str, value: Any, op: str 
         params.append(value)
 
 
+def _where_sql(clauses: list[str]) -> str:
+    return " WHERE " + " AND ".join(clauses) if clauses else ""
+
+
+def _slice(clauses: list[str], params: list[Any], v: Validated, prefix: str = "", *, season: Optional[list[int]] = None,
+           org_key: Optional[str] = None) -> None:
+    """The filters every per-map view shares, in one order."""
+    f = v.query.filters
+    _where(clauses, params, f"{prefix}season", season or f.season)
+    _where(clauses, params, f"{prefix}championship_id", v.championship_ids or None)
+    _where(clauses, params, f"{prefix}region", f.region)
+    _where(clauses, params, f"{prefix}org_key", org_key)
+    _where(clauses, params, f"{prefix}map_name", v.map_name)
+    _where(clauses, params, f"{prefix}game_mode", v.mode_name)
+
+
+def _typed_stat(col: str, has_role: bool, clauses: list[str]) -> str:
+    """One player per row, with a typed stat's coverage, total and per-map average. agg_player_stats has no role column,
+    so a role filter reads the raw per-map rows instead."""
+    if has_role:
+        table, with_stat, total, maps, summed = ("fact_player_maps fp", f"count(fp.{col})", f"sum(fp.{col})", "count(*)",
+                                                 f"sum(fp.{col})::numeric")
+    else:
+        table, with_stat, total, maps, summed = ("agg_player_stats a", f"sum(a.maps_with_{col})", f"sum(a.sum_{col})",
+                                                 "sum(a.maps)", f"sum(a.sum_{col})")
+    a = "fp" if has_role else "a"
+    return (f"SELECT {a}.player_id, {_NAME} AS nickname, {with_stat} AS maps_with_stat, {maps} AS maps_played, "
+            f"round(100.0 * {with_stat} / nullif({maps}, 0), 1) AS coverage_pct, "
+            f"{total} AS total, round({summed} / nullif({with_stat}, 0), 2) AS avg_per_map, "
+            f"array_agg(DISTINCT {a}.season ORDER BY {a}.season) AS seasons "
+            f"FROM {table} JOIN players p ON p.player_id = {a}.player_id{_where_sql(clauses)} GROUP BY {a}.player_id, {_NAME}")
+
+
 def _dir(sort: str) -> str:
     return "ASC" if sort == "asc" else "DESC"
 
@@ -163,18 +207,19 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
     stat = None if (q.metric in DERIVED_METRICS or q.metric is None) else q.metric
     col = TYPED_STATS.get(stat) if stat else None
     min_maps = _min_maps(v)[0]
+    team_key = r.org_key(r.team_id, r.subject_type)
 
     # ------------------------------------------------------------- availability
     if q.intent == "stat_availability":
         clauses, params = [], []
         _where(clauses, params, "stat_key", q.metric)
         _where(clauses, params, "season", f.season)
-        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        where = _where_sql(clauses)
         return Compiled(
             sql="SELECT season, stat_key, stat_kind, rows_with_stat, rows_total, coverage_pct, "
                 f"championships_with_stat, championships_total FROM stat_coverage_season{where} "
                 "ORDER BY season, stat_key",
-            params=params, description="stat availability per season", coverage_stat=None, sample_columns=("rows_total",),
+            params=params, description="stat availability per season", sample_columns=("rows_total",),
         )
 
     # ------------------------------------------------------------------ versus
@@ -185,42 +230,30 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         subject_is_player = r.subject_type == "player"
         opponent_is_player = r.opponent_type == "player"
         clauses, params = [], []
-        _where(clauses, params, "season", f.season)
-        _where(clauses, params, "championship_id", champ)
-        _where(clauses, params, "region", f.region)
-        _where(clauses, params, "map_name", v.map_name)
-        _where(clauses, params, "game_mode", v.mode_name)
+        _slice(clauses, params, v)
 
+        won = "won"
         if subject_is_player and opponent_is_player:
-            head = ["player_id = %s", "opponent_player_id = %s"]
+            table, head = "fact_player_versus", ["player_id = %s", "opponent_player_id = %s"]
             lead = [r.player_id, r.opponent_id]
-            table, desc = "fact_player_versus", "head-to-head, by map"
         # A player against an org reads one row per map he played (045: every played map, stats or not), so the
         # opposing line-up never has to be known and no map is counted once per opposing player.
-        elif subject_is_player and not opponent_is_player:
-            head = ["player_id = %s", "opponent_org_key = %s"]
+        elif subject_is_player:
+            table, head = "fact_player_map_results", ["player_id = %s", "opponent_org_key = %s"]
             lead = [r.player_id, r.org_key(r.opponent_id, r.opponent_type)]
-            table, desc = "fact_player_map_results", "head-to-head, by map"
-        elif not subject_is_player and opponent_is_player:
-            head = ["opponent_org_key = %s", "player_id = %s"]
-            lead = [r.org_key(r.team_id, r.subject_type), r.opponent_id]
-            table, desc = "fact_player_map_results", "head-to-head, by map"
+        elif opponent_is_player:
+            table, head = "fact_player_map_results", ["opponent_org_key = %s", "player_id = %s"]
+            lead = [team_key, r.opponent_id]
+            # the player's own rows: his map won is the org's map lost (a draw is a draw either way). Read unflipped
+            # it presented the player's record as the org's: "SpaceStation Gaming is 4-9 in maps against zeruhh" for
+            # zeruhh's 4-9 against them.
+            won = "(NOT won AND NOT drawn) AS won"
         else:
-            head = ["org_key = %s", "opponent_org_key = %s"]
-            lead = [r.org_key(r.team_id, r.subject_type), r.org_key(r.opponent_id, r.opponent_type)]
-            table, desc = "fact_team_maps", "head-to-head, by map"
+            table, head = "fact_team_maps", ["org_key = %s", "opponent_org_key = %s"]
+            lead = [team_key, r.org_key(r.opponent_id, r.opponent_type)]
 
-        where = " WHERE " + " AND ".join(head + clauses)
-        # org v player reads the player's own rows: his map won is the org's map lost (a draw is a draw either way).
-        # Read unflipped it presented the player's record as the org's: "SpaceStation Gaming is 4-9 in maps against
-        # zeruhh" for zeruhh's 4-9 against them.
-        won = "(NOT won AND NOT drawn) AS won" if (not subject_is_player and opponent_is_player) else "won"
-        if table != "fact_team_maps":
-            base = (f"SELECT match_id, round_number, season, map_name, game_mode, {won}, drawn, started_at "
-                    f"FROM {table}{where}")
-        else:
-            base = (f"SELECT match_id, round_number, season, map_name, game_mode, won, drawn, started_at "
-                    f"FROM {table}{where}")
+        base = (f"SELECT match_id, round_number, season, map_name, game_mode, {won}, drawn, started_at "
+                f"FROM {table}{_where_sql(head + clauses)}")
         sql = (
             "WITH m AS (" + base + ") "
             "SELECT %s AS subject, %s AS opponent, "
@@ -233,10 +266,8 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
             "min(started_at) AS first_map_at, max(started_at) AS last_map_at "
             "FROM m"
         )
-        return Compiled(sql=sql, params=lead + params + [r.names.get("subject") or r.names.get("player") or r.names.get("team"),
-                                                          r.names.get("opponent")],
-                        description=desc, coverage_season=f.season, coverage_championship=single_champ,
-                        sample_columns=("maps", "matches"))
+        return Compiled(sql=sql, params=lead + params + [r.subject_name, r.names.get("opponent")],
+                        description="head-to-head, by map", coverage_season=f.season, coverage_championship=single_champ)
 
     # ------------------------------------------------- one entity, two seasons
     if q.intent == "season_compare":
@@ -249,13 +280,8 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         table = "fact_player_maps" if by_player else "fact_team_maps"
         clauses, params = [], []
         _where(clauses, params, "player_id" if by_player else "org_key",
-               r.player_id if by_player else r.org_key(r.team_id, r.subject_type))
-        _where(clauses, params, "season", seasons)
-        # every filter cuts both seasons, as it cuts the evidence under them
-        _where(clauses, params, "championship_id", champ)
-        _where(clauses, params, "region", f.region)
-        _where(clauses, params, "map_name", v.map_name)
-        _where(clauses, params, "game_mode", v.mode_name)
+               r.player_id if by_player else team_key)
+        _slice(clauses, params, v, season=seasons)   # every filter cuts both seasons, as it cuts the evidence under them
         _group(clauses, params, table, f.group)
         source = f"FROM {table} WHERE {' AND '.join(clauses)} GROUP BY season ORDER BY season"
         if by_player:
@@ -277,18 +303,16 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
                    "min(started_at) AS first_map_at, max(started_at) AS last_map_at "
                    + source)
             name = r.names.get("subject") or r.names.get("team")
-        return Compiled(sql=sql, params=[name] + params, description="season by season",
-                        sample_columns=("maps", "matches"))
+        return Compiled(sql=sql, params=[name] + params, description="season by season")
 
     # ------------------------------------------------------------- head to head
     if q.intent == "head_to_head":
-        subject_id = r.player_id if r.subject_type == "player" else r.team_id
-        if not (subject_id and r.opponent_id):
+        if not (r.subject_id and r.opponent_id):
             return Unanswerable(code="invalid_query", reason="a series record needs two sides: name both")
         # From the first-named side's row of each series in the fact view: an org by org key, like a team record (the
         # aggregate agg_head_to_head is keyed by raw team id, so an org on either side matched nothing); a player by
         # being on that side's line-up, the series then scored from his team's side (042).
-        a_sql, a_params = side_clause(subject_id, r.subject_type, r, "team_id", alias="fact_team_matches")
+        a_sql, a_params = side_clause(r.subject_id, r.subject_type, r, "team_id", alias="fact_team_matches")
         b_sql, b_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id", alias="fact_team_matches")
         clauses, params = [a_sql, b_sql], a_params + b_params
         _where(clauses, params, "season", f.season)
@@ -311,7 +335,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         if not per_team:
             if not r.team_id:
                 return Unanswerable(code="invalid_query", reason="team record needs a resolved team")
-            _where(clauses, params, "t.org_key", r.org_key(r.team_id, r.subject_type))
+            _where(clauses, params, "t.org_key", team_key)
         _where(clauses, params, "t.season", f.season)
         _where(clauses, params, "t.championship_id", champ)
         _where(clauses, params, "t.region", f.region)
@@ -335,7 +359,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
                       "min(t.first_match_at) AS first_match_at, max(t.last_match_at) AS last_match_at, "
                       "array_agg(DISTINCT t.season ORDER BY t.season) AS seasons")
             table, order_key = "agg_team_matches", {"win_rate": "win_pct", "wins": "wins", "losses": "losses", "matches": "matches"}.get(q.metric, "win_pct")
-        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        where = _where_sql(clauses)
         sql = f"SELECT {select} FROM {table} t{where} GROUP BY t.org_key, t.display_name"
         if per_team:
             enough = "count(DISTINCT t.match_id)" if table == "fact_team_maps" else "sum(t.matches)"
@@ -358,7 +382,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         else:
             _where(clauses, params, "map_name", v.map_name)
         if r.team_id:
-            _where(clauses, params, "org_key", r.org_key(r.team_id, r.subject_type))
+            _where(clauses, params, "org_key", team_key)
             # the fact view, so a series with two maps of one mode counts once in that mode's `matches`
             select = (f"{group}, count(*) AS maps, count(DISTINCT match_id) AS matches, count(*) FILTER (WHERE won) AS wins, "
                       "count(*) FILTER (WHERE NOT won AND NOT drawn) AS losses, count(*) FILTER (WHERE drawn) AS draws, "
@@ -378,7 +402,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
                       "sum(draws) AS draws, sum(maps_with_duration) AS maps_with_duration, "
                       "round(avg(avg_duration_seconds)) AS avg_duration_seconds")
             table, order_key = "agg_map_modes", "maps"
-        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        where = _where_sql(clauses)
         enough = "count(*)" if table == "fact_team_maps" else "sum(maps)"
         if table == "agg_player_stats":
             # agg_player_stats is grouped per map and mode too: a series counts once per {group}, from the fact view
@@ -402,14 +426,10 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         if q.intent == "entity_stat":
             if not r.team_id:
                 return Unanswerable(code="invalid_query", reason="needs a resolved team")
-            _where(clauses, params, "a.org_key", r.org_key(r.team_id, r.subject_type))
-        _where(clauses, params, "a.season", f.season)
-        _where(clauses, params, "a.championship_id", champ)
-        _where(clauses, params, "a.region", f.region)
-        _where(clauses, params, "a.map_name", v.map_name)
-        _where(clauses, params, "a.game_mode", v.mode_name)
+            _where(clauses, params, "a.org_key", team_key)
+        _slice(clauses, params, v, "a.")
         _group(clauses, params, "a", f.group)
-        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        where = _where_sql(clauses)
         sql = (f"SELECT a.org_key, coalesce(ti.display_name, a.org_key) AS team, sum(a.sum_{col}) AS total, "
                f"sum(a.maps_with_{col}) AS player_map_rows, "
                f"round(sum(a.sum_{col}) / nullif(sum(a.maps_with_{col}), 0), 1) AS avg_per_player_map, "
@@ -435,42 +455,37 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
             if not r.player_id:
                 return Unanswerable(code="invalid_query", reason="needs a resolved player")
             _where(clauses, params, f"{alias}.player_id", r.player_id)
-        _where(clauses, params, f"{alias}.season", f.season)
-        _where(clauses, params, f"{alias}.championship_id", champ)
-        _where(clauses, params, f"{alias}.region", f.region)
-        _where(clauses, params, f"{alias}.org_key", r.org_key(r.team_id, r.subject_type))
-        _where(clauses, params, f"{alias}.map_name", v.map_name)
-        _where(clauses, params, f"{alias}.game_mode", v.mode_name)
+        _slice(clauses, params, v, f"{alias}.", org_key=team_key)
         _where(clauses, params, f"{alias}.role", f.role)
         _group(clauses, params, alias, f.group)
         if q.intent == "leaderboard":
             _primary_role(clauses, f.role)
-        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        where = _where_sql(clauses)
         if per_map_rows:
             # fact_player_maps has role and match ids but no pre-aggregated sums; the same
             # shape, computed from the raw rows instead of agg_player_stats.
             series = "count(DISTINCT fp.match_id) AS matches, " if q.metric == "matches" else ""
-            sql = ("SELECT fp.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, count(*) AS maps, " + series +
+            sql = ("SELECT fp.player_id, " + _NAME + " AS nickname, count(*) AS maps, " + series +
                    "count(*) FILTER (WHERE fp.map_won) AS map_wins, "
                    "count(*) FILTER (WHERE NOT fp.map_won AND NOT fp.map_drawn) AS map_losses, "
                    "round(100.0 * count(*) FILTER (WHERE fp.map_won) / nullif(count(*), 0), 1) AS map_win_pct, "
                    "sum(fp.eliminations) AS eliminations, sum(fp.deaths) AS deaths, "
                    "round(sum(fp.eliminations)::numeric / nullif(sum(fp.deaths), 0), 2) AS kd_ratio, "
                    "array_agg(DISTINCT fp.season ORDER BY fp.season) AS seasons "
-                   f"FROM fact_player_maps fp JOIN players p ON p.player_id = fp.player_id{where} GROUP BY fp.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name)")
+                   f"FROM fact_player_maps fp JOIN players p ON p.player_id = fp.player_id{where} GROUP BY fp.player_id, {_NAME}")
         else:
-            sql = ("SELECT a.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, sum(a.maps) AS maps, sum(a.maps_won) AS map_wins, "
+            sql = ("SELECT a.player_id, " + _NAME + " AS nickname, sum(a.maps) AS maps, sum(a.maps_won) AS map_wins, "
                    "sum(a.maps) - sum(a.maps_won) - sum(a.maps_drawn) AS map_losses, "
                    "round(100.0 * sum(a.maps_won) / nullif(sum(a.maps), 0), 1) AS map_win_pct, "
                    "sum(a.sum_eliminations) AS eliminations, sum(a.sum_deaths) AS deaths, "
                    "round(sum(a.sum_eliminations)::numeric / nullif(sum(a.sum_deaths), 0), 2) AS kd_ratio, "
                    "array_agg(DISTINCT a.season ORDER BY a.season) AS seasons "
-                   f"FROM agg_player_stats a JOIN players p ON p.player_id = a.player_id{where} GROUP BY a.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name)")
+                   f"FROM agg_player_stats a JOIN players p ON p.player_id = a.player_id{where} GROUP BY a.player_id, {_NAME}")
         order_key = {"kd_ratio": "kd_ratio", "maps": "maps", "matches": "matches", "map_wins": "map_wins", "map_losses": "map_losses",
                      "map_win_rate": "map_win_pct", "wins": "map_wins", "losses": "map_losses"}[q.metric]
         if q.intent == "leaderboard":
-            sql += f" HAVING count(*) >= %s ORDER BY {order_key} {_dir(q.sort)} NULLS LAST, maps DESC LIMIT %s" if per_map_rows else \
-                   f" HAVING sum(a.maps) >= %s ORDER BY {order_key} {_dir(q.sort)} NULLS LAST, maps DESC LIMIT %s"
+            enough = "count(*)" if per_map_rows else "sum(a.maps)"
+            sql += f" HAVING {enough} >= %s ORDER BY {order_key} {_dir(q.sort)} NULLS LAST, maps DESC LIMIT %s"
             params += [min_maps, q.limit]
         return Compiled(sql=sql, params=params, description=(_board(_METRIC_WORDS_PLAYER[q.metric], q) if q.intent == "leaderboard"
                                      else "player record" + (f", {f.role}" if f.role else "")),
@@ -495,27 +510,10 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
             # guarantees `col` is set (a typed stat) whenever role is present.
             alias = "fp" if has_role else "a"
             clauses, params = [f"{alias}.player_id = %s"], [r.player_id]
-            _where(clauses, params, f"{alias}.season", f.season)
-            _where(clauses, params, f"{alias}.championship_id", champ)
-            _where(clauses, params, f"{alias}.region", f.region)
-            _where(clauses, params, f"{alias}.org_key", r.org_key(r.team_id, r.subject_type))
-            _where(clauses, params, f"{alias}.map_name", v.map_name)
-            _where(clauses, params, f"{alias}.game_mode", v.mode_name)
+            _slice(clauses, params, v, f"{alias}.", org_key=team_key)
             _where(clauses, params, f"{alias}.role", f.role)
             _group(clauses, params, alias, f.group)
-            if has_role:
-                sql = (f"SELECT fp.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, count(fp.{col}) AS maps_with_stat, count(*) AS maps_played, "
-                       f"round(100.0 * count(fp.{col}) / nullif(count(*), 0), 1) AS coverage_pct, "
-                       f"sum(fp.{col}) AS total, round(sum(fp.{col})::numeric / nullif(count(fp.{col}), 0), 2) AS avg_per_map, "
-                       "array_agg(DISTINCT fp.season ORDER BY fp.season) AS seasons "
-                       f"FROM fact_player_maps fp JOIN players p ON p.player_id = fp.player_id "
-                       f"WHERE {' AND '.join(clauses)} GROUP BY fp.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name)")
-            else:
-                sql = (f"SELECT a.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, sum(a.maps_with_{col}) AS maps_with_stat, sum(a.maps) AS maps_played, "
-                       f"round(100.0 * sum(a.maps_with_{col}) / nullif(sum(a.maps), 0), 1) AS coverage_pct, "
-                       f"sum(a.sum_{col}) AS total, round(sum(a.sum_{col}) / nullif(sum(a.maps_with_{col}), 0), 2) AS avg_per_map, "
-                       "array_agg(DISTINCT a.season ORDER BY a.season) AS seasons "
-                       f"FROM agg_player_stats a JOIN players p ON p.player_id = a.player_id WHERE {' AND '.join(clauses)} GROUP BY a.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name)")
+            sql = _typed_stat(col, has_role, clauses)
         elif v.stat_kind == "derived_rate":
             # A rate is not summed: the long view's total is NULL for one, so "zeruhh deaths per 10" answered ok with
             # nothing to say. Time-weighted from its components, scaled as stat_leaderboard scales it (047: a "/10m"
@@ -532,14 +530,14 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
                    "stat_num(f.stats ->> (SELECT numerator FROM comp)) AS num, "
                    "stat_num(f.stats ->> (SELECT denominator FROM comp)) AS den "
                    "FROM fact_player_maps f WHERE " + " AND ".join(clauses) + ") "
-                   "SELECT b.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, "
+                   "SELECT b.player_id, " + _NAME + " AS nickname, "
                    "count(*) FILTER (WHERE b.v IS NOT NULL) AS maps_with_stat, count(*) AS maps_played, "
                    "round(100.0 * count(*) FILTER (WHERE b.v IS NOT NULL) / nullif(count(*), 0), 1) AS coverage_pct, "
                    f"{rate} AS total, {rate} AS avg_per_map, "
                    "min(b.v) AS min_per_map, max(b.v) AS max_per_map, "
                    "array_agg(DISTINCT b.season ORDER BY b.season) FILTER (WHERE b.v IS NOT NULL) AS seasons "
                    "FROM base b JOIN players p ON p.player_id = b.player_id "
-                   "GROUP BY b.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) "
+                   "GROUP BY b.player_id, " + _NAME + " "
                    "HAVING count(*) FILTER (WHERE b.v IS NOT NULL) > 0")
             params = [stat, stat] + params + [stat, stat]
         else:
@@ -551,38 +549,29 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
             _where(s_clauses, s_params, "s.championship_id", champ)
             sql = ("WITH played AS (SELECT s.player_id, sum(s.maps) AS maps_played FROM agg_player_stats s WHERE "
                    + " AND ".join(s_clauses) + " GROUP BY s.player_id) "
-                   "SELECT l.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, sum(l.maps_with_stat) AS maps_with_stat, max(played.maps_played) AS maps_played, "
+                   "SELECT l.player_id, " + _NAME + " AS nickname, sum(l.maps_with_stat) AS maps_with_stat, max(played.maps_played) AS maps_played, "
                    "round(100.0 * sum(l.maps_with_stat) / nullif(max(played.maps_played), 0), 1) AS coverage_pct, "
                    "sum(l.total) AS total, round(sum(l.total) / nullif(sum(l.maps_with_stat), 0), 2) AS avg_per_map, "
                    "min(l.min_per_map) AS min_per_map, max(l.max_per_map) AS max_per_map, "
                    "array_agg(DISTINCT l.season ORDER BY l.season) AS seasons "
                    "FROM agg_player_stat_long l JOIN players p ON p.player_id = l.player_id "
-                   "LEFT JOIN played ON played.player_id = l.player_id WHERE " + " AND ".join(clauses) + " GROUP BY l.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name)")
+                   "LEFT JOIN played ON played.player_id = l.player_id" + _where_sql(clauses) + " GROUP BY l.player_id, " + _NAME)
             params = s_params + params  # the CTE's placeholders come first in the statement
         return Compiled(sql=sql, params=params, description=stat, coverage_stat=stat,
                         coverage_season=f.season, coverage_championship=single_champ, sample_columns=("maps_with_stat", "maps_played"))
 
     # leaderboard over a stat key
-    if not sliced and not has_role and len(champ or []) <= 1:
-        # reuse the SQL function; asc sort needs a wrapper because the function ranks descending
+    if not sliced and len(champ or []) <= 1:
+        # reuse the SQL function, generic over any numeric stat key; asc sort needs a wrapper because it ranks descending
+        rank_by = "avg" if q.aggregation == "avg_per_map" else "total"
+        role_arg, role = (", %s", [f.role]) if has_role else ("", [])
         if q.sort == "asc":
-            sql = (f"SELECT * FROM stat_leaderboard(%s, %s, %s, %s, 10000, %s) ORDER BY {order_expr} ASC NULLS LAST LIMIT %s")
-            params = [stat, f.season, single_champ, min_maps, "avg" if q.aggregation == "avg_per_map" else "total", q.limit]
+            sql = (f"SELECT * FROM stat_leaderboard(%s, %s, %s, %s, 10000, %s{role_arg}) "
+                   f"ORDER BY {order_expr} ASC NULLS LAST LIMIT %s")
+            params = [stat, f.season, single_champ, min_maps, rank_by, *role, q.limit]
         else:
-            sql = "SELECT * FROM stat_leaderboard(%s, %s, %s, %s, %s, %s)"
-            params = [stat, f.season, single_champ, min_maps, q.limit, "avg" if q.aggregation == "avg_per_map" else "total"]
-        return Compiled(sql=sql, params=params, description=_board(stat, q), ranked_by=order_expr, coverage_stat=stat, coverage_season=f.season,
-                        coverage_championship=single_champ, sample_columns=("maps_with_stat", "maps_played"))
-
-    if not sliced and has_role and len(champ or []) <= 1:
-        # role-only (no map/mode/team/region): still the fast SQL-function path,
-        # generic over any numeric stat key, just with p_role passed through.
-        if q.sort == "asc":
-            sql = (f"SELECT * FROM stat_leaderboard(%s, %s, %s, %s, 10000, %s, %s) ORDER BY {order_expr} ASC NULLS LAST LIMIT %s")
-            params = [stat, f.season, single_champ, min_maps, "avg" if q.aggregation == "avg_per_map" else "total", f.role, q.limit]
-        else:
-            sql = "SELECT * FROM stat_leaderboard(%s, %s, %s, %s, %s, %s, %s)"
-            params = [stat, f.season, single_champ, min_maps, q.limit, "avg" if q.aggregation == "avg_per_map" else "total", f.role]
+            sql = f"SELECT * FROM stat_leaderboard(%s, %s, %s, %s, %s, %s{role_arg})"
+            params = [stat, f.season, single_champ, min_maps, q.limit, rank_by, *role]
         return Compiled(sql=sql, params=params, description=_board(stat, q), ranked_by=order_expr, coverage_stat=stat, coverage_season=f.season,
                         coverage_championship=single_champ, sample_columns=("maps_with_stat", "maps_played"))
 
@@ -595,30 +584,13 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
     # per-map rows instead (fact_player_maps), everything else unchanged.
     alias = "fp" if has_role else "a"
     clauses, params = [], []
-    _where(clauses, params, f"{alias}.season", f.season)
-    _where(clauses, params, f"{alias}.championship_id", champ)
-    _where(clauses, params, f"{alias}.region", f.region)
-    _where(clauses, params, f"{alias}.org_key", r.org_key(r.team_id, r.subject_type))
-    _where(clauses, params, f"{alias}.map_name", v.map_name)
-    _where(clauses, params, f"{alias}.game_mode", v.mode_name)
+    _slice(clauses, params, v, f"{alias}.", org_key=team_key)
     _where(clauses, params, f"{alias}.role", f.role)
     _group(clauses, params, alias, f.group)
     _primary_role(clauses, f.role)
-    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
-    if has_role:
-        sql = (f"SELECT fp.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, count(fp.{col}) AS maps_with_stat, count(*) AS maps_played, "
-               f"round(100.0 * count(fp.{col}) / nullif(count(*), 0), 1) AS coverage_pct, "
-               f"sum(fp.{col}) AS total, round(sum(fp.{col})::numeric / nullif(count(fp.{col}), 0), 2) AS avg_per_map, "
-               "array_agg(DISTINCT fp.season ORDER BY fp.season) AS seasons "
-               f"FROM fact_player_maps fp JOIN players p ON p.player_id = fp.player_id{where} GROUP BY fp.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) "
-               f"HAVING count(fp.{col}) >= %s ORDER BY {order_expr} {_dir(q.sort)} NULLS LAST, maps_with_stat DESC LIMIT %s")
-    else:
-        sql = (f"SELECT a.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) AS nickname, sum(a.maps_with_{col}) AS maps_with_stat, sum(a.maps) AS maps_played, "
-               f"round(100.0 * sum(a.maps_with_{col}) / nullif(sum(a.maps), 0), 1) AS coverage_pct, "
-               f"sum(a.sum_{col}) AS total, round(sum(a.sum_{col}) / nullif(sum(a.maps_with_{col}), 0), 2) AS avg_per_map, "
-               "array_agg(DISTINCT a.season ORDER BY a.season) AS seasons "
-               f"FROM agg_player_stats a JOIN players p ON p.player_id = a.player_id{where} GROUP BY a.player_id, player_display_name(p.display_name, p.nickname, p.game_player_name) "
-               f"HAVING sum(a.maps_with_{col}) >= %s ORDER BY {order_expr} {_dir(q.sort)} NULLS LAST, maps_with_stat DESC LIMIT %s")
+    enough = f"count(fp.{col})" if has_role else f"sum(a.maps_with_{col})"
+    sql = _typed_stat(col, has_role, clauses) + (
+        f" HAVING {enough} >= %s ORDER BY {order_expr} {_dir(q.sort)} NULLS LAST, maps_with_stat DESC LIMIT %s")
     params += [min_maps, q.limit]
     return Compiled(sql=sql, params=params, description=_board(stat, q), ranked_by=order_expr,
                     coverage_stat=stat, coverage_season=f.season,

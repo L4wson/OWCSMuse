@@ -266,9 +266,6 @@ class FaceitClient:
     def search_championships(self, name: str, game: str = "ow2") -> ListResult:
         return self.list_all("/search/championships", {"name": name, "game": game})
 
-    def get_championship(self, championship_id: str) -> FetchResult:
-        return self.get(f"/championships/{championship_id}", championship_id=championship_id)
-
     def list_championship_matches(self, championship_id: str, match_type: str = "all") -> ListResult:
         return self.list_all(
             f"/championships/{championship_id}/matches",

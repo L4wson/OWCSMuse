@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable, Optional
 
 from .matches import LPMatch
-from .model import FaceitSide, Resolve, orient
+from .model import FaceitSide, Resolve, orient, resolve_teams
 
 EXACT, STRONG, AMBIGUOUS, UNMATCHED = "exact", "strong", "ambiguous", "unmatched"
 # Disagreements that annotate an exact link without downgrading it.
@@ -68,6 +68,11 @@ class Link:
     disagreements: list[dict[str, Any]] = field(default_factory=list)
     decision: Optional[str] = None
 
+    @property
+    def settled(self) -> bool:
+        """An exact link, or an ambiguous one a person confirmed, resting on no unreviewed team name."""
+        return bool(self.faceit_id and (self.tier == EXACT or self.decision == "confirmed") and not self.provisional)
+
 
 @dataclass
 class Result:
@@ -95,7 +100,7 @@ def _region_conflict(lp: LPMatch, f: FaceitSide) -> bool:
 
 def _same_teams(lp: LPMatch, f: FaceitSide, resolve: Resolve) -> bool:
     """Both of the record's teams resolve, and to the two orgs of the FACEIT room: the room was opened for this series."""
-    a, b = resolve(lp.team1, lp.region, lp.played_at), resolve(lp.team2, lp.region, lp.played_at)
+    a, b = resolve_teams(lp, resolve)
     return bool(a and b and f.org1 and f.org2 and {a[0], b[0]} == {f.org1, f.org2})
 
 
@@ -113,18 +118,15 @@ def compare(lp: LPMatch, f: FaceitSide, resolve: Optional[Resolve], comps: Optio
         out.append({"field": field_, "liquipedia": lp_v, "faceit": f_v, **extra})
 
     if resolve:
-        a, b = resolve(lp.team1, lp.region, lp.played_at), resolve(lp.team2, lp.region, lp.played_at)
+        a, b = resolve_teams(lp, resolve)
         if a and b and {a[0], b[0]} != {f.org1, f.org2}:
             add("teams", f"{lp.team1} / {lp.team2}", f"{f.name1} / {f.name2}",
                 note="the two records name different teams: the page's FACEIT id may be wrong")
     if None in (lp.score1, lp.score2):
         add("score", f"{lp.status1 or '?'}-{lp.status2 or '?'} (no played score)", f"{f.score1}-{f.score2}")
     elif None not in (f.score1, f.score2):
-        l_s, f_s = ((lp.score1, lp.score2), (f.score1, f.score2))
-        if flip is not None:
-            f_s = (f.score2, f.score1) if flip else (f.score1, f.score2)
-        same = l_s == f_s if flip is not None else sorted(l_s) == sorted(f_s)
-        if not same:
+        l_s, f_s = (lp.score1, lp.score2), (f.score2, f.score1) if flip else (f.score1, f.score2)
+        if l_s != f_s if flip is not None else sorted(l_s) != sorted(f_s):
             notes = [f"FACEIT has stats for {f.maps} maps; Liquipedia lists {lp.n_games} games"]
             if _implausible((f.score1, f.score2), f.best_of):
                 notes.append(f"FACEIT's {f.score1}-{f.score2} is more wins than a best-of-{f.best_of} allows")
@@ -166,7 +168,18 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
     faceit = list(faceit)
     by_id = {f.match_id: f for f in faceit}
     result = Result(links=[], faceit_unlinked=[], window=window)
-    taken: dict[str, Link] = {}
+    taken: set[str] = set()
+
+    def settle(link: Link, decision: Optional[dict[str, Any]]) -> None:
+        """A reviewer's decision on an ambiguous match: it names the FACEIT match, or says there is none."""
+        if decision is None:
+            return
+        want = decision.get("faceit_match_id")
+        if want in by_id and want not in taken:
+            link.decision, link.faceit_id = "confirmed", want
+            taken.add(want)
+        elif not want:
+            link.decision = "rejected"
 
     real = []
     for lp in lps:
@@ -208,18 +221,11 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
                 link = Link(lp, AMBIGUOUS, basis=f"the page's FACEIT id disagrees with the FACEIT record on {', '.join(hard)}",
                             candidates=[{"faceit_id": fid, "disagrees_on": hard}],
                             evidence={"kind": "exact_id_disagrees", "orientation": basis}, disagreements=dis)
-                dec = decisions.get(lp.objectname) or decisions.get(f"faceit:{fid}")   # a decision may name the FACEIT id
-                if dec is not None:
-                    want = dec.get("faceit_match_id")
-                    if want and want in by_id and want not in taken:
-                        link.decision, link.faceit_id = "confirmed", want
-                        taken[want] = link
-                    elif not want:
-                        link.decision = "rejected"
+                settle(link, decisions.get(lp.objectname) or decisions.get(f"faceit:{fid}"))   # may name the FACEIT id
             else:
                 link = Link(lp, EXACT, fid, basis="FACEIT match id in links.faceit", evidence={"orientation": basis},
                             disagreements=dis)
-                taken[fid] = link
+                taken.add(fid)
             result.links.append(link)
 
     # ---- tiers 2-4: records with no id, against the FACEIT matches nothing has claimed
@@ -228,7 +234,7 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
     partial: dict[str, list[dict[str, Any]]] = {}
     unresolved: dict[str, list[str]] = {}
     for lp in idless:
-        a, b = resolve(lp.team1, lp.region, lp.played_at), resolve(lp.team2, lp.region, lp.played_at)
+        a, b = resolve_teams(lp, resolve)
         if not (a and b) or a[0] == b[0]:
             unresolved[lp.objectname] = [n for n, r in ((lp.team1, a), (lp.team2, b)) if not r]
             continue
@@ -258,7 +264,7 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
                 failed.append("best_of")
             if None in (lp.score1, lp.score2) or None in (f.score1, f.score2):
                 failed.append("score (not comparable)")
-            elif ((lp.score1, lp.score2) != ((f.score2, f.score1) if flip else (f.score1, f.score2))):
+            elif (lp.score1, lp.score2) != ((f.score2, f.score1) if flip else (f.score1, f.score2)):
                 failed.append("score")
             if comps and f.championship_id not in comps:
                 failed.append("competition")
@@ -278,8 +284,8 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
 
     for lp in idless:
         n = lp.objectname
-        dec = decisions.get(n)
-        provisional = any((resolve(t, lp.region, lp.played_at) or ("", ""))[1] == "proposed" for t in (lp.team1, lp.team2))
+        a, b = resolve_teams(lp, resolve)
+        provisional = any(x and x[1] == "proposed" for x in (a, b))
         if n in unresolved:
             link = Link(lp, UNMATCHED, basis="team name not mapped: " + ", ".join(unresolved[n]),
                         evidence={"kind": "team_unmapped", "names": unresolved[n]})
@@ -294,8 +300,8 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
             link = Link(lp, STRONG, f.match_id, basis=basis, provisional=provisional,
                         evidence={"minutes_from_liquipedia": cand["minutes_from_liquipedia"]},
                         disagreements=compare(lp, f, resolve, comps_of_page.get(lp.pagename), window,
-                                              f.org1 != (resolve(lp.team1, lp.region, lp.played_at) or ("", ""))[0], "orgs"))
-            taken[f.match_id] = link
+                                              f.org1 != a[0], "orgs"))
+            taken.add(f.match_id)
         elif strict[n]:
             cands = [c for _, c in strict[n]]
             why = ("several FACEIT matches fit equally well" if len(strict[n]) > 1
@@ -311,14 +317,8 @@ def reconcile(lps: Iterable[LPMatch], faceit: Iterable[FaceitSide], resolve: Res
             link = Link(lp, UNMATCHED, basis="no FACEIT match with these two teams within "
                                              f"{window.partial_hours} h in the same region", provisional=provisional,
                         evidence={"kind": "no_faceit_counterpart"})
-        # a reviewer's decision settles an ambiguous match: it names the FACEIT match, or says there is none
-        if dec is not None and link.tier == AMBIGUOUS:
-            want = dec.get("faceit_match_id")
-            if want and want in by_id and want not in taken:
-                link.decision, link.faceit_id = "confirmed", want
-                taken[want] = link
-            elif not want:
-                link.decision = "rejected"
+        if link.tier == AMBIGUOUS:
+            settle(link, decisions.get(n))
         result.links.append(link)
 
     result.faceit_unlinked = [f for f in faceit if f.match_id not in taken]

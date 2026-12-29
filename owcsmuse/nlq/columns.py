@@ -140,7 +140,7 @@ def type_for(key: str, values: list[Any]) -> str:
         return "identifier"
     if key.endswith("_at"):
         return "date"
-    if key.endswith("_pct") or key.endswith("_percent"):
+    if key.endswith(("_pct", "_percent")):
         return "percent"
     if key.endswith("_url"):
         return "link"

@@ -7,7 +7,7 @@ would manufacture disagreements that are not there.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Callable, Optional
 
@@ -47,32 +47,36 @@ class FaceitSide:
         return frozenset({self.org1, self.org2})
 
 
+# A FACEIT series as a side of the comparison, with its teams' org keys at the series' own time.
+_SIDES = """
+    SELECT m.match_id, m.championship_id, c.name AS competition, c.scope_region AS region, c.season, x.at AS t,
+           m.best_of, ti1.org_key AS org1, ti2.org_key AS org2,
+           coalesce(m.faction1_name, '') AS name1, coalesce(m.faction2_name, '') AS name2,
+           m.faction1_score AS s1, m.faction2_score AS s2, m.winner_faction, m.ingest_state, m.status,
+           (SELECT count(*) FROM match_rounds r WHERE r.match_id = m.match_id) AS maps,
+           (m.started_at IS NOT NULL) AS time_reliable
+      FROM matches m
+      JOIN championships c ON c.championship_id = m.championship_id
+      CROSS JOIN LATERAL (SELECT match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) AS at) x
+      LEFT JOIN LATERAL team_identity_at(m.faction1_team_id, x.at) ti1 ON true
+      LEFT JOIN LATERAL team_identity_at(m.faction2_team_id, x.at) ti2 ON true
+     WHERE c.include AND (%(cids)s::text[] IS NULL OR m.championship_id = ANY(%(cids)s))
+"""
+
+
+def _sides(conn: psycopg.Connection, where: str, championship_ids: Optional[list[str]]) -> list[tuple[FaceitSide, str]]:
+    """Each FACEIT match in scope that `where` keeps, with FACEIT's own status for it."""
+    with conn.cursor() as cur:
+        cur.execute(_SIDES + where, {"cids": championship_ids})
+        return [(FaceitSide(r["match_id"], r["championship_id"], r["competition"], r["region"], r["season"], r["t"],
+                            r["best_of"], r["org1"], r["org2"], r["name1"], r["name2"], r["s1"], r["s2"],
+                            {"faction1": 1, "faction2": 2}.get(r["winner_faction"], 0), r["ingest_state"], int(r["maps"]),
+                            r["time_reliable"]), r["status"]) for r in cur.fetchall()]
+
+
 def load_faceit_side(conn: psycopg.Connection, championship_ids: Optional[list[str]] = None) -> list[FaceitSide]:
     """Every finished FACEIT series in scope (byes are 'skipped' and so absent), with its teams' org keys."""
-    with conn.cursor() as cur:
-        cur.execute(
-            """
-            SELECT m.match_id, m.championship_id, c.name AS competition, c.scope_region AS region, c.season,
-                   match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) AS t,
-                   m.best_of, ti1.org_key AS org1, ti2.org_key AS org2,
-                   coalesce(m.faction1_name, '') AS name1, coalesce(m.faction2_name, '') AS name2,
-                   m.faction1_score AS s1, m.faction2_score AS s2, m.winner_faction, m.ingest_state,
-                   (SELECT count(*) FROM match_rounds r WHERE r.match_id = m.match_id) AS maps,
-                   (m.started_at IS NOT NULL) AS time_reliable
-              FROM matches m
-              JOIN championships c ON c.championship_id = m.championship_id
-              CROSS JOIN LATERAL (SELECT match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) AS at) x
-              LEFT JOIN LATERAL team_identity_at(m.faction1_team_id, x.at) ti1 ON true
-              LEFT JOIN LATERAL team_identity_at(m.faction2_team_id, x.at) ti2 ON true
-             WHERE c.include AND m.status = 'FINISHED' AND has_result(m.ingest_state)
-               AND (%(cids)s::text[] IS NULL OR m.championship_id = ANY(%(cids)s))
-            """, {"cids": championship_ids})
-        rows = cur.fetchall()
-    return [FaceitSide(r["match_id"], r["championship_id"], r["competition"], r["region"], r["season"], r["t"],
-                       r["best_of"], r["org1"], r["org2"], r["name1"], r["name2"], r["s1"], r["s2"],
-                       {"faction1": 1, "faction2": 2}.get(r["winner_faction"], 0), r["ingest_state"], int(r["maps"]),
-                       bool(r["time_reliable"]))
-            for r in rows]
+    return [f for f, _ in _sides(conn, "AND m.status = 'FINISHED' AND has_result(m.ingest_state)", championship_ids)]
 
 
 def load_faceit_no_result(conn: psycopg.Connection, championship_ids: Optional[list[str]] = None) -> dict[str, FaceitSide]:
@@ -84,27 +88,14 @@ def load_faceit_no_result(conn: psycopg.Connection, championship_ids: Optional[l
     12 rooms, played outside FACEIT). Keyed by match id, with the teams' org keys at the room's time so a caller can
     check the room was opened for the same two teams the Liquipedia record names.
     """
-    with conn.cursor() as cur:
-        cur.execute(
-            """
-            SELECT m.match_id, m.championship_id, c.name AS competition, c.scope_region AS region, c.season,
-                   match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) AS t,
-                   m.best_of, ti1.org_key AS org1, ti2.org_key AS org2,
-                   coalesce(m.faction1_name, '') AS name1, coalesce(m.faction2_name, '') AS name2, m.status
-              FROM matches m
-              JOIN championships c ON c.championship_id = m.championship_id
-              CROSS JOIN LATERAL (SELECT match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) AS at) x
-              LEFT JOIN LATERAL team_identity_at(m.faction1_team_id, x.at) ti1 ON true
-              LEFT JOIN LATERAL team_identity_at(m.faction2_team_id, x.at) ti2 ON true
-             WHERE c.include AND m.status IN ('ABORTED', 'CANCELLED', 'PAUSED') AND m.ingest_state = 'skipped'
-               AND m.winner_faction IS NULL AND m.faction1_score IS NULL AND m.faction2_score IS NULL
-               AND (%(cids)s::text[] IS NULL OR m.championship_id = ANY(%(cids)s))
-            """, {"cids": championship_ids})
-        rows = cur.fetchall()
-    return {r["match_id"]: FaceitSide(r["match_id"], r["championship_id"], r["competition"], r["region"], r["season"],
-                                      r["t"], r["best_of"], r["org1"], r["org2"], r["name1"], r["name2"], None, None, 0,
-                                      r["status"].lower(), 0, False)
-            for r in rows}
+    rooms = _sides(conn, """AND m.status IN ('ABORTED', 'CANCELLED', 'PAUSED') AND m.ingest_state = 'skipped'
+        AND m.winner_faction IS NULL AND m.faction1_score IS NULL AND m.faction2_score IS NULL""", championship_ids)
+    return {f.match_id: replace(f, state=status.lower(), maps=0, time_reliable=False) for f, status in rooms}
+
+
+def resolve_teams(lp: LPMatch, resolve: Resolve) -> tuple[Optional[tuple[str, str]], Optional[tuple[str, str]]]:
+    """What the record's two team names resolve to, on its page's region and at its time."""
+    return resolve(lp.team1, lp.region, lp.played_at), resolve(lp.team2, lp.region, lp.played_at)
 
 
 def orient(lp: LPMatch, f: FaceitSide, resolve: Optional[Resolve] = None) -> tuple[Optional[bool], str]:
@@ -114,7 +105,7 @@ def orient(lp: LPMatch, f: FaceitSide, resolve: Optional[Resolve] = None) -> tup
     when it is not level), and last the winner. `basis` names the one that decided it.
     """
     if resolve:
-        a, b = resolve(lp.team1, lp.region, lp.played_at), resolve(lp.team2, lp.region, lp.played_at)
+        a, b = resolve_teams(lp, resolve)
         if a and b and {a[0], b[0]} == {f.org1, f.org2} and a[0] != b[0]:
             return (a[0] != f.org1), "orgs"
     n1, n2, m1, m2 = fold(lp.team1), fold(lp.team2), fold(f.name1), fold(f.name2)

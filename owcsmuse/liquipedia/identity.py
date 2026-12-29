@@ -17,15 +17,16 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
 import psycopg
 
 from ..resolve import fold
+from ..scope import decided_now, write_decisions
 from .model import orient
-from .teams import TeamMap, make_resolver
+from .pipeline import Run, run_resolver
+from .teams import TeamMap
 
 DEFAULT_PLAYER_DECISIONS_PATH = "scope/player_identity_decisions.json"
 DEFAULT_REPORT_PATH = "scope/identity_report.md"
@@ -70,11 +71,9 @@ def _names(roster_row: tuple[str, str, Optional[str]]) -> set[str]:
     return {fold(n) for n in roster_row[1:] if n}
 
 
-def sightings(conn: psycopg.Connection, run, team_map_path: str) -> list[Sighting]:
+def sightings(conn: psycopg.Connection, run: Run, team_map_path: str) -> list[Sighting]:
     """Every (page, side, series) on an exact or strong, non-provisional link, with the FACEIT roster of that side."""
-    from .pipeline import load_team_windows
-    decided = TeamMap(team_map_path)
-    resolver = make_resolver(decided, {p.key: p for p in run.proposals}, use_proposals=True, team_windows=load_team_windows(conn))
+    resolver = run_resolver(conn, run, team_map_path)
     by_id = {f.match_id: f for f in run.faceit}
     links = [lk for lk in run.result.links if lk.faceit_id and lk.tier in ("exact", "strong") and not lk.provisional]
     ids = [lk.faceit_id for lk in links]
@@ -100,7 +99,7 @@ def sightings(conn: psycopg.Connection, run, team_map_path: str) -> list[Sightin
             continue
         t1, t2 = factions[lk.faceit_id]
         for side, players in ((1, lk.lp.players1), (2, lk.lp.players2)):
-            team_id = (t2 if flip else t1) if side == 1 else (t1 if flip else t2)
+            team_id = t2 if (side == 1) == flip else t1
             roster = rosters.get((lk.faceit_id, team_id), [])
             for pl in players:
                 out.append(Sighting(pl.page, pl.handle, pl.real_name, pl.nationality, lk.faceit_id, team_id, roster))
@@ -116,16 +115,14 @@ def propose_players(seen: Iterable[Sighting]) -> list[PlayerProposal]:
         p = by_page.setdefault(s.page, PlayerProposal(s.page, s.handle, s.real_name, s.nationality))
         p.series += 1
         handle = fold(s.handle)
-        hit = False
-        for row in s.roster:
-            if handle and handle in _names(row):
-                c = p.candidates.setdefault(row[0], {"names": set(), "matches": []})
-                c["names"].update(n for n in row[1:] if n)
-                c["matches"].append(s.faceit_match_id)
-                pages_of_guid[row[0]].add(s.page)
-                hit = True
-        if not hit:
-            p.faceit_names_seen.extend(n for row in s.roster for n in (row[1],) if n)
+        same = [row for row in s.roster if handle and handle in _names(row)]
+        for row in same:
+            c = p.candidates.setdefault(row[0], {"names": set(), "matches": []})
+            c["names"].update(n for n in row[1:] if n)
+            c["matches"].append(s.faceit_match_id)
+            pages_of_guid[row[0]].add(s.page)
+        if not same:
+            p.faceit_names_seen.extend(row[1] for row in s.roster if row[1])
     for p in by_page.values():
         for c in p.candidates.values():
             c["names"] = sorted(c["names"])
@@ -173,16 +170,16 @@ class PlayerDecisions:
             real_name: Optional[str] = None, display: Optional[str] = None) -> dict[str, Any]:
         """`display` is the owner's display name for this player (players.display_name on load); search is unaffected."""
         self.data[page] = {"entity_id": entity_id, "handle": handle, "real_name": real_name, "note": note, "display": display,
-                           "decided_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                           "decided_at": decided_now()}
         return self.data[page]
 
     def unset(self, page: str) -> bool:
         return self.data.pop(page, None) is not None
 
     def reject(self, page: str, guid: str, reason: str) -> dict[str, Any]:
-        self.rejections[f"{page}|{guid}"] = {"page": page, "entity_id": guid, "reason": reason,
-                                            "decided_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-        return self.rejections[f"{page}|{guid}"]
+        d = {"page": page, "entity_id": guid, "reason": reason, "decided_at": decided_now()}
+        self.rejections[f"{page}|{guid}"] = d
+        return d
 
     def rejected(self, page: str, guid: str) -> bool:
         return f"{page}|{guid}" in self.rejections
@@ -200,11 +197,9 @@ class PlayerDecisions:
         return proposals
 
     def save(self) -> Path:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         doc = {"note": self.FILE_NOTE, "decisions": dict(sorted(self.data.items())),
                "rejections": dict(sorted(self.rejections.items()))}
-        self.path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        return self.path
+        return write_decisions(self.path, doc)
 
 
 def accept_strong(decisions: PlayerDecisions, proposals: list[PlayerProposal]) -> int:
@@ -218,15 +213,13 @@ def accept_strong(decisions: PlayerDecisions, proposals: list[PlayerProposal]) -
 
 
 def render_report(proposals: list[PlayerProposal], team_map: TeamMap) -> str:
-    strong = [p for p in proposals if p.strength == STRONG and not p.decided]
-    review = [p for p in proposals if p.strength == REVIEW and not p.decided]
-    unmatched = [p for p in proposals if p.strength == UNMATCHED and not p.decided]
+    open_ = {s: [p for p in proposals if p.strength == s and not p.decided] for s in (STRONG, REVIEW, UNMATCHED)}
     decided = [p for p in proposals if p.decided]
     lines = [
         "# Cross-source identity: Liquipedia pages -> FACEIT players",
         "",
-        f"{len(proposals)} Liquipedia player pages seen on linked series: {len(decided)} decided, {len(strong)} proposed "
-        f"strong, {len(review)} need a person, {len(unmatched)} matched no FACEIT name. Team names: "
+        f"{len(proposals)} Liquipedia player pages seen on linked series: {len(decided)} decided, {len(open_[STRONG])} proposed "
+        f"strong, {len(open_[REVIEW])} need a person, {len(open_[UNMATCHED])} matched no FACEIT name. Team names: "
         f"{len(team_map.data)} decided in scope/liquipedia_team_map.json (they become team anchors on load).",
         "",
         "Evidence is match-level only: the same handle on the same side of the same linked series. Nothing is applied "
@@ -238,16 +231,14 @@ def render_report(proposals: list[PlayerProposal], team_map: TeamMap) -> str:
         lines.extend([f"## {title} ({len(ps)})", "", "| page | handle | real name | nationality | FACEIT | series | evidence |",
                       "|---|---|---|---|---|---|---|"])
         for p in ps:
-            fac = p.decided["entity_id"] if p.decided else (", ".join(f"`{g}`" for g in p.candidates) or "")
-            if p.decided and p.decided["entity_id"] is None:
-                fac = "(Liquipedia-born)"
+            fac = (p.decided["entity_id"] or "(Liquipedia-born)") if p.decided else ", ".join(f"`{g}`" for g in p.candidates)
             lines.append(f"| {p.page} | {p.handle} | {p.real_name or ''} | {p.nationality or ''} | {fac} | {p.series} | "
                          + "; ".join(p.evidence) + " |")
         lines.append("")
 
-    table("Proposed - strong (one page, one GUID, same side of a linked series)", strong)
-    table("Needs a person", review)
-    table("No FACEIT name matched", unmatched)
+    table("Proposed - strong (one page, one GUID, same side of a linked series)", open_[STRONG])
+    table("Needs a person", open_[REVIEW])
+    table("No FACEIT name matched", open_[UNMATCHED])
     table("Already decided", decided)
     return "\n".join(lines) + "\n"
 
@@ -262,10 +253,10 @@ def load_identity(conn: psycopg.Connection, decisions: PlayerDecisions, team_map
         # Global" declares) may come before the entry that declares it, and its team would map to nothing
         for d in team_map.data.values():
             for e in d.get("eras") or [d]:
-                name = e.get("org_name") or (d.get("org_name") if not d.get("eras") else None)
-                if e.get("entity_type") == "org" and name:
+                e = {**d, **e}
+                if e["entity_type"] == "org" and e.get("org_name"):     # never renames an org that already exists
                     cur.execute("INSERT INTO orgs (org_id, name) VALUES (%s, %s) ON CONFLICT (org_id) DO NOTHING",
-                                (e["entity_id"], name))
+                                (e["entity_id"], e["org_name"]))
         for key, d in team_map.data.items():
             name, _, region = key.partition("|")
             eras = d.get("eras") or [d]
@@ -296,10 +287,6 @@ def load_identity(conn: psycopg.Connection, decisions: PlayerDecisions, team_map
                 # so an upsert onto the window a previous load wrote raised and made every second load fail
                 cur.execute("DELETE FROM team_orgs WHERE team_id = %s", (tid,))
                 for e in org_eras:
-                    if e.get("org_name"):
-                        # a Liquipedia-only org, declared in the team map; never renames an org that already exists
-                        cur.execute("INSERT INTO orgs (org_id, name) VALUES (%s, %s) ON CONFLICT (org_id) DO NOTHING",
-                                    (e["entity_id"], e["org_name"]))
                     cur.execute("SELECT 1 FROM orgs WHERE org_id = %s", (e["entity_id"],))
                     if not cur.fetchone():
                         continue
@@ -315,21 +302,21 @@ def load_identity(conn: psycopg.Connection, decisions: PlayerDecisions, team_map
         cur.execute("SELECT player_id FROM players")
         known = {r["player_id"] for r in cur.fetchall()}
         players = born = skipped = 0
+        ids = {page: d.get("entity_id") or BORN_PREFIX + page for page, d in decisions.data.items()}
         for page, d in decisions.data.items():
+            pid = ids[page]
             if d.get("entity_id") is None:
-                pid = BORN_PREFIX + page
                 cur.execute(
                     """INSERT INTO players (player_id, nickname, game_player_name)
                        VALUES (%s, %s, %s) ON CONFLICT (player_id) DO UPDATE SET nickname = EXCLUDED.nickname,
                        game_player_name = EXCLUDED.game_player_name, updated_at = now()""",
                     (pid, d.get("handle") or page, d.get("real_name")))
                 basis, born = "born", born + 1
-            else:
-                pid = d["entity_id"]
-                if pid not in known:
-                    skipped += 1
-                    continue
+            elif pid in known:
                 basis = "decision"
+            else:
+                skipped += 1
+                continue
             cur.execute(
                 """INSERT INTO entity_anchors (entity_type, entity_id, source, anchor_kind, anchor, basis, note)
                    VALUES ('player', %s, 'liquipedia', 'player_page', %s, %s, %s)""",
@@ -337,15 +324,14 @@ def load_identity(conn: psycopg.Connection, decisions: PlayerDecisions, team_map
             players += 1
         # a Liquipedia-born player whose decision was withdrawn must not linger as a ghost entity
         cur.execute("DELETE FROM players WHERE player_id LIKE %s AND NOT (player_id = ANY(%s))",
-                    (BORN_PREFIX + "%", [BORN_PREFIX + p for p, d in decisions.data.items() if d.get("entity_id") is None]))
+                    (BORN_PREFIX + "%", [ids[page] for page, d in decisions.data.items() if d.get("entity_id") is None]))
         ghosts = cur.rowcount
         # the owner's display names: the file is the whole truth, so a withdrawn one is cleared
         cur.execute("UPDATE players SET display_name = NULL WHERE display_name IS NOT NULL")
         displays = 0
         for page, d in decisions.data.items():
             if d.get("display"):
-                pid = d["entity_id"] if d.get("entity_id") else BORN_PREFIX + page
-                cur.execute("UPDATE players SET display_name = %s WHERE player_id = %s", (d["display"], pid))
+                cur.execute("UPDATE players SET display_name = %s WHERE player_id = %s", (d["display"], ids[page]))
                 displays += cur.rowcount
     conn.commit()
     return {"team_anchors": teams, "liquipedia_born_teams_mapped": born_teams, "player_anchors": players,

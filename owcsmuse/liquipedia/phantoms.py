@@ -22,10 +22,9 @@ from typing import Any, Optional
 
 import psycopg
 
-from .model import orient
-from .pipeline import Run, load_team_windows
-from .reconcile import EXACT
-from .teams import TeamMap, make_resolver
+from .matches import LPMatch
+from .model import FaceitSide, orient
+from .pipeline import Run, run_resolver
 
 # the score a game mode's winner shows in FACEIT's round_stats, and the most the loser can: anything else is not a
 # played map of that mode (Escort and Hybrid score by distance/points and are not constrained here)
@@ -89,21 +88,23 @@ class PhantomReport:
                 "extra_map_names": sorted({m for e in self.excess for m in e.extra_maps})}
 
 
-def linked_excess(conn: psycopg.Connection, run: Run, team_map_path: str) -> tuple[list[Excess], int]:
-    """Every exact or confirmed link where FACEIT has more maps, or a higher score, than Liquipedia."""
-    decided = TeamMap(team_map_path)
-    resolver = make_resolver(decided, {p.key: p for p in run.proposals}, use_proposals=True,
-                             team_windows=load_team_windows(conn))
+def _record_pairs(run: Run) -> list[tuple[LPMatch, FaceitSide, str]]:
+    """Every record that names a FACEIT id we hold, or was linked to one, with how: a phantom-inflated FACEIT score is
+    exactly what makes an exact id "disagree on score" and land in the ambiguous tier, so the tier is reported, not
+    filtered."""
     by_id = {f.match_id: f for f in run.faceit}
-    # every record that names a FACEIT id we hold, or was linked to one: a phantom-inflated FACEIT score is exactly
-    # what makes an exact id "disagree on score" and land in the ambiguous tier, so the tier is reported, not filtered
     pairs = []
     for lk in run.result.links:
-        if lk.decision == "rejected":
-            continue
-        fid = lk.faceit_id if (lk.tier == EXACT or lk.decision == "confirmed") and not lk.provisional else lk.lp.faceit_match_id
-        if fid and by_id.get(fid):
+        fid = lk.faceit_id if lk.settled else lk.lp.faceit_match_id
+        if fid in by_id and lk.decision != "rejected":
             pairs.append((lk.lp, by_id[fid], lk.tier if lk.decision != "confirmed" else "confirmed"))
+    return pairs
+
+
+def linked_excess(conn: psycopg.Connection, run: Run, team_map_path: str) -> tuple[list[Excess], int]:
+    """Every exact or confirmed link where FACEIT has more maps, or a higher score, than Liquipedia."""
+    resolver = run_resolver(conn, run, team_map_path)
+    pairs = _record_pairs(run)
     if not pairs:
         return [], 0
     ids = [f.match_id for _, f, _t in pairs]
@@ -122,7 +123,7 @@ def linked_excess(conn: psycopg.Connection, run: Run, team_map_path: str) -> tup
         lp_s1, lp_s2 = (lp.score1, lp.score2) if not flip else (lp.score2, lp.score1)
         st = stored.get(f.match_id, {})
         f_s1, f_s2 = st.get("faction1_score"), st.get("faction2_score")
-        lp_games = len(lp.games) if lp.games else (lp.n_games or 0)
+        lp_games = lp.n_games
         more_maps = lp_games and len(faceit_rounds) > lp_games
         more_score = (None not in (lp_s1, lp_s2, f_s1, f_s2)
                       and (max(f_s1, f_s2) > max(lp_s1, lp_s2) or f_s1 + f_s2 > lp_s1 + lp_s2))
@@ -130,8 +131,7 @@ def linked_excess(conn: psycopg.Connection, run: Run, team_map_path: str) -> tup
             continue
         lp_names = [g.map or "?" for g in lp.games]
         f_names = [r["map_name"] or "?" for r in faceit_rounds]
-        remaining = list(lp_names)
-        extra = []
+        remaining, extra = list(lp_names), []
         for n in f_names:
             if n in remaining:
                 remaining.remove(n)
@@ -196,12 +196,7 @@ def placeholder_rows(conn: psycopg.Connection, lp_games_by_match: Optional[dict[
 def find(conn: psycopg.Connection, run: Run, team_map_path: str) -> PhantomReport:
     rep = PhantomReport()
     rep.excess, rep.linked_checked = linked_excess(conn, run, team_map_path)
-    by_id = {f.match_id: f for f in run.faceit}
-    lp_games = {}
-    for lk in run.result.links:
-        fid = lk.faceit_id if (lk.tier == EXACT or lk.decision == "confirmed") and not lk.provisional else lk.lp.faceit_match_id
-        if fid in by_id and lk.decision != "rejected":
-            lp_games[fid] = len(lk.lp.games) or lk.lp.n_games or 0
+    lp_games = {f.match_id: lp.n_games for lp, f, _tier in _record_pairs(run)}
     rep.rows, rep.faceit_maps_checked, rep.sweeps_checked = placeholder_rows(conn, lp_games)
     return rep
 

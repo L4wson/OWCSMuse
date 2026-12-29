@@ -30,7 +30,9 @@ from typing import Any, Callable, Optional
 
 import psycopg
 
+from .heroes import key
 from .log import get_logger, log_event
+from .resolve import fold
 
 log = get_logger("owcsmuse.consistency")
 
@@ -73,6 +75,20 @@ def _rows(conn: psycopg.Connection, sql: str, params: Optional[list] = None) -> 
 def _scalar(conn: psycopg.Connection, sql: str, params: Optional[list] = None) -> Any:
     rows = _rows(conn, sql, params)
     return list(rows[0].values())[0] if rows else None
+
+
+def _count(conn: psycopg.Connection, sql: str) -> int:
+    return int(_scalar(conn, sql) or 0)
+
+
+def _found(conn: psycopg.Connection, kind: str, sql: str, params: Optional[list] = None, **more: Any) -> list[dict[str, Any]]:
+    """One discrepancy of `kind` per row the query returns, `more` added to each."""
+    return [{"kind": kind, **r, **more} for r in _rows(conn, sql, params)]
+
+
+# FACEIT's finished series in scope, the rows every date-keyed view and the series view must hold.
+_FINISHED = """FROM matches m JOIN championships c ON c.championship_id = m.championship_id
+         WHERE c.include AND m.status = 'FINISHED' AND has_result(m.ingest_state)"""
 
 
 def _result(name: str, discrepancies: list[dict[str, Any]], summary_ok: str, summary_bad: str,
@@ -138,8 +154,8 @@ def check_fact_view_reconciliation(conn: psycopg.Connection) -> CheckResult:
     discrepancies: list[dict[str, Any]] = []
     counts: dict[str, Any] = {}
     for view, grain, expected_sql in _FACT_EXPECTATIONS:
-        expected = int(_scalar(conn, expected_sql) or 0)
-        actual = int(_scalar(conn, f"SELECT count(*) FROM {view}") or 0)
+        expected = _count(conn, expected_sql)
+        actual = _count(conn, f"SELECT count(*) FROM {view}")
         counts[view] = {"expected": expected, "actual": actual, "grain": grain}
         if expected != actual:
             d: dict[str, Any] = {"view": view, "grain": grain, "expected": expected, "actual": actual,
@@ -172,37 +188,22 @@ def check_date_visibility(conn: psycopg.Connection) -> CheckResult:
     scope with no usable time, or a fact row with a NULL date, drops out of every
     season and date filter without raising anything.
     """
-    discrepancies: list[dict[str, Any]] = []
-    undated = _rows(conn, """
-        SELECT m.match_id, m.championship_id, m.ingest_state
-          FROM matches m JOIN championships c ON c.championship_id = m.championship_id
-         WHERE c.include AND m.status = 'FINISHED' AND has_result(m.ingest_state)
+    discrepancies = _found(conn, "match_with_no_usable_time", f"""
+        SELECT m.match_id, m.championship_id, m.ingest_state {_FINISHED}
            AND match_time(m.started_at, m.finished_at, m.configured_at, m.scheduled_at) IS NULL""")
-    for r in undated:
-        discrepancies.append({"kind": "match_with_no_usable_time", **r})
 
     for view in ("fact_team_matches", "fact_team_maps", "fact_player_maps"):
-        n = int(_scalar(conn, f"SELECT count(*) FROM {view} WHERE started_at IS NULL") or 0)
+        n = _count(conn, f"SELECT count(*) FROM {view} WHERE started_at IS NULL")
         if n:
             discrepancies.append({"kind": "fact_rows_with_null_date", "view": view, "rows": n})
 
-    missing = _rows(conn, """
-        SELECT m.match_id, m.championship_id, m.ingest_state,
-               m.faction1_team_id, m.faction2_team_id
-          FROM matches m JOIN championships c ON c.championship_id = m.championship_id
-         WHERE c.include AND m.status = 'FINISHED' AND has_result(m.ingest_state)
+    discrepancies += _found(conn, "finished_match_absent_from_fact_team_matches", f"""
+        SELECT m.match_id, m.championship_id, m.ingest_state, m.faction1_team_id, m.faction2_team_id {_FINISHED}
            AND NOT EXISTS (SELECT 1 FROM fact_team_matches f WHERE f.match_id = m.match_id)""")
-    for r in missing:
-        discrepancies.append({"kind": "finished_match_absent_from_fact_team_matches", **r})
 
     counts = {
-        "matches_in_scope": int(_scalar(conn, """
-            SELECT count(*) FROM matches m JOIN championships c ON c.championship_id = m.championship_id
-             WHERE c.include AND m.status = 'FINISHED' AND has_result(m.ingest_state)""") or 0),
-        "matches_dated_only_by_fallback": int(_scalar(conn, """
-            SELECT count(*) FROM matches m JOIN championships c ON c.championship_id = m.championship_id
-             WHERE c.include AND m.status = 'FINISHED' AND has_result(m.ingest_state)
-               AND m.started_at IS NULL""") or 0),
+        "matches_in_scope": _count(conn, f"SELECT count(*) {_FINISHED}"),
+        "matches_dated_only_by_fallback": _count(conn, f"SELECT count(*) {_FINISHED} AND m.started_at IS NULL"),
     }
     return _result("date_visibility", discrepancies,
                    f"all {counts['matches_in_scope']} in-scope matches are dated and visible to the date-keyed views"
@@ -227,17 +228,14 @@ def check_org_key_resolution(conn: psycopg.Connection) -> CheckResult:
         if rows:
             discrepancies.append({"kind": "null_org_key", "view": view,
                                   "team_ids": [r["team_id"] for r in rows]})
-    unknown = _rows(conn, """
+    discrepancies += _found(conn, "team_id_played_but_absent_from_teams", """
         SELECT DISTINCT t.team_id
           FROM matches m
           JOIN championships c ON c.championship_id = m.championship_id
           CROSS JOIN LATERAL (VALUES (m.faction1_team_id), (m.faction2_team_id)) AS t(team_id)
          WHERE c.include AND t.team_id IS NOT NULL
            AND NOT EXISTS (SELECT 1 FROM teams x WHERE x.team_id = t.team_id)""")
-    for r in unknown:
-        discrepancies.append({"kind": "team_id_played_but_absent_from_teams", **r})
-    for r in _rows(conn, "SELECT org_id FROM orgs WHERE org_id LIKE 'team:%'"):
-        discrepancies.append({"kind": "org_id_collides_with_unmapped_key_prefix", **r})
+    discrepancies += _found(conn, "org_id_collides_with_unmapped_key_prefix", "SELECT org_id FROM orgs WHERE org_id LIKE 'team:%'")
     # A materialized aggregate keeps the org_key it was built with. After a merge
     # (or a window) is decided and loaded, an unrefreshed aggregate still answers
     # at the old identity, which reads as a complete answer for a team that no
@@ -256,14 +254,14 @@ def check_org_key_resolution(conn: psycopg.Connection) -> CheckResult:
                                   "hint": "run `python -m owcsmuse refresh` after loading org decisions"})
 
     counts = {
-        "orgs": int(_scalar(conn, "SELECT count(*) FROM orgs") or 0),
-        "team_ids_total": int(_scalar(conn, "SELECT count(*) FROM team_identity") or 0),
-        "team_ids_mapped": int(_scalar(conn, "SELECT count(*) FROM team_identity WHERE mapped") or 0),
-        "team_ids_unmapped": int(_scalar(conn, "SELECT count(*) FROM team_identity WHERE NOT mapped") or 0),
-        "unmapped_team_ids_with_matches": int(_scalar(conn, """
-            SELECT count(DISTINCT team_id) FROM fact_team_matches WHERE org_key LIKE 'team:%'""") or 0),
-        "bounded_windows": int(_scalar(conn, """
-            SELECT count(*) FROM team_orgs WHERE valid_from <> '-infinity' OR valid_to <> 'infinity'""") or 0),
+        "orgs": _count(conn, "SELECT count(*) FROM orgs"),
+        **_rows(conn, """
+            SELECT count(*) AS team_ids_total, count(*) FILTER (WHERE mapped) AS team_ids_mapped,
+                   count(*) FILTER (WHERE NOT mapped) AS team_ids_unmapped FROM team_identity""")[0],
+        "unmapped_team_ids_with_matches": _count(conn, """
+            SELECT count(DISTINCT team_id) FROM fact_team_matches WHERE org_key LIKE 'team:%'"""),
+        "bounded_windows": _count(conn, """
+            SELECT count(*) FROM team_orgs WHERE valid_from <> '-infinity' OR valid_to <> 'infinity'"""),
     }
     return _result("org_key_resolution", discrepancies,
                    f"{counts['team_ids_total']} team ids all resolve: {counts['team_ids_mapped']} mapped to "
@@ -304,10 +302,10 @@ def check_aggregate_sums(conn: psycopg.Connection) -> CheckResult:
           FROM fact_player_maps f CROSS JOIN LATERAL jsonb_each_text(f.stats) AS kv
          WHERE stat_num(kv.value) IS NOT NULL AND stat_kind(kv.key) = 'countable'
          GROUP BY f.season, kv.key""")}
-    for key in sorted(set(long_rows) | set(src_rows), key=lambda k: (k[0] is None, k[0], k[1])):
-        a_total, b_total = long_rows.get(key), src_rows.get(key)
+    for season, stat in sorted(set(long_rows) | set(src_rows), key=lambda k: (k[0] is None, k[0], k[1])):
+        a_total, b_total = long_rows.get((season, stat)), src_rows.get((season, stat))
         if (a_total or Decimal(0)) != (b_total or Decimal(0)):
-            discrepancies.append({"kind": "agg_player_stat_long_total", "season": key[0], "stat": key[1],
+            discrepancies.append({"kind": "agg_player_stat_long_total", "season": season, "stat": stat,
                                   "aggregate": str(a_total), "source": str(b_total)})
 
     for agg_view, agg_expr, fact_view in (("agg_team_maps", "sum(maps)", "fact_team_maps"),
@@ -409,12 +407,11 @@ def check_region_consistency(conn: psycopg.Connection) -> CheckResult:
                                   "hint": "an applied org merge crosses regions: unmap it in scope/org_decisions.json "
                                           "and record a rejection, then reload and refresh"})
     counts = {
-        "orgs_checked": int(_scalar(conn, "SELECT count(DISTINCT org_key) FROM fact_team_matches "
-                                          "WHERE region IN ('na', 'emea')") or 0),
-        "mapped_orgs_checked": int(_scalar(conn, "SELECT count(DISTINCT org_key) FROM fact_team_matches "
-                                                 "WHERE region IN ('na', 'emea') AND org_key NOT LIKE 'team:%'") or 0),
-        "team_ids_checked": int(_scalar(conn, "SELECT count(DISTINCT team_id) FROM fact_team_matches "
-                                              "WHERE region IN ('na', 'emea')") or 0),
+        **_rows(conn, """
+            SELECT count(DISTINCT org_key) AS orgs_checked,
+                   count(DISTINCT org_key) FILTER (WHERE org_key NOT LIKE 'team:%') AS mapped_orgs_checked,
+                   count(DISTINCT team_id) AS team_ids_checked
+              FROM fact_team_matches WHERE region IN ('na', 'emea')""")[0],
         "decided_cross_region_orgs": sorted(decided_cross),
         "decided_cross_region_names": sorted(excused_names),
     }
@@ -439,17 +436,14 @@ def check_series_integrity(conn: psycopg.Connection) -> CheckResult:
     for col, kind in (("faceit_match_id", "faceit_match_in_two_series"), ("lp_objectname", "liquipedia_record_in_two_series")):
         # no LIMIT on any query that feeds discrepancies: _result caps what is shown, the count must stay exact (a LIMIT
         # here once reported 10 linked_sides_disagree where there were 15)
-        for r in _rows(conn, f"SELECT {col} AS id, count(*) AS n FROM series WHERE {col} IS NOT NULL GROUP BY {col} HAVING count(*) > 1"):
-            discrepancies.append({"kind": kind, **r})
-    faceit_n = int(_scalar(conn, """
-        SELECT count(*) FROM matches m JOIN championships c ON c.championship_id = m.championship_id
-         WHERE has_result(m.ingest_state) AND m.status = 'FINISHED' AND c.include""") or 0)
-    lp_only = int(_scalar(conn, "SELECT count(*) FROM series WHERE faceit_match_id IS NULL") or 0)
-    linked = int(_scalar(conn, "SELECT count(*) FROM series WHERE faceit_match_id IS NOT NULL AND lp_objectname IS NOT NULL") or 0)
-    total = int(_scalar(conn, "SELECT count(*) FROM series") or 0)
+        discrepancies += _found(conn, kind, f"SELECT {col} AS id, count(*) AS n FROM series WHERE {col} IS NOT NULL GROUP BY {col} HAVING count(*) > 1")
+    faceit_n = _count(conn, f"SELECT count(*) {_FINISHED}")
+    lp_only = _count(conn, "SELECT count(*) FROM series WHERE faceit_match_id IS NULL")
+    linked = _count(conn, "SELECT count(*) FROM series WHERE faceit_match_id IS NOT NULL AND lp_objectname IS NOT NULL")
+    total = _count(conn, "SELECT count(*) FROM series")
     if total != faceit_n + lp_only:
         discrepancies.append({"kind": "series_count_does_not_reconcile", "series": total, "faceit": faceit_n, "liquipedia_only": lp_only})
-    for r in _rows(conn, """
+    discrepancies += _found(conn, "linked_sides_disagree", """
         WITH sides AS (
             SELECT s.series_id, s.lp_objectname,
                    (SELECT array_agg(ti.org_key ORDER BY ti.org_key) FROM unnest(ARRAY[s.side1_team_id, s.side2_team_id]) t(id)
@@ -465,15 +459,12 @@ def check_series_integrity(conn: psycopg.Connection) -> CheckResult:
                          WHERE lm.objectname = s.lp_objectname) x) AS lp_keys
               FROM series s WHERE s.faceit_match_id IS NOT NULL AND s.lp_objectname IS NOT NULL)
         SELECT series_id, lp_objectname, faceit_keys, lp_keys FROM sides
-         WHERE lp_keys IS NOT NULL AND array_length(lp_keys, 1) = 2 AND faceit_keys IS DISTINCT FROM lp_keys"""):
-        discrepancies.append({"kind": "linked_sides_disagree", **r,
-                              "hint": "an identity decision no longer agrees with this link: review the link "
-                                      "(liquipedia links decide) or the team mapping"})
-    unresolved = int(_scalar(conn, """
+         WHERE lp_keys IS NOT NULL AND array_length(lp_keys, 1) = 2 AND faceit_keys IS DISTINCT FROM lp_keys""", hint="an identity decision no longer agrees with this link: review the link (liquipedia links decide) or the team mapping")
+    unresolved = _count(conn, """
         SELECT count(*) FROM liquipedia_matches lm JOIN championships c ON c.championship_id = lm.championship_id AND c.include
          WHERE lm.finished AND NOT lm.placeholder
            AND NOT EXISTS (SELECT 1 FROM liquipedia_links lk WHERE lk.lp_objectname = lm.objectname AND lk.faceit_match_id IS NOT NULL)
-           AND NOT EXISTS (SELECT 1 FROM series s WHERE s.lp_objectname = lm.objectname)""") or 0)
+           AND NOT EXISTS (SELECT 1 FROM series s WHERE s.lp_objectname = lm.objectname)""")
     counts = {"series": total, "faceit": faceit_n, "linked_pairs": linked, "liquipedia_only": lp_only,
               "liquipedia_unresolved_not_in_series": unresolved}
     return _result("series_integrity", discrepancies,
@@ -491,14 +482,12 @@ def check_score_plausibility(conn: psycopg.Connection) -> CheckResult:
     view corrects the first from map results and derives a best-of the score fits. What reaches an answer is what
     this asserts; the corrections themselves are counted, not failed, so a rise in them is visible.
     """
-    discrepancies: list[dict[str, Any]] = []
-    for r in _rows(conn, """
+    discrepancies = _found(conn, "score_impossible_for_best_of", """
         SELECT series_id, score1, score2, best_of, score_source, best_of_source FROM series
-         WHERE best_of IS NOT NULL AND GREATEST(score1, score2) > (best_of + 1) / 2"""):   # an unknown best-of holds anything
-        discrepancies.append({"kind": "score_impossible_for_best_of", **r})
-    for r in _rows(conn, "SELECT match_id, round_number FROM fact_team_maps WHERE won AND drawn"):
-        discrepancies.append({"kind": "map_both_won_and_drawn", **r})
-    for r in _rows(conn, """
+         WHERE best_of IS NOT NULL AND GREATEST(score1, score2) > (best_of + 1) / 2""")   # an unknown best-of holds anything
+    discrepancies += _found(conn, "map_both_won_and_drawn", "SELECT match_id, round_number FROM fact_team_maps WHERE won AND drawn")
+    # read as: side 1 (named) won more maps, by the scores, than the series score credits it with
+    discrepancies += _found(conn, "map_wins_exceed_series_score", """
         SELECT s.series_id, t.name AS side1_team, s.score1 AS side1_series_score,
                (SELECT count(*) FROM match_rounds r
                  WHERE r.match_id = s.match_id
@@ -510,26 +499,27 @@ def check_score_plausibility(conn: psycopg.Connection) -> CheckResult:
            AND (SELECT count(*) FROM match_rounds r
                  WHERE r.match_id = s.match_id
                    AND map_winner(r.team1_team_id, r.team1_score, r.team2_team_id, r.team2_score, r.winner_team_id) = s.side1_team_id
-                   AND NOT EXISTS (SELECT 1 FROM phantom_maps p WHERE (p.match_id, p.round_number) = (r.match_id, r.round_number))) > s.score1"""):
-        # read as: side 1 (named) won more maps, by the scores, than the series score credits it with
-        discrepancies.append({"kind": "map_wins_exceed_series_score", **r})
+                   AND NOT EXISTS (SELECT 1 FROM phantom_maps p WHERE (p.match_id, p.round_number) = (r.match_id, r.round_number))) > s.score1""")
     # every FACEIT series whose presented best-of is not the stored one: the rule is general (032), so the list is
     # the report of what it corrects; a lowered best-of (stored bo5, won 2-x) is the kind worth a second look
     corrections = _rows(conn, """
         SELECT s.series_id, m.best_of AS stored, s.best_of AS derived, s.score1, s.score2, s.best_of_source, s.state
           FROM series s JOIN matches m ON m.match_id = s.faceit_match_id
          WHERE s.best_of_source <> 'faceit' ORDER BY s.played_at""")
+    by_source = {r["best_of_source"]: r["n"] for r in
+                 _rows(conn, "SELECT best_of_source, count(*) AS n FROM series GROUP BY best_of_source")}
+    changed = [c["derived"] - c["stored"] for c in corrections if c["stored"] is not None and c["derived"] is not None]
     counts = {
-        "scores_corrected_from_maps": int(_scalar(conn, "SELECT count(*) FROM series WHERE score_source = 'maps'") or 0),
-        "best_of_derived_from_score": int(_scalar(conn, "SELECT count(*) FROM series WHERE best_of_source = 'derived from score'") or 0),
-        "best_of_derived_from_map_wins": int(_scalar(conn, "SELECT count(*) FROM series WHERE best_of_source = 'derived from map wins'") or 0),
-        "best_of_from_liquipedia": int(_scalar(conn, "SELECT count(*) FROM series WHERE best_of_source = 'liquipedia'") or 0),
-        "best_of_unknown": int(_scalar(conn, "SELECT count(*) FROM series WHERE best_of_source = 'unknown'") or 0),
-        "best_of_implausible": int(_scalar(conn, "SELECT count(*) FROM series WHERE best_of_source = 'implausible'") or 0),
-        "results_from_liquipedia": int(_scalar(conn, "SELECT count(*) FROM series WHERE result_source = 'liquipedia' AND faceit_match_id IS NOT NULL") or 0),
-        "best_of_raised": sum(1 for c in corrections if c["stored"] is not None and c["derived"] is not None and c["derived"] > c["stored"]),
-        "best_of_lowered": sum(1 for c in corrections if c["stored"] is not None and c["derived"] is not None and c["derived"] < c["stored"]),
-        "drawn_maps": int(_scalar(conn, "SELECT count(*) FROM fact_team_maps WHERE drawn") / 2 if _scalar(conn, "SELECT count(*) FROM fact_team_maps WHERE drawn") else 0),
+        "scores_corrected_from_maps": _count(conn, "SELECT count(*) FROM series WHERE score_source = 'maps'"),
+        "best_of_derived_from_score": by_source.get("derived from score", 0),
+        "best_of_derived_from_map_wins": by_source.get("derived from map wins", 0),
+        "best_of_from_liquipedia": by_source.get("liquipedia", 0),
+        "best_of_unknown": by_source.get("unknown", 0),
+        "best_of_implausible": by_source.get("implausible", 0),
+        "results_from_liquipedia": _count(conn, "SELECT count(*) FROM series WHERE result_source = 'liquipedia' AND faceit_match_id IS NOT NULL"),
+        "best_of_raised": sum(1 for d in changed if d > 0),
+        "best_of_lowered": sum(1 for d in changed if d < 0),
+        "drawn_maps": _count(conn, "SELECT count(*) FROM fact_team_maps WHERE drawn") // 2,
         "best_of_corrections_total": len(corrections),
         "best_of_corrections": [{"series_id": c["series_id"], "stored": c["stored"], "derived": c["derived"],
                                  "score": f"{c['score1']}-{c['score2']}", "source": c["best_of_source"], "state": c["state"]}
@@ -564,18 +554,15 @@ def check_map_winner_consistency(conn: psycopg.Connection) -> CheckResult:
          WHERE c.include AND r.team1_score IS NOT NULL AND r.team2_score IS NOT NULL
            AND r.winner_team_id IS DISTINCT FROM map_winner(r.team1_team_id, r.team1_score, r.team2_team_id, r.team2_score, r.winner_team_id)
          ORDER BY r.match_id, r.round_number""")
-    discrepancies: list[dict[str, Any]] = []
-    for r in _rows(conn, """
+    discrepancies = _found(conn, "team_map_fact_follows_stored_winner", """
         SELECT f.match_id, f.round_number, f.team_id FROM fact_team_maps f JOIN match_rounds r ON (r.match_id, r.round_number) = (f.match_id, f.round_number)
          WHERE f.won <> coalesce(map_winner(r.team1_team_id, r.team1_score, r.team2_team_id, r.team2_score, r.winner_team_id) = f.team_id, false)
-            OR f.drawn <> map_is_drawn(r.team1_score, r.team2_score, r.winner_team_id)"""):
-        discrepancies.append({"kind": "team_map_fact_follows_stored_winner", **r})
-    for r in _rows(conn, """
+            OR f.drawn <> map_is_drawn(r.team1_score, r.team2_score, r.winner_team_id)""")
+    discrepancies += _found(conn, "player_map_fact_follows_stored_winner", """
         SELECT f.match_id, f.round_number, f.player_id FROM fact_player_maps f JOIN match_rounds r ON (r.match_id, r.round_number) = (f.match_id, f.round_number)
-         WHERE f.map_won <> coalesce(map_winner(r.team1_team_id, r.team1_score, r.team2_team_id, r.team2_score, r.winner_team_id) = f.team_id, false)"""):
-        discrepancies.append({"kind": "player_map_fact_follows_stored_winner", **r})
+         WHERE f.map_won <> coalesce(map_winner(r.team1_team_id, r.team1_score, r.team2_team_id, r.team2_score, r.winner_team_id) = f.team_id, false)""")
     counts = {"winner_contradicts_scores": len(contradictions),
-              "contradictions": [{k: v for k, v in c.items()} for c in contradictions[:LISTED]]}
+              "contradictions": contradictions[:LISTED]}
     return _result("map_winner_consistency", discrepancies,
                    f"every fact row follows the winner the scores give ({len(contradictions)} stored winner(s) contradict their scores and are overridden)",
                    f"{len(discrepancies)} fact row(s) follow a stored winner the scores contradict", counts)
@@ -584,11 +571,8 @@ def check_map_winner_consistency(conn: psycopg.Connection) -> CheckResult:
 def check_phantom_map_isolation(conn: psycopg.Connection) -> CheckResult:
     """A FACEIT map row beyond Liquipedia's game count for a linked series is a phantom: in no fact view, no
     aggregate, no series score. The player rows that rode on one are counted so a person can see them."""
-    discrepancies: list[dict[str, Any]] = []
-    for r in _rows(conn, "SELECT f.match_id, f.round_number FROM fact_team_maps f JOIN phantom_maps p ON (p.match_id, p.round_number) = (f.match_id, f.round_number)"):
-        discrepancies.append({"kind": "phantom_in_team_map_fact", **r})
-    for r in _rows(conn, "SELECT f.match_id, f.round_number FROM fact_player_maps f JOIN phantom_maps p ON (p.match_id, p.round_number) = (f.match_id, f.round_number)"):
-        discrepancies.append({"kind": "phantom_in_player_map_fact", **r})
+    discrepancies = _found(conn, "phantom_in_team_map_fact", "SELECT f.match_id, f.round_number FROM fact_team_maps f JOIN phantom_maps p ON (p.match_id, p.round_number) = (f.match_id, f.round_number)")
+    discrepancies += _found(conn, "phantom_in_player_map_fact", "SELECT f.match_id, f.round_number FROM fact_player_maps f JOIN phantom_maps p ON (p.match_id, p.round_number) = (f.match_id, f.round_number)")
     phantoms = _rows(conn, "SELECT match_id, round_number, map_name, liquipedia_games, player_rows FROM phantom_maps ORDER BY 1, 2")
     counts = {"phantom_maps": len(phantoms), "phantom_maps_with_player_rows": sum(1 for p in phantoms if p["player_rows"]),
               "phantom_player_rows_excluded": sum(int(p["player_rows"]) for p in phantoms), "phantoms": phantoms[:LISTED]}
@@ -618,25 +602,21 @@ def check_identity_windows(conn: psycopg.Connection) -> CheckResult:
         discrepancies.append({"kind": "window_covers_no_series", **{k: str(v) for k, v in r.items()},
                               "hint": "the window dates match none of this team id's series; check them in "
                                       "scope/org_decisions.json"})
-    for r in _rows(conn, """
+    discrepancies += _found(conn, "overlapping_windows", """
         SELECT a.team_id, a.org_id AS org_a, b.org_id AS org_b
           FROM team_orgs a JOIN team_orgs b ON b.team_id = a.team_id AND b.valid_from > a.valid_from
-         WHERE a.valid_from < b.valid_to AND b.valid_from < a.valid_to"""):
-        discrepancies.append({"kind": "overlapping_windows", **r})
-    for r in _rows(conn, """
+         WHERE a.valid_from < b.valid_to AND b.valid_from < a.valid_to""")
+    discrepancies += _found(conn, "one_series_two_identities", """
         SELECT team_id, count(DISTINCT org_key) AS keys FROM fact_team_matches
-         GROUP BY team_id, match_id HAVING count(DISTINCT org_key) > 1"""):
-        discrepancies.append({"kind": "one_series_two_identities", **r})
+         GROUP BY team_id, match_id HAVING count(DISTINCT org_key) > 1""")
     counts = {
-        "windows": int(_scalar(conn, "SELECT count(*) FROM team_orgs") or 0),
-        "bounded": int(_scalar(conn, "SELECT count(*) FROM team_orgs WHERE valid_from <> '-infinity' "
-                                     "OR valid_to <> 'infinity'") or 0),
-        "team_ids_with_an_era_of_their_own": int(_scalar(conn, """
-            SELECT count(DISTINCT f.team_id) FROM fact_team_matches f
-             WHERE f.org_id IS NULL AND EXISTS (SELECT 1 FROM team_orgs w WHERE w.team_id = f.team_id)""") or 0),
-        "series_in_own_eras": int(_scalar(conn, """
-            SELECT count(DISTINCT f.match_id) FROM fact_team_matches f
-             WHERE f.org_id IS NULL AND EXISTS (SELECT 1 FROM team_orgs w WHERE w.team_id = f.team_id)""") or 0),
+        **_rows(conn, """
+            SELECT count(*) AS windows,
+                   count(*) FILTER (WHERE valid_from <> '-infinity' OR valid_to <> 'infinity') AS bounded FROM team_orgs""")[0],
+        **_rows(conn, """
+            SELECT count(DISTINCT f.team_id) AS team_ids_with_an_era_of_their_own, count(DISTINCT f.match_id) AS series_in_own_eras
+              FROM fact_team_matches f
+             WHERE f.org_id IS NULL AND EXISTS (SELECT 1 FROM team_orgs w WHERE w.team_id = f.team_id)""")[0],
     }
     return _result("identity_windows", discrepancies,
                    f"{counts['windows']} team-to-org windows ({counts['bounded']} bounded) each cover real series; "
@@ -656,19 +636,15 @@ def check_liquipedia_map_isolation(conn: psycopg.Connection) -> CheckResult:
     something wrote player stats FACEIT never provided, which is exactly the
     kind of silent merge the source-per-field rule exists to prevent.
     """
-    discrepancies = _rows(conn, """
+    discrepancies = [dict(r, kind="player_row_on_liquipedia_only_map") for r in _rows(conn, """
         SELECT mp.match_id, mp.round_number, count(*) AS player_rows
           FROM match_players mp
           JOIN match_rounds r ON (r.match_id, r.round_number) = (mp.match_id, mp.round_number)
          WHERE r.source = 'liquipedia'
-         GROUP BY mp.match_id, mp.round_number""")
-    for d in discrepancies:
-        d["kind"] = "player_row_on_liquipedia_only_map"
-    counts = {
-        "liquipedia_sourced_maps": int(_scalar(conn, "SELECT count(*) FROM match_rounds WHERE source = 'liquipedia'") or 0),
-        "liquipedia_enriched_matches": int(_scalar(conn, """
-            SELECT count(DISTINCT match_id) FROM match_rounds WHERE source = 'liquipedia'""") or 0),
-    }
+         GROUP BY mp.match_id, mp.round_number""")]
+    counts = _rows(conn, """
+        SELECT count(*) AS liquipedia_sourced_maps, count(DISTINCT match_id) AS liquipedia_enriched_matches
+          FROM match_rounds WHERE source = 'liquipedia'""")[0]
     return _result("liquipedia_map_isolation", discrepancies,
                    f"{counts['liquipedia_sourced_maps']} Liquipedia-sourced map(s) across "
                    f"{counts['liquipedia_enriched_matches']} match(es) carry no player rows",
@@ -712,7 +688,7 @@ def check_dropped_stats_maps(conn: psycopg.Connection) -> CheckResult:
                           if r["liquipedia_games"] else "no linked Liquipedia record to say whether this was a game")
                      for r in rows if r not in explained]
     counts = {
-        "recovered_maps": int(_scalar(conn, "SELECT count(*) FROM match_rounds WHERE source = 'faceit_results'") or 0),
+        "recovered_maps": _count(conn, "SELECT count(*) FROM match_rounds WHERE source = 'faceit_results'"),
         "not_a_game_entries": [{"match_id": r["match_id"], "round_number": r["round_number"], "score": r["score"],
                                "liquipedia_games": r["liquipedia_games"]} for r in explained],
     }
@@ -730,7 +706,6 @@ def check_name_variants(conn: psycopg.Connection) -> CheckResult:
     fold together ("Control" and "control") split a filter's maps - and which half an answer read depended on the
     process's hash seed: "Twisted Minds has no series on Control maps" from one process, 57-28 from the next.
     """
-    from .resolve import fold
     discrepancies: list[dict[str, Any]] = []
     counts: dict[str, Any] = {}
     for source in ("match_rounds", "liquipedia_rounds", "fact_team_maps", "fact_player_maps"):
@@ -758,7 +733,6 @@ def check_hero_bans(conn: psycopg.Connection) -> CheckResult:
     "never banned" answer before that day is wrong with it); a ban before bans were introduced means the season rule is.
     Every map with bans holds exactly one per team, two different heroes, and every ban belongs to a team.
     """
-    from .heroes import key
     discrepancies: list[dict[str, Any]] = []
     if _scalar(conn, "SELECT to_regclass('liquipedia_bans') IS NOT NULL") is not True:
         return _result("hero_bans", [], "no ban tables (before migration 049)", "", {})
@@ -777,27 +751,25 @@ def check_hero_bans(conn: psycopg.Connection) -> CheckResult:
     for k, spellings in sorted(by_key.items()):
         if len(spellings) > 1:
             discrepancies.append({"kind": "spelling_variants", "key": k, "spellings": spellings})
-    for r in _rows(conn, """SELECT b.hero, h.available_from, min(b.played_at) AS first_ban, count(*) AS bans
-                              FROM fact_hero_bans b JOIN heroes h ON h.hero = b.hero
-                             WHERE h.available_from IS NOT NULL AND (b.played_at AT TIME ZONE 'UTC')::date < h.available_from
-                             GROUP BY b.hero, h.available_from ORDER BY b.hero"""):
-        discrepancies.append({"kind": "banned_before_available", "hero": r["hero"],
-                              "available_from": str(r["available_from"]), "first_ban": str(r["first_ban"]),
-                              "bans": int(r["bans"]), "fix": "correct its available_from in scope/heroes.json"})
-    for r in _rows(conn, """SELECT season, count(*) AS bans FROM fact_hero_bans
-                             WHERE season < (SELECT min(bans_introduced_season) FROM hero_ban_settings) GROUP BY season"""):
-        discrepancies.append({"kind": "ban_before_bans_introduced", "season": r["season"], "bans": int(r["bans"])})
-    for r in _rows(conn, """SELECT lp_objectname, round_number, count(*) FILTER (WHERE side = 1) AS side1,
-                                   count(*) FILTER (WHERE side = 2) AS side2, count(DISTINCT hero) AS heroes
-                              FROM liquipedia_bans GROUP BY lp_objectname, round_number
-                            HAVING count(*) FILTER (WHERE side = 1) <> 1 OR count(*) FILTER (WHERE side = 2) <> 1
-                                OR count(DISTINCT hero) <> count(*)
-                             ORDER BY 1, 2"""):
-        discrepancies.append({"kind": "not_one_ban_per_team", **r})
-    for r in _rows(conn, """SELECT series_id, count(*) AS bans FROM fact_hero_bans WHERE org_key IS NULL
-                             GROUP BY series_id ORDER BY series_id"""):
-        discrepancies.append({"kind": "unattributed", "series_id": r["series_id"], "bans": int(r["bans"]),
-                              "why": "a linked series whose Liquipedia record could not be oriented (series.lp_flip)"})
+    early = _found(conn, "banned_before_available", """
+        SELECT b.hero, h.available_from::text AS available_from, min(b.played_at) AS first_ban, count(*) AS bans
+          FROM fact_hero_bans b JOIN heroes h ON h.hero = b.hero
+         WHERE h.available_from IS NOT NULL AND (b.played_at AT TIME ZONE 'UTC')::date < h.available_from
+         GROUP BY b.hero, h.available_from ORDER BY b.hero""", fix="correct its available_from in scope/heroes.json")
+    discrepancies += [{**d, "first_ban": str(d["first_ban"])} for d in early]
+    discrepancies += _found(conn, "ban_before_bans_introduced", """
+        SELECT season, count(*) AS bans FROM fact_hero_bans
+         WHERE season < (SELECT min(bans_introduced_season) FROM hero_ban_settings) GROUP BY season""")
+    discrepancies += _found(conn, "not_one_ban_per_team", """
+        SELECT lp_objectname, round_number, count(*) FILTER (WHERE side = 1) AS side1,
+               count(*) FILTER (WHERE side = 2) AS side2, count(DISTINCT hero) AS heroes
+          FROM liquipedia_bans GROUP BY lp_objectname, round_number
+        HAVING count(*) FILTER (WHERE side = 1) <> 1 OR count(*) FILTER (WHERE side = 2) <> 1
+            OR count(DISTINCT hero) <> count(*)
+         ORDER BY 1, 2""")
+    discrepancies += _found(conn, "unattributed", """
+        SELECT series_id, count(*) AS bans FROM fact_hero_bans WHERE org_key IS NULL GROUP BY series_id ORDER BY series_id""",
+                            why="a linked series whose Liquipedia record could not be oriented (series.lp_flip)")
     counts = {"bans": _scalar(conn, "SELECT count(*) FROM fact_hero_bans"),
               "maps": _scalar(conn, "SELECT count(*) FROM hero_ban_maps"),
               "heroes_banned": len(stored), "heroes_listed": len(heroes),
@@ -850,7 +822,7 @@ def check_answer_rates(conn: psycopg.Connection) -> CheckResult:
             conn.rollback()
             asked += 1
             unfloored = f"{question} with at least 1 map"
-            if a.status != "ok" and unfloored in (a.alternatives or []):
+            if a.status != "ok" and unfloored in a.alternatives:
                 # nobody in the slice clears the leaderboard map floor (a small warehouse): the refusal says so and offers
                 # the question without it, whose rates are still to be checked
                 a = ask(conn, unfloored, with_evidence=False)
@@ -882,11 +854,10 @@ def check_answer_rates(conn: psycopg.Connection) -> CheckResult:
                 if bad:
                     discrepancies.append({"kind": "implausible_rate", "question": question,
                                           "row": r.get("nickname") or r.get("team"), "why": bad})
-            q = (a.query or {})
             col = own[metric]
             v = rows[0].get(col)
             text_ = (a.sentence or {}).get("text", "")
-            shown = pct(v) if q.get("metric") in ("win_rate", "map_win_rate") else num(v)
+            shown = pct(v) if a.query.get("metric") in ("win_rate", "map_win_rate") else num(v)
             if v is None or shown not in text_:
                 discrepancies.append({"kind": "sentence_misquotes_rate", "question": question, "column": col,
                                       "row_value": str(v), "expected_in_sentence": shown, "sentence": text_})
@@ -969,26 +940,23 @@ def check_display_names_searchable(conn: psycopg.Connection) -> CheckResult:
     while "zss" worked, and "Astro" resolved only as a prefix of the nickname Astronexz. A shown name shared by two
     entities is not a failure (it asks which, as the two Geekay Esports do); it is counted.
     """
-    bad = _rows(conn, """
+    discrepancies = _found(conn, "shown_name_not_searchable", """
         WITH shown AS (SELECT DISTINCT entity_type, entity_id, current_name FROM entity_names WHERE current_name IS NOT NULL)
-        SELECT s.entity_type, s.entity_id, s.current_name
+        SELECT s.entity_type, s.entity_id, s.current_name AS shown_as
           FROM shown s
          WHERE NOT EXISTS (SELECT 1 FROM entity_names n WHERE n.entity_type = s.entity_type AND n.entity_id = s.entity_id
                              AND n.name_folded = fold_name(s.current_name))
-         ORDER BY 1, 3""")
+         ORDER BY 1, 3""", hint="entity_names needs a search row for the name it shows")
     counts = _rows(conn, """
         WITH shown AS (SELECT DISTINCT entity_type, entity_id, current_name FROM entity_names WHERE current_name IS NOT NULL)
         SELECT count(*) AS entities,
                count(*) FILTER (WHERE EXISTS (SELECT 1 FROM shown o WHERE fold_name(o.current_name) = fold_name(s.current_name)
                                                 AND (o.entity_type, o.entity_id) <> (s.entity_type, s.entity_id))) AS shown_name_shared
           FROM shown s""")[0]
-    discrepancies = [{"kind": "shown_name_not_searchable", "entity_type": b["entity_type"], "entity_id": b["entity_id"],
-                      "shown_as": b["current_name"], "hint": "entity_names needs a search row for the name it shows"}
-                     for b in bad]
     return _result("display_names_searchable", discrepancies,
                    f"all {counts['entities']} entities can be asked for by the name they are shown as "
                    f"({counts['shown_name_shared']} share that name with another entity and ask which)",
-                   f"{len(discrepancies)} entit(ies) are shown by a name nobody can search for", dict(counts))
+                   f"{len(discrepancies)} entit(ies) are shown by a name nobody can search for", counts)
 
 
 # ------------------------------------------------------- decisions loaded
@@ -1028,15 +996,15 @@ def check_placement_consistency(conn: psycopg.Connection) -> CheckResult:
               FROM liquipedia_matches WHERE finished
              ORDER BY championship_id, played_at DESC, objectname DESC)
         SELECT p.championship_id, count(*) FILTER (WHERE p.place_low = 1) AS winners,
-               min(p.team_name) FILTER (WHERE p.place_low = 1) AS placed_first, min(l.won) AS won_last_series
+               min(p.team_name) FILTER (WHERE p.place_low = 1) AS placed_first, min(l.won) AS won_last_series,
+               fold_name(min(p.team_name) FILTER (WHERE p.place_low = 1)) AS placed_first_folded,
+               fold_name(min(l.won)) AS won_last_folded
           FROM liquipedia_placements p LEFT JOIN last l USING (championship_id) GROUP BY p.championship_id"""):
-        r["placed_first_folded"] = _scalar(conn, "SELECT fold_name(%s)", (r["placed_first"],)) if r["placed_first"] else None
-        r["won_last_folded"] = _scalar(conn, "SELECT fold_name(%s)", (r["won_last_series"],)) if r["won_last_series"] else None
         if r["winners"] != 1:
             discrepancies.append({"kind": "not_one_winner", **r})
         elif r["won_last_series"] is not None and r["won_last_folded"] != r["placed_first_folded"]:
             discrepancies.append({"kind": "winner_lost_the_last_series", **r})
-    n = int(_scalar(conn, "SELECT count(DISTINCT championship_id) FROM liquipedia_placements") or 0)
+    n = _count(conn, "SELECT count(DISTINCT championship_id) FROM liquipedia_placements")
     return _result("placement_consistency", discrepancies,
                    f"{n} event(s) with placings: each has one winner, and it won the event's last series",
                    f"{len(discrepancies)} event(s) whose placings do not agree with their bracket",
@@ -1077,24 +1045,23 @@ def check_api_role_grants(conn: psycopg.Connection) -> CheckResult:
                                   FROM pg_namespace n, aclexplode(n.nspacl) a
                                  WHERE n.oid = current_schema()::regnamespace AND a.grantee = ANY(%s)"""),
         ):
-            for r in _rows(conn, sql, [oids]):
-                discrepancies.append({"kind": kind, **r})
+            discrepancies += _found(conn, kind, sql, [oids])
         owners = [r["o"] for r in _rows(conn, """
             SELECT DISTINCT relowner AS o FROM pg_class WHERE relnamespace = current_schema()::regnamespace
             UNION SELECT DISTINCT proowner FROM pg_proc WHERE pronamespace = current_schema()::regnamespace""")]
+        others: set[str] = set()
         for r in _rows(conn, """
             SELECT d.defaclrole::regrole::text AS owner, d.defaclobjtype::text AS objtype,
                    a.grantee::regrole::text AS role, a.privilege_type AS privilege, d.defaclrole = ANY(%s) AS ours
               FROM pg_default_acl d, aclexplode(d.defaclacl) a
              WHERE (d.defaclnamespace = current_schema()::regnamespace OR d.defaclnamespace = 0) AND a.grantee = ANY(%s)""",
                        [owners, oids]):
-            ours = r.pop("ours")
-            if ours:
+            if r.pop("ours"):
                 discrepancies.append({"kind": "default_privilege", **r})
             else:
-                counts.setdefault("other_owners_default_privileges", set()).add(r["owner"])
-        if "other_owners_default_privileges" in counts:
-            counts["other_owners_default_privileges"] = sorted(counts["other_owners_default_privileges"])
+                others.add(r["owner"])
+        if others:
+            counts["other_owners_default_privileges"] = sorted(others)
     return _result("api_role_grants", discrepancies,
                    (f"{' and '.join(sorted(roles))} hold no grant in this schema, and its owners' default privileges "
                     "give them none" if roles else "no Supabase API roles exist here: nothing to hold"),

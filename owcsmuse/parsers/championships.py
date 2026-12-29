@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Optional
 
-from .common import faceit_url, to_int, ts_from_epoch
+from .common import faceit_url, ts_from_epoch
 
 # What counts as an OWCS event when filtering an organizer's championships.
 OWCS_PATTERN = re.compile(r"\bOWCS\b|Overwatch\s+Champions\s+Series", re.IGNORECASE)
@@ -42,13 +42,6 @@ def derive_region(name: Optional[str]) -> Optional[str]:
 
 
 @dataclass
-class OrganizerRecord:
-    organizer_id: str
-    name: Optional[str]
-    faceit_url: Optional[str]
-
-
-@dataclass
 class ChampionshipRecord:
     championship_id: str
     organizer_id: Optional[str]
@@ -61,18 +54,7 @@ class ChampionshipRecord:
     championship_start: Optional[datetime]
     subscription_start: Optional[datetime]
     subscription_end: Optional[datetime]
-    total_rounds: Optional[int]
-    total_groups: Optional[int]
-    slots: Optional[int]
     faceit_url: Optional[str]
-
-
-def parse_organizer(payload: dict[str, Any]) -> OrganizerRecord:
-    return OrganizerRecord(
-        organizer_id=payload.get("organizer_id") or payload.get("id"),
-        name=payload.get("name"),
-        faceit_url=faceit_url(payload.get("faceit_url")),
-    )
 
 
 def parse_championship(item: dict[str, Any]) -> ChampionshipRecord:
@@ -89,8 +71,5 @@ def parse_championship(item: dict[str, Any]) -> ChampionshipRecord:
         championship_start=ts_from_epoch(item.get("championship_start")),
         subscription_start=ts_from_epoch(item.get("subscription_start")),
         subscription_end=ts_from_epoch(item.get("subscription_end")),
-        total_rounds=to_int(item.get("total_rounds")),
-        total_groups=to_int(item.get("total_groups")),
-        slots=to_int(item.get("slots")),
         faceit_url=faceit_url(item.get("faceit_url")),
     )

@@ -17,7 +17,6 @@ whose page name is missing is refused rather than credited to a generic URL.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Any, Generic, Iterable, Optional, TypeVar
 from urllib.parse import quote
 
@@ -53,7 +52,6 @@ class Sourced(Generic[T]):
     value: T
     page_url: str
     raw_id: Optional[int] = None          # the raw_payloads row holding the response
-    retrieved_at: Optional[datetime] = None
 
     def __post_init__(self) -> None:
         if not (isinstance(self.page_url, str) and self.page_url.startswith(SITE + "/")):

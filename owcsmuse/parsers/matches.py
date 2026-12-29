@@ -108,9 +108,6 @@ class MatchRecord:
         """Best available timestamp for "when this match happened"."""
         return self.started_at or self.configured_at or self.scheduled_at or self.finished_at
 
-    def team_for_faction(self, faction: str) -> Optional[TeamRef]:
-        return self.faction1 if faction == "faction1" else self.faction2
-
 
 def parse_results(results: Optional[dict[str, Any]]) -> SeriesResult:
     if not results:
@@ -141,7 +138,7 @@ def winner_flipped(list_result: SeriesResult, detail_result: SeriesResult) -> bo
     )
 
 
-def _parse_team(faction: str, team: Optional[dict[str, Any]]) -> Optional[TeamRef]:
+def _parse_team(team: Optional[dict[str, Any]]) -> Optional[TeamRef]:
     if not team:
         return None
     team_id = team.get("faction_id") or team.get("team_id") or team.get("id")
@@ -188,8 +185,8 @@ def parse_map_entities(payload: dict[str, Any]) -> dict[str, str]:
 
 def parse_match(payload: dict[str, Any]) -> MatchRecord:
     teams = payload.get("teams") or {}
-    f1 = _parse_team("faction1", teams.get("faction1"))
-    f2 = _parse_team("faction2", teams.get("faction2"))
+    f1 = _parse_team(teams.get("faction1"))
+    f2 = _parse_team(teams.get("faction2"))
     map_names = parse_map_entities(payload)
     picks_raw = (((payload.get("voting") or {}).get("map") or {}).get("pick")) or []
     picks = [MapPick(i + 1, guid, map_names.get(guid)) for i, guid in enumerate(picks_raw) if guid]

@@ -26,7 +26,8 @@ from typing import Any, Optional
 
 import psycopg
 
-from .planner import condition_for
+from .attribution import page_url
+from .planner import Plan, condition_for, plan_requests
 from .stage1 import MATCH_ENDPOINT, PAGE_FIELD, underscored
 
 EVENTS_PATH = "scope/liquipedia_events.json"
@@ -113,8 +114,7 @@ def placement_wants(path: Optional[str | Path] = None) -> dict[str, int]:
 
 
 def placement_plan(store, *, limit: int, wiki: str, budget: dict[str, Any], refresh: bool = False,
-                   path: Optional[str | Path] = None):
-    from .planner import plan_requests
+                   path: Optional[str | Path] = None) -> Plan:
     return plan_requests(store, endpoint=PLACEMENT_ENDPOINT, field_name=PAGE_FIELD, wants=placement_wants(path),
                          limit=limit, wiki=wiki, order="pagename ASC", budget=budget, refresh=refresh)
 
@@ -169,18 +169,13 @@ def placement_rows(records: list[dict[str, Any]], roots: dict[str, str]) -> tupl
 
 def load_placements(conn: psycopg.Connection, path: Optional[str | Path] = None, wiki: str = "overwatch") -> dict[str, Any]:
     """Rebuild liquipedia_placements from the stored /placement responses the coverage ledger holds. Sends nothing."""
-    from .attribution import page_url
-
     roots = {root: championship_id(root) for root in load_events(path)}
     with conn.cursor() as cur:
         cur.execute("SELECT DISTINCT unnest(raw_ids) AS id FROM liquipedia_coverage WHERE endpoint = %s AND field = %s",
                     (PLACEMENT_ENDPOINT, PAGE_FIELD))
         ids = sorted(r["id"] for r in cur.fetchall())
-        records: list[dict[str, Any]] = []
-        for rid in ids:
-            cur.execute("SELECT payload FROM raw_payloads WHERE id = %s AND source = 'liquipedia'", (rid,))
-            row = cur.fetchone()
-            records += [{"_raw_id": rid, **x} for x in ((row or {}).get("payload") or {}).get("result") or []]
+        cur.execute("SELECT id, payload FROM raw_payloads WHERE id = ANY(%s) AND source = 'liquipedia' ORDER BY id", (ids,))
+        records = [{"_raw_id": r["id"], **x} for r in cur.fetchall() for x in (r["payload"] or {}).get("result") or []]
         kept, report = placement_rows(records, roots)
         cur.execute("DELETE FROM liquipedia_placements")
         for k in kept:

@@ -62,8 +62,6 @@ class RoundRecord:
     game_mode: Optional[str]
     score_summary: Optional[str]
     winner_team_id: Optional[str]
-    best_of: Optional[int]
-    game_format: Optional[str]  # stats "game_mode" field, e.g. "5v5" (not the OW2 mode)
     teams: list[RoundTeam] = field(default_factory=list)
     players: list[RoundPlayer] = field(default_factory=list)
     raw_round_stats: dict[str, Any] = field(default_factory=dict)
@@ -166,8 +164,6 @@ def parse_round(round_payload: dict[str, Any], map_names: Optional[Mapping[str, 
         game_mode=_first(rs, MODE_KEYS),
         score_summary=rs.get("Score Summary"),
         winner_team_id=winner,
-        best_of=to_int(round_payload.get("best_of")),
-        game_format=round_payload.get("game_mode"),
         teams=teams,
         players=players,
         raw_round_stats=rs,

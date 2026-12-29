@@ -27,7 +27,7 @@ from typing import Any, Iterable, Optional
 
 from .faceit.client import FaceitClient, FaceitClientError
 from .log import get_logger, log_event
-from .parsers.championships import OWCS_PATTERN, is_owcs, parse_championship, parse_organizer
+from .parsers.championships import OWCS_PATTERN, ChampionshipRecord, is_owcs, parse_championship
 from .scope import Decisions, classify_manifest_entries, render_report
 
 log = get_logger("owcsmuse.discovery")
@@ -56,6 +56,27 @@ class ManifestEntry:
 
 def _iso(dt: Optional[datetime]) -> Optional[str]:
     return dt.isoformat() if dt else None
+
+
+def _entry(rec: ChampionshipRecord, organizer_id: Optional[str], organizer_name: Optional[str], include: bool,
+           found_via: str) -> ManifestEntry:
+    return ManifestEntry(
+        championship_id=rec.championship_id,
+        name=rec.name,
+        organizer_id=organizer_id,
+        organizer_name=organizer_name,
+        region=rec.region,
+        derived_region=rec.derived_region,
+        status=rec.status,
+        type=rec.type,
+        game_id=rec.game_id,
+        championship_start=_iso(rec.championship_start),
+        subscription_start=_iso(rec.subscription_start),
+        subscription_end=_iso(rec.subscription_end),
+        faceit_url=rec.faceit_url,
+        include=include,
+        found_via=found_via,
+    )
 
 
 def discover(
@@ -104,8 +125,7 @@ def discover(
     for oid, org in organizers.items():
         org_name = org.get("name")
         try:
-            org_payload = client.get_organizer(oid).payload or {}
-            org_name = parse_organizer(org_payload).name or org_name
+            org_name = (client.get_organizer(oid).payload or {}).get("name") or org_name
         except FaceitClientError as exc:
             log_event(log, logging.WARNING, "organizer_fetch_failed", organizer_id=oid, error=str(exc))
         listing = client.list_organizer_championships(oid)
@@ -116,23 +136,7 @@ def discover(
                 continue
             include = is_owcs(rec.name, pattern)
             n_included += int(include)
-            entries[rec.championship_id] = ManifestEntry(
-                championship_id=rec.championship_id,
-                name=rec.name,
-                organizer_id=rec.organizer_id or oid,
-                organizer_name=org_name,
-                region=rec.region,
-                derived_region=rec.derived_region,
-                status=rec.status,
-                type=rec.type,
-                game_id=rec.game_id,
-                championship_start=_iso(rec.championship_start),
-                subscription_start=_iso(rec.subscription_start),
-                subscription_end=_iso(rec.subscription_end),
-                faceit_url=rec.faceit_url,
-                include=include,
-                found_via="organizer_listing",
-            )
+            entries[rec.championship_id] = _entry(rec, rec.organizer_id or oid, org_name, include, "organizer_listing")
         org_summaries.append(
             {
                 "organizer_id": oid,
@@ -151,23 +155,8 @@ def discover(
         if cid in entries:
             continue
         rec = parse_championship(item)
-        entries[cid] = ManifestEntry(
-            championship_id=cid,
-            name=rec.name,
-            organizer_id=rec.organizer_id,
-            organizer_name=organizers.get(rec.organizer_id or "", {}).get("name"),
-            region=rec.region,
-            derived_region=rec.derived_region,
-            status=rec.status,
-            type=rec.type,
-            game_id=rec.game_id,
-            championship_start=_iso(rec.championship_start),
-            subscription_start=_iso(rec.subscription_start),
-            subscription_end=_iso(rec.subscription_end),
-            faceit_url=rec.faceit_url,
-            include=True,
-            found_via="search_championships",
-        )
+        org_name = organizers.get(rec.organizer_id or "", {}).get("name")
+        entries[cid] = _entry(rec, rec.organizer_id, org_name, True, "search_championships")
 
     ordered = sorted(entries.values(), key=lambda e: (e.championship_start or "", e.name))
     champ_dicts = [asdict(e) for e in ordered]
