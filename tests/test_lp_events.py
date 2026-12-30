@@ -180,6 +180,12 @@ def test_placement_rows_keep_team_placings_on_the_root_page_and_leave_awards_out
     assert rep["ambiguous_prize_pools"] == {} and rep["pages_without_one_first_place"] == []
 
 
+def test_a_placing_with_no_date_has_none_rather_than_year_zero():
+    dated, undated = _place(ROOT, "1", "A"), {**_place(ROOT, "2", "B"), "date": "0000-01-01 00:00:00"}
+    kept, _ = events.placement_rows([{**dated, "date": "2025-11-30 19:00:00"}, undated], {ROOT: f"lp:{ROOT}"})
+    assert [k["placed_at"] for k in kept] == ["2025-11-30 19:00:00", None]
+
+
 def test_team_placings_in_two_prize_pools_are_ambiguous_and_none_are_kept():
     recs = [_place(ROOT, "1", "A"), _place(ROOT, "2", "B"), _place(ROOT, "1", "C", pool=2)]   # an LCQ's pool, say
     kept, rep = events.placement_rows(recs, {ROOT: f"lp:{ROOT}"})

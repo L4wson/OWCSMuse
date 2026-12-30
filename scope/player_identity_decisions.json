@@ -2713,6 +2713,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Proper": {
+      "entity_id": null,
+      "handle": "Proper",
+      "real_name": null,
+      "note": "decided by the owner (2026-12-30): Korean, Liquipedia-only; the FACEIT namesake ef80a7e0 is kevster, who played for Virtus.pro at the 2026 events where Proper played for ZETA DIVISION",
+      "display": null,
+      "decided_at": "2026-12-30T01:26:04+00:00"
+    },
     "Prota": {
       "entity_id": "f54df4d9-d608-405b-9396-44a4351c2dd8",
       "handle": "Prota",

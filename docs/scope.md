@@ -121,8 +121,9 @@ outside the main series. Korea in particular has no usable FACEIT data at all. A
 leaderboard here ranks NA and EMEA main-competition play plus the international
 events (Dreamhack Dallas, EWC 2024, the World Finals, Midseason Championships and
 Champions Clash), not OWCS worldwide. The international events other than Dallas
-come from Liquipedia alone: they answer records, head-to-heads and placings, never a
-player stat. The note is not attached to an answer about one of those events.
+have their results from Liquipedia: they answer records, head-to-heads and placings, and a
+player stat only where LAN match pages recorded one and it is loaded and linked ([lan-stats.md](lan-stats.md): the 2025 World Finals
+and the 2026 Champions Clash, Midseason Championship and World Finals). The note is not attached to an answer about one of those events.
 
 ### A results-only slice has series results but no player stats, from any source
 

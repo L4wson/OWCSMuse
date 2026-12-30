@@ -30,7 +30,8 @@ def test_the_only_undecided_strong_proposals_are_the_ones_held_for_review():
     assert d.data["Niann03"]["entity_id"] == "b5fe588f-39bc-439a-bf83-ddfe2e22f0e0"
     # 166 + 183 strong + 14 unmatched decided by the owner, 2026-10-02; then 152 Liquipedia-only-series pages, 2026-10-23
     # (scope/lp_only_identity_report.md: class A 2, class D 150 as Liquipedia-born)
-    assert len(d.data) == 363 + 152
+    # and Proper, held in class C until the owner decided on 2026-12-30: Korean, with no FACEIT account
+    assert len(d.data) == 363 + 152 + 1
     assert sum(v["entity_id"] is None and "class D" in (v.get("note") or "") for v in d.data.values()) == 150
     assert "Shaq" not in d.data and "Massivepoop" not in d.data    # left undecided by the owner
     assert not [p for p, v in d.data.items() if (v.get("real_name") or "").lower().endswith("player")]   # disambiguators

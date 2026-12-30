@@ -70,8 +70,10 @@ _PLAYER_MAP_COLUMNS = """
     s.championship_id, championship_display_name(c.name) AS competition,
     s.display_name AS team, s.opponent_display_name AS opponent,
     s.map_name, s.game_mode,
-    CASE WHEN mr.team1_team_id = s.team_id THEN mr.team1_score ELSE mr.team2_score END AS score,
-    CASE WHEN mr.team1_team_id = s.team_id THEN mr.team2_score ELSE mr.team1_score END AS opponent_score,
+    CASE WHEN mr.team1_team_id = s.team_id THEN mr.team1_score WHEN mr.match_id IS NOT NULL THEN mr.team2_score
+         WHEN s.map_won THEN GREATEST(lr.score1, lr.score2) ELSE LEAST(lr.score1, lr.score2) END AS score,
+    CASE WHEN mr.team1_team_id = s.team_id THEN mr.team2_score WHEN mr.match_id IS NOT NULL THEN mr.team1_score
+         WHEN s.map_won THEN LEAST(lr.score1, lr.score2) ELSE GREATEST(lr.score1, lr.score2) END AS opponent_score,
     CASE WHEN s.map_won THEN 'won' WHEN s.map_drawn THEN 'drawn' ELSE 'lost' END AS result,
     s.role, s.eliminations, s.deaths, s.assists, s.damage_dealt, s.healing_done, s.damage_mitigated
 """
@@ -88,15 +90,25 @@ _PLAYER_RECORD_COLUMNS = """
     CASE WHEN mr.team1_team_id = s.team_id THEN mr.team2_score WHEN mr.match_id IS NOT NULL THEN mr.team1_score
          WHEN s.won THEN LEAST(lr.score1, lr.score2) ELSE GREATEST(lr.score1, lr.score2) END AS opponent_score,
     CASE WHEN s.won THEN 'won' WHEN s.drawn THEN 'drawn' ELSE 'lost' END AS result,
-    mp.role, s.eliminations, s.deaths, s.assists, s.damage_dealt, s.healing_done, s.damage_mitigated
+    coalesce(mp.role, ow.role) AS role, s.eliminations, s.deaths, s.assists, s.damage_dealt, s.healing_done, s.damage_mitigated
 """
 
-_PLAYER_RECORD_JOINS = """
+# the map's score, oriented to the player's side, from its round: FACEIT's, or Liquipedia's for a LAN map; and for a LAN
+# map with player stats, their LAN row
+_MAP_JOINS = """
     LEFT JOIN match_rounds mr ON mr.match_id = s.match_id AND mr.round_number = s.round_number
-    LEFT JOIN match_players mp ON mp.match_id = s.match_id AND mp.round_number = s.round_number AND mp.player_id = s.player_id
     LEFT JOIN liquipedia_matches lm ON s.match_id LIKE 'lp:%%' AND lm.objectname = substr(s.match_id, 4)
     LEFT JOIN liquipedia_rounds lr ON lr.lp_objectname = lm.objectname AND lr.round_number = s.round_number
+    LEFT JOIN fact_lan_player_maps ow ON ow.match_id = s.match_id AND ow.round_number = s.round_number
+                                      AND ow.player_id = s.player_id
 """
+
+_PLAYER_RECORD_JOINS = _MAP_JOINS + """
+    LEFT JOIN match_players mp ON mp.match_id = s.match_id AND mp.round_number = s.round_number AND mp.player_id = s.player_id
+"""
+
+# a player row's source link: the Liquipedia page of a series only Liquipedia has, else the FACEIT room
+_ROW_URL = f"coalesce(lm.page_url, {MATCH_URL.format(col='s.match_id')})"
 
 _TEAM_MAP_COLUMNS = """
     s.match_id, s.round_number, s.started_at AS played_at, s.season,
@@ -114,7 +126,8 @@ _TEAM_SERIES_COLUMNS = """
     s.display_name AS team, s.opponent_display_name AS opponent,
     s.best_of, s.map_wins AS score, s.map_losses AS opponent_score,
     CASE WHEN s.won THEN 'won' ELSE 'lost' END AS result,
-    (s.ingest_state = 'complete') AS map_stats_recorded,
+    (s.ingest_state = 'complete' OR EXISTS (SELECT 1 FROM fact_lan_player_maps o WHERE o.match_id = s.match_id))
+        AS map_stats_recorded,
     s.sources
 """
 
@@ -139,8 +152,8 @@ def _paged(select: str, from_where: str, select_params: list[Any], where_params:
            page: int, page_size: int, url: Optional[str] = None) -> tuple[str, list[Any]]:
     """One statement that returns the page and the size of the whole set.
 
-    `url` is the column holding the row's source link; the default builds the FACEIT room URL from the match id,
-    which is right for every player-grain row. Team-grain rows come from `series` and carry `source_url`, the
+    `url` is the column holding the row's source link; the default builds the FACEIT room URL from the match id.
+    A player-grain row's is `_ROW_URL`. Team-grain rows come from `series` and carry `source_url`, the
     FACEIT room or, for a Liquipedia-only series, the Liquipedia page.
     """
     if page_size >= ALL_ROWS:
@@ -190,9 +203,8 @@ def _player_maps(v: Validated, player_id: str, extra: list[str], extra_params: l
     # numbers but is a view over the whole series view, built once per query (3-5 s for a player on an org's team).
     # A player row is never on a phantom map (check: phantom_map_isolation), the one row fact_team_maps leaves out.
     # Only shown, never filtered on, so the match ids alone (answer_matches) skip it.
-    score_join = ("" if page_size >= ALL_ROWS else
-                  "LEFT JOIN match_rounds mr ON mr.match_id = s.match_id AND mr.round_number = s.round_number ")
-    return _paged(select, _from("fact_player_maps", clauses, score_join), select_params, params, page, page_size)
+    joins = "" if page_size >= ALL_ROWS else _MAP_JOINS
+    return _paged(select, _from("fact_player_maps", clauses, joins), select_params, params, page, page_size, url=_ROW_URL)
 
 
 def _player_record_maps(v: Validated, table: str, player_id: str, extra: str, extra_param: Any,
@@ -201,7 +213,7 @@ def _player_record_maps(v: Validated, table: str, player_id: str, extra: str, ex
     clauses, params = _filters(v)
     joins = "" if page_size >= ALL_ROWS else _PLAYER_RECORD_JOINS       # only shown, never filtered on
     return _paged(_PLAYER_RECORD_COLUMNS, _from(table, ["s.player_id = %s", extra] + clauses, joins), [], [player_id, extra_param] + params, page, page_size,
-                  url=f"coalesce(lm.page_url, {MATCH_URL.format(col='s.match_id')})")
+                  url=_ROW_URL)
 
 
 def _slice_clauses(v: Validated, r: Resolved, by_player: bool) -> tuple[list[str], list[Any]]:

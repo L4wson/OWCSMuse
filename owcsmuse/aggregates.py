@@ -15,6 +15,7 @@ log = get_logger("owcsmuse.aggregates")
 # Refresh order matters only in that entity_names is independent; the rest read
 # the fact views directly. Kept explicit so the runbook and the code agree.
 MATERIALIZED_VIEWS: tuple[str, ...] = (
+    "fact_lan_player_maps",     # 061: before every aggregate over fact_player_maps, which reads it
     "agg_player_stats",
     "agg_player_season",
     "agg_player_stat_long",
@@ -63,13 +64,14 @@ def stat_coverage_summary(conn: psycopg.Connection, stat: str, season: Optional[
     under fact_player_maps. The function reads the view, which looks up both teams' identity for every row, and keeps
     every column of it, to count one stat: 1.9 s of every player leaderboard, against 0.05 s here.
     """
-    clauses, params, words = [], [], []
+    clauses, lan, params, words = [], [], [], []
     for word, column, value in (("season", "c.season", season), ("championship", "m.championship_id", championship_id),
                                 ("player", "mp.player_id", player_id), ("team", "mp.team_id", team_id),
                                 ("map", "r.map_name", map_name), ("mode", "r.game_mode", game_mode),
                                 ("region", "c.scope_region", region)):
         if value is not None:
             clauses.append(f"AND {column} = %s")
+            lan.append(f"AND o.{'region' if word == 'region' else column.split('.')[1]} = %s")
             params.append(value)
             words.append(f"{word} {value}")
     with conn.cursor() as cur:
@@ -84,7 +86,10 @@ def stat_coverage_summary(conn: psycopg.Connection, stat: str, season: Optional[
                      WHERE m.ingest_state = 'complete' AND c.include
                        AND NOT EXISTS (SELECT 1 FROM phantom_maps p
                                         WHERE p.match_id = mp.match_id AND p.round_number = mp.round_number)
-                       {' '.join(clauses)}),
+                       {' '.join(clauses)}
+                    UNION ALL       -- the LAN maps whose stats are from LAN pages (061)
+                    SELECT o.season, o.started_at, stat_num(o.stats ->> %s) IS NOT NULL
+                      FROM fact_lan_player_maps o WHERE true {' '.join(lan)}),
                  seasons AS (SELECT season, bool_or(has) AS has FROM scope WHERE season IS NOT NULL GROUP BY season)
                 SELECT %s::text AS stat_key, stat_kind(%s) AS stat_kind,
                        count(*) AS maps_total, count(*) FILTER (WHERE has) AS maps_with_stat,
@@ -95,7 +100,7 @@ def stat_coverage_summary(conn: psycopg.Connection, stat: str, season: Optional[
                        min(at) FILTER (WHERE has) AS first_at, max(at) FILTER (WHERE has) AS last_at,
                        %s::text AS slice
                   FROM scope""",
-            [stat, *params, stat, stat, ", ".join(words)],
+            [stat, *params, stat, *params, stat, stat, ", ".join(words)],
         )
         row = cur.fetchone()
     conn.commit()

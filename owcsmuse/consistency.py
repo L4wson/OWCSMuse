@@ -100,15 +100,36 @@ def _result(name: str, discrepancies: list[dict[str, Any]], summary_ok: str, sum
 
 # --------------------------------------------------------------- 1. fact views
 
+# 061: the player rows LAN pages give a Liquipedia-only series, counted from the sources: a linked player, on a map both
+# record under one name, of a match paired with that series
+_LAN_ROWS = """
+    SELECT s.match_id, pm.round_number, a.entity_id AS player_id,
+           CASE WHEN (pm.side = 1) <> om.lp_flip THEN s.side1_team_id ELSE s.side2_team_id END AS team_id,
+           count(*) OVER (PARTITION BY pm.match_id, pm.round_number, pm.side) = 5 AS side_complete
+      FROM lan_player_maps pm
+      JOIN lan_matches om ON om.match_id = pm.match_id
+      JOIN lan_maps m ON m.match_id = pm.match_id AND m.round_number = pm.round_number
+      JOIN series s ON s.lp_objectname = om.lp_objectname AND s.sources = ARRAY['liquipedia'::text]
+      JOIN liquipedia_rounds lr ON lr.lp_objectname = om.lp_objectname AND lr.round_number = pm.round_number
+                               AND fold_name(lr.map_name) = fold_name(m.map_name)
+      JOIN lan_player_links l ON l.player_id = pm.player_id
+      JOIN entity_anchors a ON a.anchor_kind = 'player_page' AND a.anchor = l.page"""
+_LINEUP_STANDS_IN = """NOT EXISTS (SELECT 1 FROM match_players mp
+                                    WHERE mp.match_id = t.match_id AND mp.round_number = t.round_number)
+                   AND NOT EXISTS (SELECT 1 FROM lan o
+                                    WHERE o.match_id = t.match_id AND o.round_number = t.round_number AND o.team_id = t.team_id
+                                      AND (o.side_complete OR o.player_id = l.player_id))"""
+
 # Each fact view with the count its source tables say it must have. The
 # expressions mirror the view's own WHERE clause; if the two drift, that drift
 # is the bug being looked for.
 _FACT_EXPECTATIONS: tuple[tuple[str, str, str], ...] = (
     ("fact_player_maps", "one row per player per map played",
-     """SELECT count(*) FROM match_players mp
-          JOIN matches m ON m.match_id = mp.match_id
-          JOIN championships c ON c.championship_id = m.championship_id
-         WHERE m.ingest_state = 'complete' AND c.include"""),
+     f"""WITH lan AS ({_LAN_ROWS})
+        SELECT (SELECT count(*) FROM match_players mp
+                  JOIN matches m ON m.match_id = mp.match_id
+                  JOIN championships c ON c.championship_id = m.championship_id
+                 WHERE m.ingest_state = 'complete' AND c.include) + (SELECT count(*) FROM lan)"""),
     ("fact_team_maps", "two rows per map, one per side (FACEIT rounds, and a Liquipedia-only series' games)",
      """SELECT (SELECT coalesce(sum((r.team1_team_id IS NOT NULL)::int + (r.team2_team_id IS NOT NULL)::int), 0)
                   FROM match_rounds r
@@ -121,22 +142,21 @@ _FACT_EXPECTATIONS: tuple[tuple[str, str, str], ...] = (
     ("fact_team_matches", "two rows per series, one per side",
      """SELECT coalesce(sum((side1_team_id IS NOT NULL)::int + (side2_team_id IS NOT NULL)::int), 0) FROM series"""),
     # 045: one row per player per played map - his own row where a player row exists, else one per declared line-up
-    # player of that map's side (series_lineups); counted here from the sources, not from the view's own branches
+    # player of that map's side (series_lineups) whom no LAN row accounts for (061); counted here from the sources, not from the view's own branches
     ("fact_player_map_results", "one row per player per played map",
-     """SELECT (SELECT count(*) FROM fact_player_maps)
+     f"""WITH lan AS ({_LAN_ROWS})
+        SELECT (SELECT count(*) FROM fact_player_maps)
              + (SELECT count(*) FROM fact_team_maps t JOIN series_lineups l ON l.match_id = t.match_id AND l.team_id = t.team_id
-                 WHERE NOT EXISTS (SELECT 1 FROM match_players mp
-                                    WHERE mp.match_id = t.match_id AND mp.round_number = t.round_number))"""),
+                 WHERE {_LINEUP_STANDS_IN})"""),
     ("fact_player_versus", "one row per player per map per opposing player",
      # from the sources, not from fact_player_map_results: that is materialized too, and a stale one agreed with a stale
      # pairing of itself, so a deleted player row went unflagged here
-     """WITH rows AS (
+     f"""WITH lan AS ({_LAN_ROWS}), rows AS (
             SELECT match_id, round_number, team_id FROM fact_player_maps
             UNION ALL
             SELECT t.match_id, t.round_number, t.team_id
               FROM fact_team_maps t JOIN series_lineups l ON l.match_id = t.match_id AND l.team_id = t.team_id
-             WHERE NOT EXISTS (SELECT 1 FROM match_players mp
-                                WHERE mp.match_id = t.match_id AND mp.round_number = t.round_number)
+             WHERE {_LINEUP_STANDS_IN}
         ), per AS (
             SELECT match_id, round_number, team_id, count(*) AS n FROM rows GROUP BY match_id, round_number, team_id
         ), tot AS (
@@ -708,7 +728,7 @@ def check_name_variants(conn: psycopg.Connection) -> CheckResult:
     """
     discrepancies: list[dict[str, Any]] = []
     counts: dict[str, Any] = {}
-    for source in ("match_rounds", "liquipedia_rounds", "fact_team_maps", "fact_player_maps"):
+    for source in ("match_rounds", "liquipedia_rounds", "fact_team_maps", "fact_player_maps", "lan_maps"):
         for col in ("map_name", "game_mode"):
             rows = _rows(conn, f"SELECT {col} AS v, count(*) AS n FROM {source} WHERE {col} IS NOT NULL GROUP BY 1")
             by_fold: dict[str, list] = {}
@@ -777,6 +797,54 @@ def check_hero_bans(conn: psycopg.Connection) -> CheckResult:
     return _result("hero_bans", discrepancies,
                    "every ban is one known hero in one spelling, banned once per team per map, when it was available",
                    f"{len(discrepancies)} hero-ban problem(s)", counts)
+
+
+# ------------------------------------------------------------ LAN stats
+
+def check_lan_player_stats(conn: psycopg.Connection) -> CheckResult:
+    """The LAN player stats (060, 061) are whole, and stand on the person and the map they say.
+
+    A LAN row reaches answers through three reviewed or derived links: match to series, player to page, map to map.
+    A wrong one would put a stat line on somebody else, so each is tested against Liquipedia: a linked player is on their
+    side's line-up there, and a map with stats has the same name there. A map has five lines a side or none, and a series
+    whose teams are both linked is paired.
+    """
+    discrepancies = _found(conn, "not_five_lines_a_side", """
+        SELECT match_id, round_number, count(*) FILTER (WHERE side = 1) AS side1, count(*) FILTER (WHERE side = 2) AS side2
+          FROM lan_player_maps GROUP BY 1, 2
+        HAVING count(*) FILTER (WHERE side = 1) <> 5 OR count(*) FILTER (WHERE side = 2) <> 5 ORDER BY 1, 2""")
+    discrepancies += _found(conn, "linked_player_not_on_the_line_up", """
+        SELECT DISTINCT p.alias, l.page, om.slug
+          FROM lan_player_maps pm JOIN lan_matches om USING (match_id)
+          JOIN lan_player_links l USING (player_id) JOIN lan_players p USING (player_id)
+         WHERE om.lp_objectname IS NOT NULL
+           AND EXISTS (SELECT 1 FROM liquipedia_match_players x WHERE x.lp_objectname = om.lp_objectname)
+           AND NOT EXISTS (SELECT 1 FROM liquipedia_match_players x
+                            WHERE x.lp_objectname = om.lp_objectname AND x.page = l.page
+                              AND x.side = CASE WHEN om.lp_flip THEN 3 - pm.side ELSE pm.side END)
+         ORDER BY 1, 3""", fix="check the player in scope/lan_links.json")
+    discrepancies += _found(conn, "map_not_the_same_on_liquipedia", """
+        SELECT om.slug, m.round_number, m.map_name, lr.map_name AS liquipedia
+          FROM lan_maps m JOIN lan_matches om USING (match_id)
+          LEFT JOIN liquipedia_rounds lr ON lr.lp_objectname = om.lp_objectname AND lr.round_number = m.round_number
+         WHERE om.lp_objectname IS NOT NULL AND fold_name(m.map_name) IS DISTINCT FROM fold_name(lr.map_name)
+         ORDER BY 1, 2""", why="its player stats are in no answer")
+    discrepancies += _found(conn, "match_with_stats_not_paired", """
+        SELECT om.slug FROM lan_matches om
+          JOIN lan_team_links a ON a.team_id = om.team1_id JOIN lan_team_links b ON b.team_id = om.team2_id
+         WHERE om.lp_objectname IS NULL AND EXISTS (SELECT 1 FROM lan_player_maps pm WHERE pm.match_id = om.match_id)
+         ORDER BY 1""", why="no Liquipedia series, or more than one, between these teams at that time")
+    counts = _rows(conn, """
+        SELECT (SELECT count(*) FROM lan_matches) AS matches,
+               (SELECT count(*) FROM lan_matches WHERE lp_objectname IS NOT NULL) AS matches_paired,
+               (SELECT count(*) FROM lan_player_maps) AS player_maps,
+               (SELECT count(*) FROM fact_lan_player_maps) AS player_maps_in_answers,
+               (SELECT count(*) FROM lan_players p WHERE NOT EXISTS (
+                    SELECT 1 FROM lan_player_links l WHERE l.player_id = p.player_id)) AS players_not_linked""")[0]
+    return _result("lan_player_stats", discrepancies,
+                   f"{counts['player_maps_in_answers']} of {counts['player_maps']} LAN player maps are in answers, each on "
+                   "a player and a map Liquipedia's record of the series has too",
+                   f"{len(discrepancies)} problem(s) with the LAN player stats", counts)
 
 
 # ------------------------------------------------------------ answer rates
@@ -1089,6 +1157,7 @@ CHECKS: dict[str, Callable[[psycopg.Connection], CheckResult]] = {
     "decisions_loaded": check_decisions_loaded,
     "lp_name_resolution": check_lp_name_resolution,
     "placement_consistency": check_placement_consistency,
+    "lan_player_stats": check_lan_player_stats,
     "answer_rates": check_answer_rates,
     "api_role_grants": check_api_role_grants,
 }

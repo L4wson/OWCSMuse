@@ -1,0 +1,43 @@
+{
+  "note": "Reviewed LAN page -> Muse identities, keyed by the pages' own ids. A team is the Liquipedia team name it plays under (a key of scope/liquipedia_team_map.json), a player a Liquipedia player page (a key of scope/player_identity_decisions.json), so both reach the identity decided there. Only what is in this file is ever loaded; `python -m owcsmuse lan links propose` writes the open proposals to scope/lan_links_report.md.",
+  "teams": {
+    "345": {
+      "name": "AG.AL International",
+      "liquipedia_name": "all gamers global",
+      "note": "owner, 2026-12-30: AG.AL is All Gamers (Liquipedia's Midseason name: All Gamers Global)",
+      "decided_at": "2026-12-30T01:26:06+00:00"
+    }
+  },
+  "players": {
+    "87": {
+      "alias": "Checkmate",
+      "page": "Checkmate",
+      "note": "owner, 2026-12-30: the Falcons Checkmate is the same player; the LAN pages have two records of this player (87, 181)",
+      "decided_at": "2026-12-30T01:26:05+00:00"
+    },
+    "181": {
+      "alias": "Checkmate",
+      "page": "Checkmate",
+      "note": "owner, 2026-12-30: the Checkmate of Geekay, ROC Esports, Fnatic and Al Qadsiah; the LAN pages have two records of this player (87, 181)",
+      "decided_at": "2026-12-30T01:26:05+00:00"
+    },
+    "348": {
+      "alias": "Mewtwo",
+      "page": "Li_Xianyao",
+      "note": "owner, 2026-12-30: Mewtwo is Mew",
+      "decided_at": "2026-12-30T01:26:05+00:00"
+    },
+    "364": {
+      "alias": "SUNZO",
+      "page": "Chen_Cheng",
+      "note": "owner, 2026-12-30: SUNZO is BILIDENG",
+      "decided_at": "2026-12-30T01:26:05+00:00"
+    },
+    "747": {
+      "alias": "WedTube",
+      "page": "Wed",
+      "note": "owner, 2026-12-30: Wed and WedTube are the same person",
+      "decided_at": "2026-12-30T01:59:05+00:00"
+    }
+  }
+}

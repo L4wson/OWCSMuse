@@ -359,7 +359,7 @@ aborted minutes after. Liquipedia records every series, naming the room FACEIT o
 ### Stage 4: LAN and international events (2026-10-09)
 
 The events with no FACEIT competition - EWC 2024, the 2024 and 2025 World Finals, the 2025 Champions Clash and the
-2025 and 2026 Midseason Championships - come from Liquipedia alone. Dreamhack Dallas stays a FACEIT competition with
+2025 and 2026 Midseason Championships, and since 2026-12-30 the 2026 World Finals - come from Liquipedia alone. Dreamhack Dallas stays a FACEIT competition with
 Liquipedia linked onto it.
 
 ```bash
@@ -395,7 +395,8 @@ python -m owcsmuse liquipedia teams decide "<name>" --org <slug> --new-org-name 
   named ("who was the 2025 champion") is the world champion, the World Finals winner (owner, 2026-10-09), and the
   answer says that is how it read the question. Golden G55-G60 and G67-G81 pin each phrasing. A sentence about a named
   event says "at OWCS 2025 World Finals" rather than "in 2025".
-- **No player stats, by declaration.** An `lp:` championship can carry no player stats, loaded or not, so a player-stat
+- **No player stats from Liquipedia.** An `lp:` championship has player stats only where LAN stats are loaded and linked
+  ([lan-stats.md](lan-stats.md): the 2025 World Finals and all three 2026 LANs). For every other one, loaded or not, a player-stat
   question about one refuses `results_only` before the season's stat coverage is consulted, and offers the event's
   standings and its series-wins table. Its map results are Liquipedia's game-by-game results (041) and answer at map
   grain like any other: a team v team map record counts them, and refuses only when no source has a series' maps

@@ -1,0 +1,13 @@
+{
+  "note": "The LAN tournaments the collector may fetch, each with the event it is (its Liquipedia root page, as in scope/liquipedia_events.json). Approved by the owner, 2026-12-29: World Finals 2025 (22 matches with player stats) and the 5 Midseason 2025 matches the pages have filled in (results, maps and bans, no player stats). Approved by the owner, 2026-12-30: Champions Clash 2026 (14 matches), Midseason 2026 (28) and World Finals 2026 (22), all complete with player stats. `left_out` are matches a page lists that are no part of the event: Downtown Detectives v Uptown Sleuths is a showmatch. Not there: OWCS 2025 Champions Clash and every 2024 LAN.",
+  "events": {
+    "owcs-2025-world-finals": {"liquipedia_root": "Overwatch_Champions_Series/2025/World_Finals"},
+    "midseason-championship-owcs-2025": {"liquipedia_root": "Overwatch_Champions_Series/2025/Midseason_Championship"},
+    "champions-clash-owcs-2026": {"liquipedia_root": "Overwatch_Champions_Series/2026/Champions_Clash"},
+    "midseason-championship-owcs-2026": {"liquipedia_root": "Overwatch_Champions_Series/2026/Midseason_Championship"},
+    "world-finals-owcs-2026": {
+      "liquipedia_root": "Overwatch_Champions_Series/2026/World_Finals",
+      "left_out": ["world-finals-owcs-2026-playoffs-dtd-vs-uts"]
+    }
+  }
+}

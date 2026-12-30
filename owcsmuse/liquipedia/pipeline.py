@@ -19,6 +19,7 @@ from psycopg.types.json import Jsonb
 
 from ..resolve import fold
 from ..scope import decided_now, write_decisions
+from . import corrections
 from .matches import Duplicates, LPMatch, dedupe, parse_rows
 from .model import FaceitSide, Resolve, load_faceit_no_result, load_faceit_side
 from .reconcile import DEFAULT_WINDOW, EXACT, Link, Result, Window, reconcile
@@ -144,12 +145,13 @@ def stored_match_rows(conn: psycopg.Connection, field_name: str = "pagename") ->
 def run_reconciliation(conn: psycopg.Connection, *, team_map_path: str = DEFAULT_TEAM_MAP_PATH,
                        decisions_path: str = DEFAULT_LINK_DECISIONS_PATH, map_path: str = DEFAULT_MAP_PATH,
                        window: Window = DEFAULT_WINDOW, use_proposals: bool = True, wiki: str = "overwatch",
-                       events_path: Optional[str] = None) -> Run:
+                       events_path: Optional[str] = None, corrections_path: str = corrections.CORRECTIONS_PATH) -> Run:
     rows, raw_ids = stored_match_rows(conn)
     if not rows:
         raise RuntimeError("no stored Liquipedia match responses: the Stage 1 fetch has not been run "
                            "(`liquipedia run --execute`), and this command never sends a request itself")
     lps, dups = dedupe(m for r in rows for m in parse_rows([r], r["_raw_id"], wiki))
+    lps = corrections.apply(lps, corrections.load_file(corrections_path))
     comps_of_page, page_names = load_map(map_path, events_path)
     cids = sorted({c for cs in comps_of_page.values() for c in cs})
     faceit = load_faceit_side(conn, cids)

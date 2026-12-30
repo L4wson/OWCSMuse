@@ -160,7 +160,8 @@ def _undefeated(wins: Any, losses: Any, draws: Any = 0) -> bool:
 
 
 def _maps_phrase(row: dict[str, Any]) -> str:
-    maps = row.get("maps") or row.get("maps_played") or row.get("maps_with_stat")
+    # a stat's maps are the ones that carry it: a LAN map has no Final Blows, a 2024 map no Damage Mitigated
+    maps = row.get("maps") or row.get("maps_with_stat") or row.get("maps_played")
     matches = row.get("matches")
     if maps and matches:
         return f"{num(maps)} map{'' if maps == 1 else 's'} in {num(matches)} series"

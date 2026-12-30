@@ -1,0 +1,14 @@
+{
+  "note": "What Liquipedia's match records have wrong, decided by the owner. maps: Liquipedia objectname -> round number -> the map played (`map_name`) and what Liquipedia says (`was`). Applied by `python -m owcsmuse liquipedia reconcile` while Liquipedia still says `was`; the raw response is never changed.",
+  "maps": {
+    "136263_cRKblXWJd6_R01-M002": {
+      "4": {
+        "series": "OWCS 2026 Midseason Championship, 2026-08-01: Weibo Gaming 3-1 Spacestation Gaming",
+        "was": "Suravasa",
+        "map_name": "New Junk City",
+        "note": "New Junk City is the correct map (owner, 2026-12-30)",
+        "decided_at": "2026-12-30"
+      }
+    }
+  }
+}

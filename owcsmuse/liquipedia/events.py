@@ -128,6 +128,11 @@ def parse_placement(text: str) -> Optional[tuple[int, int]]:
     return (hi, lo) if 1 <= hi <= lo else None
 
 
+def _placed_at(date: Optional[str]) -> Optional[str]:
+    """The placing's date, or None where Liquipedia gives none: it sends that as year 0, which is no timestamp."""
+    return None if not date or date.startswith("0000") else date[:19]
+
+
 def placement_rows(records: list[dict[str, Any]], roots: dict[str, str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Team placings from /placement records, and what was left out and why. Pure: reads records.
 
@@ -158,7 +163,7 @@ def placement_rows(records: list[dict[str, Any]], roots: dict[str, str]) -> tupl
                      "prizepool_index": r.get("prizepoolindex"), "placement": str(r["placement"]).strip(),
                      "place_high": place[0], "place_low": place[1], "team_name": r["opponentname"].strip(),
                      "team_template": r.get("opponenttemplate") or None, "qualifier": r.get("qualifier") or None,
-                     "placed_at": (r.get("date") or "")[:19] or None})
+                     "placed_at": _placed_at(r.get("date"))})
     ambiguous = {page: sorted(p for p in ps if p is not None) for page, ps in pools.items() if len(ps) > 1}
     kept = [k for k in kept if k["pagename"] not in ambiguous]
     firsts = Counter(k["pagename"] for k in kept if k["place_high"] == 1)
