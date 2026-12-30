@@ -1,15 +1,8 @@
 # LAN links to review
 
-21 teams and 112 players on the loaded LAN pages: 131 decided, 0 proposed strong, 2 need a person. Nothing is applied until it is decided in scope/lan_links.json (`lan links accept` for the strong ones, `lan links decide` for one) and loaded (`lan links load`).
+21 teams and 112 players on the loaded LAN pages: 133 decided, 0 proposed strong, 0 need a person. Nothing is applied until it is decided in scope/lan_links.json (`lan links accept` for the strong ones, `lan links decide` for one) and loaded (`lan links load`).
 
-## Need a person: players (2)
-
-| player | page id | on the LAN page | Liquipedia | Muse identity | evidence |
-|---|---|---|---|---|---|
-| alvicate | 693 | Alvicate, TSM, 4 maps | Alvicate | not decided | the same name on the same side of 2 matches; that page has no decided identity yet (`identity decide`), so linking it shows nothing until it has |
-| Rav | 565 | Team Peps, 12 maps | Rav | not decided | the same name on the same side of 4 matches; that page has no decided identity yet (`identity decide`), so linking it shows nothing until it has |
-
-## Decided (131)
+## Decided (133)
 
 | name | page id | on the LAN page | Liquipedia | Muse identity | evidence |
 |---|---|---|---|---|---|
@@ -89,6 +82,7 @@
 | skewed | 138 | Kim Min-seok, T1, 52 maps | Skewed | skewed (lp:player:Skewed) | accepted strong proposal: the same name on the same side of 15 matches |
 | Viper | 236 | T1, 2 maps | Viper | Viper (lp:player:Viper) | accepted strong proposal: the same name on the same side of 2 matches |
 | ZEST | 84 | Kim Hyun-woo, T1, 50 maps | ZEST | ZEST (lp:player:ZEST) | accepted strong proposal: the same name on the same side of 15 matches |
+| alvicate | 693 | Alvicate, TSM, 4 maps | Alvicate | Alvicate (56e591fb-01ef-4cbc-8653-7d1cc6de9c67) | owner, 2026-12-30: Alvicate is FACEIT 56e591fb |
 | crispy | 48 | Lewis Beer, TSM, 4 maps | Crispy | crispy (9da88fbd-ebcb-4f7b-88ce-a79d6d55386d) | accepted strong proposal: the same name on the same side of 2 matches |
 | GoldenPants | 544 | Harry Cawthra, TSM, 4 maps | GoldenPants | GoldenPants (0c88427e-d146-4fea-a383-431ddd8ee3e2) | accepted strong proposal: the same name on the same side of 2 matches |
 | Khenail | 49 | Christian Ríos, TSM, 4 maps | Khenail | Khenail (9d58d137-dd65-43c8-9f84-1ae3d063a11d) | accepted strong proposal: the same name on the same side of 2 matches |
@@ -113,6 +107,7 @@
 | Dip | 19 | Florian Lefèvre, Team Peps, 5 maps | Dip | Dip (05e09403-6d01-4ea5-bd1e-3e9dabf8957b) | accepted strong proposal: the same name on the same side of 2 matches |
 | FDGod | 17 | Brice Monsçavoir, Team Peps, 17 maps | FDGod | FDGod (1ab8c25f-15f0-4707-acc9-4718c88157da) | accepted strong proposal: the same name on the same side of 6 matches |
 | KroxZ | 365 | Loïc Ricci, Team Peps, 4 maps | KroxZ | KroxZ (06481b72-092d-43c3-a686-13c92f03616f) | accepted strong proposal: the same name on the same side of 2 matches |
+| Rav | 565 | Team Peps, 12 maps | Rav | Rav (6e2b678b-5b3c-4d77-8385-a9c9e3d0e140) | owner, 2026-12-30: Rav is FACEIT 6e2b678b (RavOW) |
 | Willys07 | 20 | William Ersson, Team Peps, 13 maps | Willys07 | Willys07 (39cada54-4c21-4421-8bc5-baca66c525dc) | accepted strong proposal: the same name on the same side of 6 matches |
 | Xeriongdh | 18 | Benjamin Nambruide, Team Peps, 17 maps | Xeriongdh | Xeriongdh (e01e90ce-eb0a-4a94-a797-9a1e8d5539ed) | accepted strong proposal: the same name on the same side of 6 matches |
 | xzodyal | 209 | Daniel Castro, Team Peps, 12 maps | Xzodyal | xzodyal (9609be75-e561-493f-b1f1-000c4517555a) | accepted strong proposal: the same name on the same side of 4 matches |

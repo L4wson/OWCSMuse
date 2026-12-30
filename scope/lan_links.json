@@ -759,11 +759,23 @@
       "note": "accepted strong proposal: the same name on the same side of 2 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "565": {
+      "alias": "Rav",
+      "page": "Rav",
+      "note": "owner, 2026-12-30: Rav is FACEIT 6e2b678b (RavOW)",
+      "decided_at": "2026-12-30T02:24:36+00:00"
+    },
     "639": {
       "alias": "LiGe",
       "page": "Jia_Chengjie",
       "note": "accepted strong proposal: the same name on the same side of 4 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "693": {
+      "alias": "alvicate",
+      "page": "Alvicate",
+      "note": "owner, 2026-12-30: Alvicate is FACEIT 56e591fb",
+      "decided_at": "2026-12-30T02:24:36+00:00"
     },
     "747": {
       "alias": "WedTube",
