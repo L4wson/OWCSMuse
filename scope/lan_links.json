@@ -1,6 +1,126 @@
 {
   "note": "Reviewed LAN page -> Muse identities, keyed by the pages' own ids. A team is the Liquipedia team name it plays under (a key of scope/liquipedia_team_map.json), a player a Liquipedia player page (a key of scope/player_identity_decisions.json), so both reach the identity decided there. Only what is in this file is ever loaded; `python -m owcsmuse lan links propose` writes the open proposals to scope/lan_links_report.md.",
   "teams": {
+    "19": {
+      "name": "Team Peps",
+      "liquipedia_name": "team peps",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "20": {
+      "name": "Twisted Minds",
+      "liquipedia_name": "twisted minds",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "21": {
+      "name": "Virtus.Pro",
+      "liquipedia_name": "virtus pro",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "22": {
+      "name": "Geekay Esports",
+      "liquipedia_name": "geekay esports",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "23": {
+      "name": "Al Qadsiah",
+      "liquipedia_name": "al qadsiah",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "25": {
+      "name": "Team Liquid",
+      "liquipedia_name": "team liquid",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "26": {
+      "name": "Spacestation Gaming",
+      "liquipedia_name": "spacestation gaming",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "27": {
+      "name": "Dallas Fuel",
+      "liquipedia_name": "dallas fuel",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "31": {
+      "name": "T1",
+      "liquipedia_name": "t1",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "32": {
+      "name": "Team Falcons",
+      "liquipedia_name": "team falcons",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "33": {
+      "name": "Crazy Raccoon",
+      "liquipedia_name": "crazy raccoon",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "34": {
+      "name": "Zeta Division",
+      "liquipedia_name": "zeta division",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "43": {
+      "name": "VARREL",
+      "liquipedia_name": "varrel",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "161": {
+      "name": "Weibo Gaming",
+      "liquipedia_name": "weibo gaming",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "162": {
+      "name": "Team CC",
+      "liquipedia_name": "team cc chinese orgless team",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "170": {
+      "name": "All Gamers",
+      "liquipedia_name": "all gamers",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "172": {
+      "name": "JD Gaming",
+      "liquipedia_name": "jd gaming",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "195": {
+      "name": "Team Secret",
+      "liquipedia_name": "team secret",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "215": {
+      "name": "9z Team",
+      "liquipedia_name": "9z team",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "343": {
+      "name": "TSM",
+      "liquipedia_name": "tsm",
+      "note": "accepted strong proposal: the same name plays this event on Liquipedia",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
     "345": {
       "name": "AG.AL International",
       "liquipedia_name": "all gamers global",
@@ -9,11 +129,443 @@
     }
   },
   "players": {
+    "17": {
+      "alias": "FDGod",
+      "page": "FDGod",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "18": {
+      "alias": "Xeriongdh",
+      "page": "Xeriongdh",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "19": {
+      "alias": "Dip",
+      "page": "Dip",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "20": {
+      "alias": "Willys07",
+      "page": "Willys07",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "21": {
+      "alias": "Zorrow",
+      "page": "Zorrow",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "22": {
+      "alias": "Quartz",
+      "page": "Quartz",
+      "note": "accepted strong proposal: the same name on the same side of 18 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "23": {
+      "alias": "Youbi",
+      "page": "Youbi",
+      "note": "accepted strong proposal: the same name on the same side of 11 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "24": {
+      "alias": "FunnyAstro",
+      "page": "FunnyAstro",
+      "note": "accepted strong proposal: the same name on the same side of 18 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "25": {
+      "alias": "TVNT",
+      "page": "TVNT",
+      "note": "accepted strong proposal: the same name on the same side of 18 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "27": {
+      "alias": "Simple",
+      "page": "Simple",
+      "note": "accepted strong proposal: the same name on the same side of 18 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "28": {
+      "alias": "JaeWoo",
+      "page": "JaeWoo",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "29": {
+      "alias": "FiXa",
+      "page": "FiXa",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "30": {
+      "alias": "Eisgnom",
+      "page": "Eisgnom",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "31": {
+      "alias": "kevster",
+      "page": "Kevster",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "32": {
+      "alias": "Landon",
+      "page": "Landon",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "33": {
+      "alias": "Seicoe",
+      "page": "Seicoe",
+      "note": "accepted strong proposal: the same name on the same side of 8 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "34": {
+      "alias": "AlphaYi",
+      "page": "AlphaYi",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "35": {
+      "alias": "FiNN",
+      "page": "FiNN",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "37": {
+      "alias": "LBBD7",
+      "page": "LBBD7",
+      "note": "accepted strong proposal: the same name on the same side of 9 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "38": {
+      "alias": "ZIYAD",
+      "page": "ZIYAD",
+      "note": "accepted strong proposal: the same name on the same side of 9 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "40": {
+      "alias": "Galaa",
+      "page": "Galaa",
+      "note": "accepted strong proposal: the same name on the same side of 3 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "45": {
+      "alias": "WMaimone",
+      "page": "WMaimone",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "48": {
+      "alias": "crispy",
+      "page": "Crispy",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "49": {
+      "alias": "Khenail",
+      "page": "Khenail",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "51": {
+      "alias": "Kronik",
+      "page": "Kronik",
+      "note": "accepted strong proposal: the same name on the same side of 16 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "52": {
+      "alias": "SeonJun",
+      "page": "SeonJun",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "53": {
+      "alias": "Kellan",
+      "page": "Kellan",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "54": {
+      "alias": "Cjay",
+      "page": "Cjay",
+      "note": "accepted strong proposal: the same name on the same side of 16 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "55": {
+      "alias": "Lukemino",
+      "page": "Lukemino",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "60": {
+      "alias": "Lep",
+      "page": "Lep",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "61": {
+      "alias": "Sugarfree",
+      "page": "Sugarfree",
+      "note": "accepted strong proposal: the same name on the same side of 13 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "62": {
+      "alias": "Lethal",
+      "page": "Lethal",
+      "note": "accepted strong proposal: the same name on the same side of 11 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "63": {
+      "alias": "Hawk",
+      "page": "Hawk",
+      "note": "accepted strong proposal: the same name on the same side of 13 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "64": {
+      "alias": "Admiral",
+      "page": "Admiral",
+      "note": "accepted strong proposal: the same name on the same side of 11 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "65": {
+      "alias": "UltraViolet",
+      "page": "UltraViolet",
+      "note": "accepted strong proposal: the same name on the same side of 13 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "66": {
+      "alias": "TR33",
+      "page": "TR33",
+      "note": "accepted strong proposal: the same name on the same side of 10 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "67": {
+      "alias": "zeruhh",
+      "page": "Zeruhh",
+      "note": "accepted strong proposal: the same name on the same side of 10 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "68": {
+      "alias": "Infekted",
+      "page": "Infekted",
+      "note": "accepted strong proposal: the same name on the same side of 3 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "70": {
+      "alias": "Vega",
+      "page": "Vega",
+      "note": "accepted strong proposal: the same name on the same side of 5 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "83": {
+      "alias": "Proud",
+      "page": "Proud",
+      "note": "accepted strong proposal: the same name on the same side of 15 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "84": {
+      "alias": "ZEST",
+      "page": "ZEST",
+      "note": "accepted strong proposal: the same name on the same side of 15 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "86": {
+      "alias": "Bliss",
+      "page": "Bliss",
+      "note": "accepted strong proposal: the same name on the same side of 10 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
     "87": {
       "alias": "Checkmate",
       "page": "Checkmate",
       "note": "owner, 2026-12-30: the Falcons Checkmate is the same player; the LAN pages have two records of this player (87, 181)",
       "decided_at": "2026-12-30T01:26:05+00:00"
+    },
+    "88": {
+      "alias": "MER1T",
+      "page": "MER1T",
+      "note": "accepted strong proposal: the same name on the same side of 8 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "89": {
+      "alias": "Hanbin",
+      "page": "Hanbin",
+      "note": "accepted strong proposal: the same name on the same side of 5 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "90": {
+      "alias": "SOMEONE",
+      "page": "Someone",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "91": {
+      "alias": "ChiYo",
+      "page": "ChiYo",
+      "note": "accepted strong proposal: the same name on the same side of 8 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "92": {
+      "alias": "Fielder",
+      "page": "Fielder",
+      "note": "accepted strong proposal: the same name on the same side of 8 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "93": {
+      "alias": "LIP",
+      "page": "LIP",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "94": {
+      "alias": "HeeSang",
+      "page": "HeeSang",
+      "note": "accepted strong proposal: the same name on the same side of 17 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "95": {
+      "alias": "Stalk3r",
+      "page": "Stalk3r",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "96": {
+      "alias": "MAX",
+      "page": "MAX",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "97": {
+      "alias": "JunBin",
+      "page": "JunBin",
+      "note": "accepted strong proposal: the same name on the same side of 17 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "98": {
+      "alias": "CH0R0NG",
+      "page": "CH0R0NG",
+      "note": "accepted strong proposal: the same name on the same side of 17 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "99": {
+      "alias": "vigilante",
+      "page": "Vigilante",
+      "note": "accepted strong proposal: the same name on the same side of 17 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "100": {
+      "alias": "Proper",
+      "page": "Proper",
+      "note": "accepted strong proposal: the same name on the same side of 21 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "101": {
+      "alias": "KNIFE",
+      "page": "KNIFE",
+      "note": "accepted strong proposal: the same name on the same side of 16 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "102": {
+      "alias": "Mealgaru",
+      "page": "Mealgaru",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "103": {
+      "alias": "Bernar",
+      "page": "Bernar",
+      "note": "accepted strong proposal: the same name on the same side of 16 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "104": {
+      "alias": "shu",
+      "page": "Shu",
+      "note": "accepted strong proposal: the same name on the same side of 21 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "105": {
+      "alias": "Viol2t",
+      "page": "Viol2t",
+      "note": "accepted strong proposal: the same name on the same side of 16 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "111": {
+      "alias": "SP1NT",
+      "page": "SP1NT",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "114": {
+      "alias": "Attack",
+      "page": "Attack",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "122": {
+      "alias": "KIVIS",
+      "page": "KIVIS",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "138": {
+      "alias": "skewed",
+      "page": "Skewed",
+      "note": "accepted strong proposal: the same name on the same side of 15 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "139": {
+      "alias": "Jasm1ne",
+      "page": "Jasm1ne",
+      "note": "accepted strong proposal: the same name on the same side of 5 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "147": {
+      "alias": "Nico",
+      "page": "Nico",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "149": {
+      "alias": "TOPDRAGON",
+      "page": "TOPDRAGON",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "150": {
+      "alias": "KSG",
+      "page": "KSG",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "151": {
+      "alias": "Qloud",
+      "page": "Qloud",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "152": {
+      "alias": "Sley",
+      "page": "Sley",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "166": {
+      "alias": "sgy",
+      "page": "Sgy",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "169": {
+      "alias": "kame",
+      "page": "Kame",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
     },
     "181": {
       "alias": "Checkmate",
@@ -21,11 +573,125 @@
       "note": "owner, 2026-12-30: the Checkmate of Geekay, ROC Esports, Fnatic and Al Qadsiah; the LAN pages have two records of this player (87, 181)",
       "decided_at": "2026-12-30T01:26:05+00:00"
     },
+    "184": {
+      "alias": "kellex",
+      "page": "Kellex",
+      "note": "accepted strong proposal: the same name on the same side of 9 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "209": {
+      "alias": "xzodyal",
+      "page": "Xzodyal",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "220": {
+      "alias": "cuFFa",
+      "page": "CuFFa",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "227": {
+      "alias": "Rupal",
+      "page": "Rupal",
+      "note": "accepted strong proposal: the same name on the same side of 3 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "236": {
+      "alias": "Viper",
+      "page": "Viper",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "238": {
+      "alias": "D0NGHAK",
+      "page": "DONGHAK",
+      "note": "accepted strong proposal: the same name on the same side of 14 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "246": {
+      "alias": "LeeSooMin",
+      "page": "LeeSooMin",
+      "note": "accepted strong proposal: the same name on the same side of 11 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "247": {
+      "alias": "MAKA",
+      "page": "MAKA",
+      "note": "accepted strong proposal: the same name on the same side of 11 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "252": {
+      "alias": "Mag",
+      "page": "Mag",
+      "note": "accepted strong proposal: the same name on the same side of 3 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "297": {
+      "alias": "Lightt",
+      "page": "Lightt",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "301": {
+      "alias": "Hyvision",
+      "page": "HyVision",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "304": {
+      "alias": "Clear",
+      "page": "CLEAR",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "306": {
+      "alias": "PaLee",
+      "page": "PaLee",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "336": {
+      "alias": "Leave",
+      "page": "Huang_Xin",
+      "note": "accepted strong proposal: the same name on the same side of 15 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "337": {
+      "alias": "shy",
+      "page": "Zheng_Yangjie",
+      "note": "accepted strong proposal: the same name on the same side of 15 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "346": {
+      "alias": "guxue",
+      "page": "Xu_Qiulin",
+      "note": "accepted strong proposal: the same name on the same side of 12 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
     "348": {
       "alias": "Mewtwo",
       "page": "Li_Xianyao",
       "note": "owner, 2026-12-30: Mewtwo is Mew",
       "decided_at": "2026-12-30T01:26:05+00:00"
+    },
+    "352": {
+      "alias": "Mmonk",
+      "page": "Zhou_Xiang",
+      "note": "accepted strong proposal: the same name on the same side of 7 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "360": {
+      "alias": "Kaneki",
+      "page": "Liu_Nian",
+      "note": "accepted strong proposal: the same name on the same side of 5 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "361": {
+      "alias": "Pineapple",
+      "page": "Li_Zhuo",
+      "note": "accepted strong proposal: the same name on the same side of 5 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
     },
     "364": {
       "alias": "SUNZO",
@@ -33,11 +699,95 @@
       "note": "owner, 2026-12-30: SUNZO is BILIDENG",
       "decided_at": "2026-12-30T01:26:05+00:00"
     },
+    "365": {
+      "alias": "KroxZ",
+      "page": "KroxZ",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "367": {
+      "alias": "Farway2025",
+      "page": "Cao_Jiale",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "370": {
+      "alias": "Belosrea",
+      "page": "Belosrea",
+      "note": "accepted strong proposal: the same name on the same side of 3 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "372": {
+      "alias": "Lengsa",
+      "page": "Chen_Jingyi",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "384": {
+      "alias": "Insane",
+      "page": "Song_Chunhui",
+      "note": "accepted strong proposal: the same name on the same side of 1 match",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "387": {
+      "alias": "Recall",
+      "page": "Zhang_Jingkun",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "394": {
+      "alias": "alphari",
+      "page": "Hua_Yankai",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "468": {
+      "alias": "Roxy",
+      "page": "Roxy",
+      "note": "accepted strong proposal: the same name on the same side of 1 match",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "518": {
+      "alias": "HaoYoQian",
+      "page": "Wu_Gengtuo",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "544": {
+      "alias": "GoldenPants",
+      "page": "GoldenPants",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "639": {
+      "alias": "LiGe",
+      "page": "Jia_Chengjie",
+      "note": "accepted strong proposal: the same name on the same side of 4 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
     "747": {
       "alias": "WedTube",
       "page": "Wed",
       "note": "owner, 2026-12-30: Wed and WedTube are the same person",
       "decided_at": "2026-12-30T01:59:05+00:00"
+    },
+    "795": {
+      "alias": "LCS",
+      "page": "LCŠ",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "894": {
+      "alias": "Ezhan",
+      "page": "Ezhan",
+      "note": "accepted strong proposal: the same name on the same side of 6 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "1054": {
+      "alias": "Hydron",
+      "page": "Hydron",
+      "note": "accepted strong proposal: the same name on the same side of 2 matches",
+      "decided_at": "2026-12-30T02:22:14+00:00"
     }
   }
 }

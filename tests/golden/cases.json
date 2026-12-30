@@ -2259,9 +2259,9 @@
     "rows": [
      {
       "hero": "D.Va",
-      "bans": 15,
+      "bans": 16,
       "maps": 82,
-      "ban_pct": "18.3"
+      "ban_pct": "19.5"
      },
      {
       "hero": "Wuyang",
@@ -2270,10 +2270,10 @@
       "ban_pct": "19.4"
      },
      {
-      "hero": "Zarya",
-      "bans": 13,
+      "hero": "L\u00facio",
+      "bans": 12,
       "maps": 82,
-      "ban_pct": "15.9"
+      "ban_pct": "14.6"
      }
     ],
     "sentence_contains": [
@@ -2285,7 +2285,7 @@
      "https://liquipedia.net/overwatch/Overwatch_Champions_Series/2025/Midseason_Championship"
     ]
    },
-   "derivation": "Liquipedia's 2025 bans in the captured records (82 maps, one ban per team): D.Va 15 of 82; Wuyang 14 of 72; Zarya 13 of 82. Wuyang counts over its 72 maps only: available from 2025-09-06 in scope/heroes.json.",
+   "derivation": "Liquipedia's 2025 bans in the captured records (82 maps, one ban per team): D.Va 16 of 82; Wuyang 14 of 72; L\u00facio 12 of 82. Wuyang counts over its 72 maps only: available from 2025-09-06 in scope/heroes.json.",
    "status": "confirmed"
   },
   {
@@ -2424,7 +2424,7 @@
      "Weibo Gaming banned D.Va the most"
     ]
    },
-   "derivation": "Each team's own bans of D.Va over its ban maps: Weibo Gaming 4 of 11; Crazy Raccoon 3 of 25; Team Liquid 2 of 9. 'd.va' is matched through the hero list.",
+   "derivation": "Each team's own bans of D.Va over its ban maps: Weibo Gaming 4 of 11; Team Liquid 3 of 9; Crazy Raccoon 3 of 25. 'd.va' is matched through the hero list.",
    "status": "confirmed"
   },
   {

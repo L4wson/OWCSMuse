@@ -225,9 +225,15 @@ def test_coverage_counts_lan_maps_and_the_two_ways_of_reading_it_agree(lan):
 def test_the_crosscheck_lists_what_differs_and_changes_nothing(lan):
     result = crosscheck.crosscheck(lan["conn"], {i: d["liquipedia_name"] for i, d in lan["decisions"].teams.items()})
     assert result["compared"] == {"matches": 2, "maps": 9, "bans": 9}
+    # Team Liquid's ban on map 4 against Team Falcons, corrected to D.Va by the owner, is one both sources now have
+    assert result["mismatches"] == [] and len(result["not_on_both"]) == 1
+    lan["conn"].execute("""UPDATE liquipedia_bans SET hero = 'Zarya' WHERE hero = 'D.Va' AND round_number = 4 AND side = 1
+                           AND lp_objectname = '134360_cYFFZR4qio_R02-M004'""")
+    result = crosscheck.crosscheck(lan["conn"], {i: d["liquipedia_name"] for i, d in lan["decisions"].teams.items()})
+    lan["conn"].rollback()
     [m] = result["mismatches"]
     assert (m["kind"], m["lan"], m["liquipedia"]) == ("bans", ("D.Va", "Kiriko"), ("Zarya", "Kiriko"))
-    assert "map 4" in m["where"] and len(result["not_on_both"]) == 1
+    assert "map 4" in m["where"]
     assert "D.Va / Kiriko, Liquipedia Zarya / Kiriko" in crosscheck.render(result)
 
 

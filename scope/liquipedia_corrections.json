@@ -1,5 +1,5 @@
 {
-  "note": "What Liquipedia's match records have wrong, decided by the owner. maps: Liquipedia objectname -> round number -> the map played (`map_name`) and what Liquipedia says (`was`). Applied by `python -m owcsmuse liquipedia reconcile` while Liquipedia still says `was`; the raw response is never changed.",
+  "note": "What Liquipedia's match records have wrong, decided by the owner. maps: Liquipedia objectname -> round number -> the map played (`map_name`) and what Liquipedia says (`was`). bans: the same keys -> the hero (`hero`) the team on `side` banned and what Liquipedia says (`was`). Applied by `python -m owcsmuse liquipedia reconcile` while Liquipedia still says `was`; the raw response is never changed.",
   "maps": {
     "136263_cRKblXWJd6_R01-M002": {
       "4": {
@@ -7,6 +7,18 @@
         "was": "Suravasa",
         "map_name": "New Junk City",
         "note": "New Junk City is the correct map (owner, 2026-12-30)",
+        "decided_at": "2026-12-30"
+      }
+    }
+  },
+  "bans": {
+    "134360_cYFFZR4qio_R02-M004": {
+      "4": {
+        "series": "OWCS 2025 World Finals, 2025-11-27: Team Liquid 1-3 Team Falcons, map 4 (New Queen Street), Team Liquid's ban",
+        "side": 1,
+        "was": "Zarya",
+        "hero": "D.Va",
+        "note": "owner, 2026-12-30: use Liquipedia's bans except for this match; the LAN page says D.Va, and Liquipedia has Team Liquid banning Zarya on map 2 of this series already",
         "decided_at": "2026-12-30"
       }
     }

@@ -240,13 +240,17 @@ def check(conn: psycopg.Connection, scope_dir: Path = SCOPE) -> tuple[list[dict[
                      for cid, r in _lp_champs(conn).items()}
     d.compare("liquipedia_events.json", decided_events, loaded_events, 0)
 
-    # ---- corrected Liquipedia maps -> liquipedia_rounds (`liquipedia reconcile`); a series not held here does not apply
+    # ---- corrected Liquipedia maps and bans -> liquipedia_rounds, liquipedia_bans (`liquipedia reconcile`); a series not held here does not apply
     from .liquipedia.corrections import load_file as load_corrections
     fixes = load_corrections(scope_dir / "liquipedia_corrections.json")
-    held = {(r["lp_objectname"], r["round_number"]): r["map_name"] for r in _rows(
+    held = {("map", r["lp_objectname"], r["round_number"]): r["map_name"] for r in _rows(
         conn, "SELECT lp_objectname, round_number, map_name FROM liquipedia_rounds")} if fixes else {}
-    d.compare("liquipedia_corrections.json", {k: c["map_name"] for k, c in fixes.items() if k in held},
-              {k: held[k] for k in fixes if k in held}, sum(k not in held for k in fixes))
+    held |= {("ban", r["lp_objectname"], r["round_number"], r["side"]): r["hero"] for r in _rows(
+        conn, "SELECT lp_objectname, round_number, side, hero FROM liquipedia_bans")} if fixes else {}
+    wanted = {("map", *k): c["map"]["map_name"] for k, c in fixes.items() if "map" in c}
+    wanted |= {("ban", *k, c["ban"]["side"]): c["ban"]["hero"] for k, c in fixes.items() if "ban" in c}
+    d.compare("liquipedia_corrections.json", {k: v for k, v in wanted.items() if k in held},
+              {k: held[k] for k in wanted if k in held}, sum(k not in held for k in wanted))
 
     # ---- season-scoped groups (043) -> team_groups (`groups load`; the file is the whole truth)
     from .groups import load_file as load_groups_file

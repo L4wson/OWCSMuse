@@ -665,7 +665,7 @@ def opposed_maps(series_list, a, b, season=None) -> dict:
 
 # ------------------------------------------------------------------- hero bans (049)
 # A ban is the hero one team banned on one played map: Liquipedia's game extradata, teamNbanK (N the record's team 1
-# or 2). Liquipedia is the only source of bans. A hero is named by the reviewed hero list's canonical spelling
+# or 2). Liquipedia is the only source of bans, but for the ones the owner corrected (scope/liquipedia_corrections.json). A hero is named by the reviewed hero list's canonical spelling
 # (scope/heroes.json: a name or alias, compared with case, accents, spaces and punctuation folded away), and is
 # available on a map played on or after its available_from day. Read here from the captured records and the reviewed
 # file alone.
@@ -681,6 +681,7 @@ def ban_maps() -> list[dict]:
     FACEIT series. {date, season, page, teams: (team 1, team 2), bans: {1: hero, 2: hero}} per map."""
     import re as _re
     canon, _, _ = _hero_list()
+    fixes = json.loads((GOLDEN.parent.parent / "scope" / "liquipedia_corrections.json").read_text(encoding="utf-8"))["bans"]
     records = [r for r in load_events()["matches"] if r.get("finished")] if load_events().get("load_matches") else []
     records += [m["record"] for m in json.loads((FIXTURES / "liquipedia_matches.json").read_text(encoding="utf-8"))["matches"]]
     out = []
@@ -694,6 +695,9 @@ def ban_maps() -> list[dict]:
                 m = _re.fullmatch(r"team([12])ban\d+", k)
                 if m and isinstance(v, str) and v.strip():
                     bans[int(m.group(1))] = canon.get(_fold(v), v.strip())
+            fix = fixes.get(r.get("objectname"), {}).get(str(n))
+            if fix and bans.get(fix["side"]) == fix["was"]:
+                bans[fix["side"]] = fix["hero"]
             if bans:
                 out.append({"date": r["date"], "season": int(r["date"][:4]), "page": r["pagename"], "teams": teams,
                             "n": n, "map": g.get("map"), "bans": bans})

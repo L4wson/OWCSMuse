@@ -74,7 +74,7 @@ the same), `fact_view_reconciliation` (counts from the sources) and `decisions_l
 
 ## Against Liquipedia
 
-For the 2025 World Finals all 22 series scores and all 72 maps and map winners agree. Bans differ on four maps:
+For the 2025 World Finals all 22 series scores and all 72 maps and map winners agree. Bans differed on four maps:
 
 | match | map | LAN page | Liquipedia |
 |---|---|---|---|
@@ -83,15 +83,18 @@ For the 2025 World Finals all 22 series scores and all 72 maps and map winners a
 | T1 0-3 Crazy Raccoon | 2, King's Row | Venture / Zarya | Zarya / Venture |
 | Team Liquid 1-3 Team Falcons | 4, New Queen Street | D.Va / Kiriko | Zarya / Kiriko |
 
-Three are the same two heroes with the teams swapped; one is a different hero. Start times differ on 21 matches, by up to an
-hour. Answers use Liquipedia's value throughout; the pages' bans are stored and answer nothing.
+Three are the same two heroes with the teams swapped; one is a different hero, and there the
+LAN page is right (owner, 2026-12-30): `scope/liquipedia_corrections.json` gives Team Liquid the D.Va ban. Start times differ on 21 matches, by up to an
+hour. Everywhere else Liquipedia's bans stand (owner, 2026-12-30): answers use them, and the pages' bans
+are stored and answer nothing.
 
 For the other four events (69 matches, compared 2026-12-30) every series score and map winner agrees too. What differs:
 
 - **One map, corrected.** 2026 Midseason, Weibo Gaming 3-1 Spacestation Gaming, map 4: Liquipedia says Suravasa. It was New
   Junk City (owner, 2026-12-30), so `scope/liquipedia_corrections.json` says so and `liquipedia reconcile` applies it while
   Liquipedia still has the other. The event's own recap agrees.
-- **Two map scores.** 2026 World Finals: Crazy Raccoon v VARREL, map 2, 3-0 against Liquipedia's 3-1; Team Liquid v VARREL,
+- **Two map scores.** 2026 World Finals: Crazy Raccoon v VARREL, map 2, 3-0 against Liquipedia's 3-1
+  (3-1 is right: owner, 2026-12-30); Team Liquid v VARREL,
   map 1, 0-2 against 1-2.
 - **Bans on 20 maps,** 19 of them the same two heroes with the teams swapped (17 at the 2026 Champions Clash). The other is
   Dallas Fuel v TSM, map 1, at the 2026 World Finals: Doctrine against Bastion.
