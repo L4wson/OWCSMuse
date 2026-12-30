@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     )
     faceit_base_url: str = "https://open.faceit.com/data/v4"
 
-    # The site of the LAN match pages (docs/lan-stats.md), needed only by `lan fetch`. Private: never written down here.
+    # Where `lan fetch` reads LAN match pages from (docs/lan-stats.md); nothing else needs it.
     lan_site_url: Optional[str] = None
 
     # Required, no default: an unset DATABASE_URL fails at startup rather than

@@ -2,7 +2,7 @@
 --
 -- FACEIT holds nothing for the OWCS World Finals, Midseason Championships and Champions Clash, and Liquipedia holds their
 -- results, maps, picks and bans but never a player stat. A set of LAN match pages has both, with six stats per player per
--- map (eliminations, assists, deaths, damage, healing, mitigation). The site is configured, not named (docs/lan-stats.md).
+-- map (eliminations, assists, deaths, damage, healing, mitigation). See docs/lan-stats.md.
 --
 -- These tables are a parsed copy of the pages, rebuilt per match by `python -m owcsmuse lan load`. Every row says
 -- source = 'lan', so nothing here can be read as FACEIT's or Liquipedia's. Results stay Liquipedia's: the pages' own

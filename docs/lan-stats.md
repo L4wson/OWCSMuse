@@ -2,8 +2,7 @@
 
 FACEIT has no room for a LAN series and Liquipedia records no player stats, so until this source a question like "who had
 the most eliminations at the 2025 World Finals" was refused. A set of LAN match pages carries six stats per player per map.
-They are collected with the permission of the site's owner. **The site is not named in this repository, in answers or on
-the site**: its address is `OWCS_LAN_SITE_URL` in the environment, and it belongs in no code, data, test, log or commit.
+`lan fetch` reads them from the address in `OWCS_LAN_SITE_URL`.
 
 ## What is there
 

@@ -6,7 +6,7 @@
     links.py       a page's player / team -> an identity Muse already has: proposed with evidence, decided by a person
     crosscheck.py  the same series on Liquipedia and on the pages: every value on which they differ
 
-The site is configured (OWCS_LAN_SITE_URL), never named: not in code, data, tests or commits. See docs/lan-stats.md.
+`lan fetch` reads from OWCS_LAN_SITE_URL. See docs/lan-stats.md.
 """
 
 SOURCE = "lan"
