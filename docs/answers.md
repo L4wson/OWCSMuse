@@ -290,8 +290,8 @@ python -m owcsmuse ask "how often does Team Liquid ban D.Va"
   as the conservative choice - a late date only drops a hero from "never banned" for a few maps, never a false claim.
 - **Before bans:** bans were introduced in 2025 (`bans_introduced_season`). A ban question about 2024 says that
   ("Hero bans were introduced in 2025, so 2024 has none") and offers the 2025 question, rather than an empty list.
-- **Not supported:** slicing by role (the hero list records no roles: refused), Korea and China (no Liquipedia data
-  stored for their leagues; their teams' bans at the international events count).
+- **Not supported:** slicing by role (the hero list records no roles: refused). Korea, China and the Asia events
+  are covered (Stage 5): Liquipedia records their bans like any other region's.
 - `fact_hero_bans` is a materialized view (051), refreshed nightly after `liquipedia reconcile`: as a plain view, a
   region-filtered answer re-ran the series view per row and took 72-92 s.
 - Every answer credits each Liquipedia page behind its slice, and its evidence is the ban rows (one per map) of the

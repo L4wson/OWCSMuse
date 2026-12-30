@@ -6,6 +6,8 @@ Pages marked **held 2026-10-01** were held by you then, as `scope/identity_repor
 
 ## Proper
 
+**Decided by the owner, 2026-12-29:** Liquipedia-only player, not kevsteer / kevster.
+
 - **Liquipedia:** handle Proper, South Korea; Team Falcons (24 series), ZETA DIVISION (9 series); 2024-07-24 to 2026-08-02; EWC 2024, OWCS 2024/World Finals, OWCS 2025/Champions Clash, OWCS 2025/Midseason Championship, OWCS 2025/World Finals, OWCS 2026/Champions Clash, OWCS 2026/Midseason Championship.
 - **FACEIT namesake** `ef80a7e0-27ad-4c55-a2d7-52b687ba3b23`: kevsteer / in-game kevster (nicknames: kevsteer):
   - ENCE (`team:62f7752b-0b79-4fa8-9a23-78800e2b4539`, emea): 15 series, 2024-03-08 to 2024-04-29
@@ -13,6 +15,8 @@ Pages marked **held 2026-10-01** were held by you then, as `scope/identity_repor
   - Virtus pro (`virtus-pro`, emea): 26 series, 2025-09-07 to 2026-10-11
 
 ## Smurf
+
+**Decided by the owner, 2026-12-29:** the FACEIT namesake, `1b8fd753`.
 
 - **Liquipedia:** handle smurf, South Korea; Team Falcons (10 series); 2024-07-24 to 2024-11-24; EWC 2024, OWCS 2024/World Finals.
 - **FACEIT namesake** `1b8fd753-75b3-4049-9efe-561d23cc1955`: myeonghwan / in-game smurf (nicknames: myeonghwan):
@@ -25,6 +29,8 @@ Pages marked **held 2026-10-01** were held by you then, as `scope/identity_repor
   - A One Man Army (`team:6c39d9d5-c34d-462c-b753-d520d48a6b45`, emea): 2 series, 2024-03-08 to 2024-03-16
 
 ## Aniyun (held 2026-10-01)
+
+**Decided by the owner, 2026-12-29:** the FACEIT namesake, `dd08333b`.
 
 - **Liquipedia:** handle Aniyun, United States; Shikigami (5 series), Fries In The Bag (2 series); 2024-08-16 to 2024-10-11; OWCS 2024/North America/Stage 3/Group Stage, OWCS 2024/North America/Stage 4, OWCS 2024/North America/Stage 4/Group Stage.
 - **FACEIT namesake** `dd08333b-550b-4217-922d-cf06b0910c03`: Aniyun / in-game Aniyun (nicknames: Aniyun):

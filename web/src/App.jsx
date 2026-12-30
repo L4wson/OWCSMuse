@@ -255,7 +255,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <span>OWCS NA + EMEA main competition and the international events, 2024-2026. Every row links to its source.</span>
+        <span>OWCS NA, EMEA, Korea and China, plus the Asia and international events, 2024-2026. Player stats are NA and EMEA only. Every row links to its source.</span>
         <span>
           Data from the{" "}
           <a href="https://developers.faceit.com" target="_blank" rel="noreferrer noopener">

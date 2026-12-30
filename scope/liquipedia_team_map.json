@@ -630,6 +630,405 @@
       "note": "Liquipedia-only org, no FACEIT counterpart (owner, 2026-10-09 (Stage 4)): Picked up a South American roster that reached EWC.",
       "decided_at": "2026-10-09T17:59:55+00:00",
       "org_name": "ZoKorp Esports"
+    },
+    "99divine": {
+      "entity_type": "org",
+      "entity_id": "99divine",
+      "note": "Liquipedia-only org (Asia 2024, Asia 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "99DIVINE"
+    },
+    "black flag": {
+      "entity_type": "org",
+      "entity_id": "black-flag",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Black Flag"
+    },
+    "blade": {
+      "entity_type": "org",
+      "entity_id": "blade",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Blade"
+    },
+    "boom": {
+      "entity_type": "org",
+      "entity_id": "boom",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Boom"
+    },
+    "cheeseburger": {
+      "entity_type": "org",
+      "entity_id": "cheeseburger",
+      "note": "Liquipedia-only org (Korea 2025, Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Cheeseburger"
+    },
+    "daf": {
+      "entity_type": "org",
+      "entity_id": "daf",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "DAF"
+    },
+    "deg": {
+      "entity_type": "org",
+      "entity_id": "deg",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "DEG"
+    },
+    "enter force 36": {
+      "entity_type": "org",
+      "entity_id": "enter-force-36",
+      "note": "Liquipedia-only org (Asia 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "ENTER FORCE.36"
+    },
+    "four angry men": {
+      "entity_type": "org",
+      "entity_id": "four-angry-men",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Four Angry Men"
+    },
+    "from the gamer": {
+      "entity_type": "org",
+      "entity_id": "from-the-gamer",
+      "note": "Liquipedia-only org (Asia 2024, Korea 2024, Korea 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "From The Gamer"
+    },
+    "full house": {
+      "entity_type": "org",
+      "entity_id": "full-house",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Full House"
+    },
+    "genesis": {
+      "entity_type": "org",
+      "entity_id": "genesis",
+      "note": "Liquipedia-only org (Korea 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Genesis"
+    },
+    "haejeokdan": {
+      "entity_type": "org",
+      "entity_id": "haejeokdan",
+      "note": "Liquipedia-only org (Korea 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "HaeJeokDan"
+    },
+    "homie e": {
+      "entity_type": "org",
+      "entity_id": "homie-e",
+      "note": "Liquipedia-only org (China 2025, China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Homie E"
+    },
+    "honeypot": {
+      "entity_type": "org",
+      "entity_id": "honeypot",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Honeypot"
+    },
+    "huneng gaming": {
+      "entity_type": "org",
+      "entity_id": "huneng-gaming",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "HUNENG Gaming"
+    },
+    "insomnia japanese team": {
+      "entity_type": "org",
+      "entity_id": "insomnia",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "INSOMNIA"
+    },
+    "kitsune kage": {
+      "entity_type": "org",
+      "entity_id": "kitsune-kage",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Kitsune Kage"
+    },
+    "lazuli": {
+      "entity_type": "org",
+      "entity_id": "lazuli",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Lazuli"
+    },
+    "little sheep": {
+      "entity_type": "org",
+      "entity_id": "little-sheep",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Little Sheep"
+    },
+    "mdy": {
+      "entity_type": "org",
+      "entity_id": "mdy",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "MDY"
+    },
+    "mfc": {
+      "entity_type": "org",
+      "entity_id": "mfc",
+      "note": "Liquipedia-only org (Asia 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "MFC"
+    },
+    "milk tea": {
+      "entity_type": "org",
+      "entity_id": "milk-tea",
+      "note": "Liquipedia-only org (China 2025, China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Milk Tea"
+    },
+    "mir gaming": {
+      "entity_type": "org",
+      "entity_id": "mir-gaming",
+      "note": "Liquipedia-only org (Korea 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Mir Gaming"
+    },
+    "murash gaming": {
+      "entity_type": "org",
+      "entity_id": "murash-gaming",
+      "note": "Liquipedia-only org (Asia 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "MURASH GAMING"
+    },
+    "naive piggy": {
+      "entity_type": "org",
+      "entity_id": "naive-piggy",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Naive Piggy"
+    },
+    "new era": {
+      "entity_type": "org",
+      "entity_id": "new-era",
+      "note": "Liquipedia-only org (Korea 2025, Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "New Era"
+    },
+    "nyam gaming": {
+      "entity_type": "org",
+      "entity_id": "nyam-gaming",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Nyam Gaming"
+    },
+    "o2 blast": {
+      "entity_type": "org",
+      "entity_id": "o2-blast",
+      "note": "Liquipedia-only org (Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "O2 Blast"
+    },
+    "old ocean": {
+      "entity_type": "org",
+      "entity_id": "old-ocean",
+      "note": "Liquipedia-only org (Korea 2024, Korea 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Old Ocean"
+    },
+    "onside gaming": {
+      "entity_type": "org",
+      "entity_id": "onside-gaming",
+      "note": "Liquipedia-only org (Korea 2025, Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name. Its own team (owner, 2026-12-29): ONSIDE GAMING and ZAN Esports collaborated as ZANSIDE GAMING in 2026; the three are never merged.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "ONSIDE GAMING"
+    },
+    "ou gaming": {
+      "entity_type": "org",
+      "entity_id": "ou-gaming",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "OU Gaming"
+    },
+    "please not hero ban": {
+      "entity_type": "org",
+      "entity_id": "please-not-hero-ban",
+      "note": "Liquipedia-only org (Asia 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Please Not Hero Ban"
+    },
+    "poker face": {
+      "entity_type": "org",
+      "entity_id": "poker-face",
+      "note": "Liquipedia-only org (Asia 2024, Korea 2024, Korea 2025, Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Poker Face"
+    },
+    "returnz": {
+      "entity_type": "org",
+      "entity_id": "returnz",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "ReturnZ"
+    },
+    "runaway": {
+      "entity_type": "org",
+      "entity_id": "runaway",
+      "note": "Liquipedia-only org (Korea 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "RunAway"
+    },
+    "seiji esports": {
+      "entity_type": "org",
+      "entity_id": "seiji-esports",
+      "note": "Liquipedia-only org (Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "SEIJI ESPORTS"
+    },
+    "shengshi esports": {
+      "entity_type": "org",
+      "entity_id": "shengshi-esports",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "SHENGSHI Esports"
+    },
+    "sin prisa gaming": {
+      "entity_type": "org",
+      "entity_id": "sin-prisa-gaming",
+      "note": "Liquipedia-only org (Korea 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Sin Prisa Gaming"
+    },
+    "sixblow": {
+      "entity_type": "org",
+      "entity_id": "sixblow",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "SixBlow"
+    },
+    "solus victorem": {
+      "entity_type": "org",
+      "entity_id": "solus-victorem",
+      "note": "Liquipedia-only org (China 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Solus Victorem"
+    },
+    "super levi": {
+      "entity_type": "org",
+      "entity_id": "super-levi",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Super Levi"
+    },
+    "superbad": {
+      "entity_type": "org",
+      "entity_id": "superbad",
+      "note": "Liquipedia-only org (Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "SuperBad"
+    },
+    "team equal": {
+      "entity_type": "org",
+      "entity_id": "team-equal",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Team Equal"
+    },
+    "team japan owcs": {
+      "entity_type": "org",
+      "entity_id": "team-japan",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Team Japan"
+    },
+    "team pacific": {
+      "entity_type": "org",
+      "entity_id": "team-pacific",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Team Pacific"
+    },
+    "team xx": {
+      "entity_type": "org",
+      "entity_id": "team-xx",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "Team XX"
+    },
+    "usia esports": {
+      "entity_type": "org",
+      "entity_id": "usia-esports",
+      "note": "Liquipedia-only org (Asia 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "USIA Esports"
+    },
+    "vec": {
+      "entity_type": "org",
+      "entity_id": "vec",
+      "note": "Liquipedia-only org (Korea 2024, Korea 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "VEC"
+    },
+    "vortexwolf": {
+      "entity_type": "org",
+      "entity_id": "vortexwolf",
+      "note": "Liquipedia-only org (Asia 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "VortexWolf"
+    },
+    "wac": {
+      "entity_type": "org",
+      "entity_id": "wac",
+      "note": "Liquipedia-only org (Korea 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "WAC"
+    },
+    "way": {
+      "entity_type": "org",
+      "entity_id": "way",
+      "note": "Liquipedia-only org (Asia 2025, Korea 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "WAY"
+    },
+    "yeti": {
+      "entity_type": "org",
+      "entity_id": "yeti",
+      "note": "Liquipedia-only org (Asia 2024, Korea 2024); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "YETI"
+    },
+    "ynb esports": {
+      "entity_type": "org",
+      "entity_id": "ynb-esports",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "YNB Esports"
+    },
+    "zan esports": {
+      "entity_type": "org",
+      "entity_id": "zan-esports",
+      "note": "Liquipedia-only org (Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name. Its own team (owner, 2026-12-29): ONSIDE GAMING and ZAN Esports collaborated as ZANSIDE GAMING in 2026; the three are never merged.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "ZAN Esports"
+    },
+    "zanside gaming": {
+      "entity_type": "org",
+      "entity_id": "zanside-gaming",
+      "note": "Liquipedia-only org (Korea 2026); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name. Its own team (owner, 2026-12-29): ONSIDE GAMING and ZAN Esports collaborated as ZANSIDE GAMING in 2026; the three are never merged.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "ZANSIDE GAMING"
+    },
+    "zones": {
+      "entity_type": "org",
+      "entity_id": "zones",
+      "note": "Liquipedia-only org (China 2025); no FACEIT team in the warehouse has this name. Loaded with Stage 5 (owner, 2026-12-29), one org per Liquipedia team name.",
+      "decided_at": "2026-12-29T23:12:20+00:00",
+      "org_name": "ZONES"
     }
   }
 }

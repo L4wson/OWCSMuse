@@ -38,8 +38,9 @@ unintended; a second is required only by commands that call FACEIT:
 
 - `FACEIT_API_KEY` (ingest commands only: `discover`, `backfill`, `crawl`, ...;
   `serve`, `ask` and the tests do not need it)
-- `DATABASE_URL` (also accepted as `OWCS_DATABASE_URL`), a Postgres URL such
-  as a Supabase session-pooler string.
+- `DATABASE_URL` (also accepted as `OWCS_DATABASE_URL`), a Postgres URL.
+  `.env.example` points it at the local compose database; a command meant for
+  production names that database explicitly, for that command only.
 
 Everything else is optional and prefixed `OWCS_` (`OWCS_LOG_FORMAT=json|text`,
 `OWCS_PAGE_SIZE`, `OWCS_DB_SCHEMA`, ...). See `owcsmuse/config.py` for the full

@@ -15,6 +15,7 @@ from typing import Any, Optional, Union
 
 import psycopg
 
+from ..regions import ASIA_NOTE, LIQUIPEDIA_ONLY, counts_asia, label
 from ..resolve import fold
 from .schema import DERIVED_METRICS, StructuredQuery, Unanswerable
 
@@ -164,6 +165,8 @@ class SchemaInfo:
         words = [w for w in re.sub(r"\bstage\s*\d+\b", " ", folded).split() if w not in {"the", "in", "at", "of"}]
 
         def has_all(name: str) -> bool:
+            if "road" not in words:             # Korea's Road to World Finals is not the World Finals
+                name = name.replace("road to world finals", " ")
             tokens = re.findall(r"[a-z0-9]+", name)
             return (all(re.search(rf"\bstage {n}\b", name) for n in stages)
                     and all(w in tokens or (len(w) >= 3 and any(t.startswith(w) for t in tokens)) for w in words))
@@ -178,12 +181,9 @@ class SchemaInfo:
                 known = self.championship_season.get(cid)
                 if (known != season) if known is not None else not any(str(season) in n for n in names):
                     continue
-            if region in ("na", "emea"):
+            if region is not None and region != "international":
                 known = self.championship_region.get(cid)
-                if known is not None:
-                    if known != region:
-                        continue
-                elif not any((" na " in f" {n} ") if region == "na" else ("emea" in n) for n in names):
+                if (known != region) if known is not None else not any(f" {region} " in f" {n} " for n in names):
                     continue
             out.append((cid, shown))
         return sorted(out, key=lambda x: x[1])
@@ -224,7 +224,8 @@ def slice_championships(q: StructuredQuery, info: SchemaInfo, champ_ids: list[st
     f = q.filters
     return [cid for cid in info.championships
             if (f.season is None or info.championship_season.get(cid) in (None, f.season))
-            and (f.region is None or info.championship_region.get(cid) in (None, f.region))]
+            and (f.region is None or info.championship_region.get(cid) in (None, f.region)
+                 or (counts_asia(q) and info.championship_region.get(cid) == "asia"))]
 
 
 def capability(q: StructuredQuery, info: SchemaInfo, champ_ids: list[str]) -> tuple[str, list[str]]:
@@ -241,7 +242,7 @@ def capability(q: StructuredQuery, info: SchemaInfo, champ_ids: list[str]) -> tu
     if not cids:
         region = q.filters.region
         if region and info.region_player_stats.get(region) is False and need == "player_stats":
-            return "none", [f"the {region.upper()} region"]
+            return "none", [label(region)]
         return "full", []
     # an included championship with no series at all is empty, not results-only: leave that to the no-data path. A
     # Liquipedia-only one never has player stats, by declaration, loaded or not; its map results are Liquipedia's own
@@ -252,6 +253,28 @@ def capability(q: StructuredQuery, info: SchemaInfo, champ_ids: list[str]) -> tu
         return "full", []
     names = sorted({info.championship_display.get(cid, info.championships.get(cid, cid)) for cid in lacking})
     return ("none" if len(lacking) == len(cids) else "partial"), names
+
+
+def no_player_stats(region: str) -> str:
+    return f"there are no player stats for {region}: its results come from Liquipedia, which records none"
+
+
+STATS_WHERE = "Records, head-to-heads and map win rates are answerable there. Player stats exist for NA and EMEA."
+
+
+def and_list(names: list[str]) -> str:
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+
+def _named(parts: list[str], info: SchemaInfo) -> list[str]:
+    """The results-only competitions as a note names them: Korea, China and Asia each once, not their 36 events."""
+    region_of = {info.championship_display.get(cid, n): info.championship_region.get(cid) for cid, n in info.championships.items()}
+    out = [n for n in parts if region_of.get(n) not in LIQUIPEDIA_ONLY]
+    for region in LIQUIPEDIA_ONLY:
+        events = [n for n in parts if region_of.get(n) == region]
+        if events:
+            out.append(events[0] if len(events) == 1 else f"{label(region)} ({len(events)} events)")
+    return out
 
 
 ValidationResult = Union[Validated, Unanswerable]
@@ -292,17 +315,17 @@ def resolve_period(q: StructuredQuery, info: SchemaInfo) -> Union[tuple[Structur
     stages = info.stages(f.region, f.season)
     need = 1 if f.period == "this_stage" else 2
     if len(stages) < need:
-        where = f" in {f.region.upper()}" if f.region else ""
+        where = f" in {label(f.region)}" if f.region else ""
         return Unanswerable(code="no_data", reason=f"there is no {words}{where} in scope: no stage has series"
                             + (f" in {f.season}" if f.season else ""))
     season, n, cids = stages[-need]
     dates = [d for c in cids for d in info.championship_dates.get(c, ()) if d is not None]
-    regions = sorted({(info.championship_region.get(c) or "").upper() for c in cids} - {""})
+    regions = sorted({label(info.championship_region.get(c)) for c in cids} - {""})
     played = f", played {min(dates):%Y-%m-%d} to {max(dates):%Y-%m-%d}" if dates else ""
     why = "the most recent stage in scope" if f.period == "this_stage" else "the stage before the most recent in scope"
     champ = f"stage {n}" + (f" {f.championship}" if f.championship else "")
     return (read_as(season=season, championship=champ),
-            f"'{words}' is read as OWCS {season} Stage {n} ({' and '.join(regions) or 'all regions'}), {why}{played}.")
+            f"'{words}' is read as OWCS {season} Stage {n} ({and_list(regions) or 'all regions'}), {why}{played}.")
 
 
 def _validate_placement(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
@@ -331,7 +354,8 @@ def no_season(season: int, info: SchemaInfo) -> Unanswerable:
 
 
 def no_region(region: str, info: SchemaInfo) -> Unanswerable:
-    return Unanswerable(code="no_data", reason=f"no data for region '{region}'; regions with data: {', '.join(sorted(info.regions))}")
+    return Unanswerable(code="no_data", reason=f"no data for {label(region)}; regions with data: "
+                                                f"{', '.join(sorted(map(label, info.regions)))}")
 
 
 def _unknown_stat(metric: str, info: SchemaInfo, otherwise: list[str]) -> Unanswerable:
@@ -408,10 +432,7 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
         # a declared results-only region refuses a player-stat question for that reason, not for lack of data
         if info.region_player_stats.get(f.region) is False and player_stats:
             return Unanswerable(code="results_only",
-                                reason=f"{f.region.upper()} is a results-only region: no source records player stats there, "
-                                       "so there is no player leaderboard to give",
-                                suggestions=["Records, head-to-heads and placings are answerable for a results-only region; "
-                                             "player stats exist only where FACEIT recorded them (NA and EMEA)."])
+                                reason=no_player_stats(label(f.region)), suggestions=[STATS_WHERE])
         return no_region(f.region, info)
 
     # --- map / mode
@@ -485,14 +506,18 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
         return Unanswerable(code="no_data", reason=f"'{stat_key}' is not recorded for the {f.season} season (seasons with it: {with_stat})")
 
     if cap == "none":
+        if player_stats and f.region in LIQUIPEDIA_ONLY:
+            return Unanswerable(code="results_only", reason=no_player_stats(label(f.region)), suggestions=[STATS_WHERE])
         where = ", ".join(parts)
         return Unanswerable(code="results_only",
                             reason=f"no source records {missing} for {where}: results only, so there is nothing to rank or average",
                             suggestions=["Records, head-to-heads and placings are answerable there; player stats exist only "
                                          "where FACEIT recorded per-map stats."])
+    if counts_asia(q) and (f.subject or f.team or f.player or f.opponent or q.entity == "team"):
+        notes.append(ASIA_NOTE)
     results_only = None
     if cap == "partial":
-        note = ("results only for " + ", ".join(parts) + f": no source records {missing} there, so that part is not in "
+        note = ("results only for " + ", ".join(_named(parts, info)) + f": no source records {missing} there, so that part is not in "
                 "this answer")
         notes.append(note)
         season_of = {info.championship_display.get(cid, name): info.championship_season.get(cid)

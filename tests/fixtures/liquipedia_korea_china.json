@@ -1,0 +1,2224 @@
+{
+ "note": "Real Liquipedia match records (LPDB, CC-BY-SA 3.0, https://liquipedia.net/overwatch), fetched 2026-12-29 and cut to the fields the parser reads. Each says what it is here for.",
+ "records": [
+  {
+   "why": "forfeit: no score, no maps",
+   "record": {
+    "date": "2026-05-06 06:00:00",
+    "bestof": 3,
+    "finished": 1,
+    "match2bracketid": "Dpw9iPwXpA",
+    "match2id": "Dpw9iPwXpA_0001",
+    "objectname": "137347_Dpw9iPwXpA_0001",
+    "pagename": "Overwatch_Champions_Series/2026/Asia/Stage_1",
+    "parent": "Overwatch_Champions_Series/2026/Asia/Stage_1",
+    "section": "Day 2",
+    "status": "",
+    "walkover": "ff",
+    "winner": "1",
+    "resulttype": "default",
+    "links": [],
+    "extradata": {
+     "timestamp": 1778047200
+    },
+    "match2opponents": [
+     {
+      "name": "T1",
+      "type": "team",
+      "score": -1,
+      "status": "W",
+      "template": "t1",
+      "teamtemplate": {
+       "name": "T1",
+       "page": "T1",
+       "template": "t1"
+      },
+      "match2players": [
+       {
+        "name": "Proud",
+        "displayname": "Proud",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "ZEST",
+        "displayname": "ZEST",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "DONGHAK",
+        "displayname": "DONGHAK",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Jasm1ne",
+        "displayname": "Jasm1ne",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Skewed",
+        "displayname": "skewed",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Bliss",
+        "displayname": "Bliss",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "The Gatos Guapos",
+      "type": "team",
+      "score": -1,
+      "status": "FF",
+      "template": "the gatos guapos",
+      "teamtemplate": {
+       "name": "The Gatos Guapos",
+       "page": "The Gatos Guapos",
+       "template": "the gatos guapos"
+      },
+      "match2players": [
+       {
+        "name": "Nyang",
+        "displayname": "Nyang",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Sgy",
+        "displayname": "sgy",
+        "flag": "Singapore",
+        "extradata": []
+       },
+       {
+        "name": "Punk",
+        "displayname": "Punk",
+        "flag": "Australia",
+        "extradata": []
+       },
+       {
+        "name": "Ackyyy",
+        "displayname": "Ackyyy",
+        "flag": "Australia",
+        "extradata": []
+       },
+       {
+        "name": "Kame",
+        "displayname": "wntr",
+        "flag": "Singapore",
+        "extradata": []
+       },
+       {
+        "name": "Colourhex",
+        "displayname": "Colourhex",
+        "flag": "New Zealand",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": []
+   }
+  },
+  {
+   "why": "a real 3-3 draw on King's Row",
+   "record": {
+    "date": "2024-09-28 07:30:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "4ttjSmWKjG",
+    "match2id": "4ttjSmWKjG_R02-M002",
+    "objectname": "129399_4ttjSmWKjG_R02-M002",
+    "pagename": "Overwatch_Champions_Series/2024/Asia/Stage_2/Main_Event",
+    "parent": "Overwatch_Champions_Series/2024/Asia/Stage_2/Main_Event",
+    "section": "Results",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1727508600
+    },
+    "match2opponents": [
+     {
+      "name": "Crazy Raccoon",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "crazy raccoon",
+      "teamtemplate": {
+       "name": "Crazy Raccoon",
+       "page": "Crazy Raccoon",
+       "template": "crazy raccoon"
+      },
+      "match2players": [
+       {
+        "name": "LIP",
+        "displayname": "LIP",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HeeSang",
+        "displayname": "HeeSang",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "KNIFE",
+        "displayname": "KNIFE",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "JunBin",
+        "displayname": "Junbin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "MAX",
+        "displayname": "MAX",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "CH0R0NG",
+        "displayname": "CH0R0NG",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Shu",
+        "displayname": "Shu",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "ZETA DIVISION",
+      "type": "team",
+      "score": 1,
+      "status": "S",
+      "template": "zeta division new",
+      "teamtemplate": {
+       "name": "ZETA DIVISION",
+       "page": "ZETA DIVISION",
+       "template": "zeta division new"
+      },
+      "match2players": [
+       {
+        "name": "Flora",
+        "displayname": "Flora",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "AlphaYi",
+        "displayname": "AlphaYi",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Pelican",
+        "displayname": "Pelican",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HEESUNG",
+        "displayname": "HEESUNG",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Bernar",
+        "displayname": "BERNAR",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Viol2t",
+        "displayname": "Viol2t",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "FiNN",
+        "displayname": "FiNN",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Nepal",
+      "mode": "Control",
+      "scores": [
+       1,
+       2
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1727508600
+      }
+     },
+     {
+      "map": "Watchpoint: Gibraltar",
+      "mode": "Escort",
+      "scores": [
+       3,
+       1
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1727508600
+      }
+     },
+     {
+      "map": "Runasapi",
+      "mode": "Push",
+      "scores": [
+       131.14,
+       74.94
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1727508600
+      }
+     },
+     {
+      "map": "King's Row",
+      "mode": "Hybrid",
+      "scores": [
+       3,
+       3
+      ],
+      "winner": "0",
+      "status": "",
+      "resulttype": "draw",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1727508600
+      }
+     },
+     {
+      "map": "Hanaoka",
+      "mode": "Clash",
+      "scores": [
+       5,
+       3
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1727508600
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "mode typed Hybrd",
+   "record": {
+    "date": "2025-05-17 11:50:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "KlkZEqMW8t",
+    "match2id": "KlkZEqMW8t_0006",
+    "objectname": "133652_KlkZEqMW8t_0006",
+    "pagename": "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea/Regular_Season",
+    "parent": "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea",
+    "section": "Week 2",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1747482600
+    },
+    "match2opponents": [
+     {
+      "name": "Poker Face",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "poker face 2023",
+      "teamtemplate": {
+       "name": "Poker Face",
+       "page": "Poker Face",
+       "template": "poker face 2023"
+      },
+      "match2players": [
+       {
+        "name": "A1IEN",
+        "displayname": "A1IEN",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "D4RT",
+        "displayname": "D4RT",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "SP1NT",
+        "displayname": "SP1NT",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HEISER",
+        "displayname": "HEISER",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Misin",
+        "displayname": "Misin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "CARU",
+        "displayname": "CARU",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "VEC",
+      "type": "team",
+      "score": 2,
+      "status": "S",
+      "template": "vesta crew 2024",
+      "teamtemplate": {
+       "name": "VEC",
+       "page": "VEC",
+       "template": "vesta crew 2024"
+      },
+      "match2players": [
+       {
+        "name": "Scarlett",
+        "displayname": "Scarlett",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "ZeSin",
+        "displayname": "ZeSin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "SeungAn",
+        "displayname": "SeungAn",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "XLIM",
+        "displayname": "XLIM",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "WoochaN",
+        "displayname": "WoochaN",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Search",
+        "displayname": "search",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Busan",
+      "mode": "Control",
+      "scores": [
+       0,
+       2
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Brigitte",
+       "team2ban1": "Winston",
+       "timestamp": 1747482600
+      }
+     },
+     {
+      "map": "Watchpoint: Gibraltar",
+      "mode": "Escort",
+      "scores": [
+       1,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Kiriko",
+       "team2ban1": "Genji",
+       "timestamp": 1747482600
+      }
+     },
+     {
+      "map": "Midtown",
+      "mode": "Hybrd",
+      "scores": [
+       1,
+       2
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "D.Va",
+       "team2ban1": "Ana",
+       "timestamp": 1747482600
+      }
+     },
+     {
+      "map": "Runasapi",
+      "mode": "Push",
+      "scores": [
+       108.56,
+       67.8
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Freja",
+       "team2ban1": "Zarya",
+       "timestamp": 1747482600
+      }
+     },
+     {
+      "map": "New Junk City",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       1
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Genji",
+       "team2ban1": "Mauga",
+       "timestamp": 1747482600
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "map written Gibraltar",
+   "record": {
+    "date": "2025-06-07 09:00:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "RNZSE2Uccq",
+    "match2id": "RNZSE2Uccq_0001",
+    "objectname": "133735_RNZSE2Uccq_0001",
+    "pagename": "Overwatch_Champions_Series/2025/China/Stage_2/Regular_Season",
+    "parent": "Overwatch_Champions_Series/2025/China/Stage_2",
+    "section": "Week 3",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1749286800
+    },
+    "match2opponents": [
+     {
+      "name": "Weibo Gaming",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "weibo gaming",
+      "teamtemplate": {
+       "name": "Weibo Gaming",
+       "page": "Weibo Gaming",
+       "template": "weibo gaming"
+      },
+      "match2players": [
+       {
+        "name": "Huang_Xin",
+        "displayname": "Leave",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Zheng_Yangjie",
+        "displayname": "shy",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Li_Yuanjinghao",
+        "displayname": "Apr1ta",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Xu_Qiulin",
+        "displayname": "Guxue",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Jia_Chengjie",
+        "displayname": "LiGe",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Li_Xianyao",
+        "displayname": "Mew",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Zhou_Xiang",
+        "displayname": "Mmonk",
+        "flag": "China",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "Team XX",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "team xx",
+      "teamtemplate": {
+       "name": "Team XX",
+       "page": "Team XX",
+       "template": "team xx"
+      },
+      "match2players": [
+       {
+        "name": "Huang_Canmei",
+        "displayname": "Twe12e",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Chen_Xinyuan",
+        "displayname": "CCJPITY",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Chen_Shuhan",
+        "displayname": "Genius91",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Chen_Shihang",
+        "displayname": "feiyang",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Hong_Yaohui",
+        "displayname": "decade",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Yang_Xingchen",
+        "displayname": "ProYung",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Argon",
+        "displayname": "Argon",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Aester",
+        "displayname": "Aester",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Ilios",
+      "mode": "Control",
+      "scores": [
+       2,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Orisa",
+       "team2ban1": "Lúcio",
+       "timestamp": 1749286800
+      }
+     },
+     {
+      "map": "Gibraltar",
+      "mode": "Escort",
+      "scores": [
+       3,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Baptiste",
+       "team2ban1": "Hazard",
+       "timestamp": 1749286800
+      }
+     },
+     {
+      "map": "New Junk City",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Brigitte",
+       "team2ban1": "Tracer",
+       "timestamp": 1749286800
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "mode typed team",
+   "record": {
+    "date": "2026-04-11 09:15:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "0E69Vehs7A",
+    "match2id": "0E69Vehs7A_0001",
+    "objectname": "136944_0E69Vehs7A_0001",
+    "pagename": "Overwatch_Champions_Series/2026/China/Stage_1/Regular_Season",
+    "parent": "Overwatch_Champions_Series/2026/China/Stage_1",
+    "section": "GS Week 2",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1775898900
+    },
+    "match2opponents": [
+     {
+      "name": "Solus Victorem",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "solus victorem feb 2026",
+      "teamtemplate": {
+       "name": "Solus Victorem",
+       "page": "Solus Victorem",
+       "template": "solus victorem feb 2026"
+      },
+      "match2players": [
+       {
+        "name": "Wu_Junlin",
+        "displayname": "Littlemoon",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "BABAYAGA",
+        "displayname": "BABAYAGA",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Prot3ct",
+        "displayname": "prot3ct",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Ren_Sihan",
+        "displayname": "A1WAYS",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Noy",
+        "displayname": "Noy",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "Naive Piggy",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "naive piggy",
+      "teamtemplate": {
+       "name": "Naive Piggy",
+       "page": "Naive Piggy",
+       "template": "naive piggy"
+      },
+      "match2players": [
+       {
+        "name": "Hao_Zijie",
+        "displayname": "wh4le",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "JAYA",
+        "displayname": "JAYA",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Ma_Tianbin",
+        "displayname": "Lateyoung",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Liang_Yibin",
+        "displayname": "sara",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Tong_Xiaodong",
+        "displayname": "Coldj",
+        "flag": "China",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "",
+      "mode": "team",
+      "scores": [],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1775898900
+      }
+     },
+     {
+      "map": "Esperanca",
+      "mode": "Push",
+      "scores": [
+       86.04,
+       86.03
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Brigitte",
+       "team2ban1": "Vendetta",
+       "timestamp": 1775898900
+      }
+     },
+     {
+      "map": "Aatlis",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       2
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Juno",
+       "team2ban1": "Orisa",
+       "timestamp": 1775898900
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "a map with no score",
+   "record": {
+    "date": "2026-06-27 09:00:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "xY6zU3pW9a",
+    "match2id": "xY6zU3pW9a_0003",
+    "objectname": "137582_xY6zU3pW9a_0003",
+    "pagename": "Overwatch_Champions_Series/2026/China/Stage_2/Regular_Season",
+    "parent": "Overwatch_Champions_Series/2026/China/Stage_2",
+    "section": "GS Week 2",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1782550800
+    },
+    "match2opponents": [
+     {
+      "name": "Solus Victorem",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "solus victorem feb 2026",
+      "teamtemplate": {
+       "name": "Solus Victorem",
+       "page": "Solus Victorem",
+       "template": "solus victorem feb 2026"
+      },
+      "match2players": [
+       {
+        "name": "Li_Yuanjinghao",
+        "displayname": "Apr1ta",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "BABAYAGA",
+        "displayname": "BABAYAGA",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Prot3ct",
+        "displayname": "Prot3ct",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Ren_Yanchao",
+        "displayname": "Unkn0w",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Lu_Weida",
+        "displayname": "Diya",
+        "flag": "China",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "HUNENG Gaming",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "huneng gaming 2026",
+      "teamtemplate": {
+       "name": "HUNENG Gaming",
+       "page": "HUNENG Gaming",
+       "template": "huneng gaming 2026"
+      },
+      "match2players": [
+       {
+        "name": "Yi_Jiajun",
+        "displayname": "Remaker",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "D4RT",
+        "displayname": "D4RT",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "SWOO",
+        "displayname": "SWOO",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Luo_Weitai",
+        "displayname": "TCC",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Damo",
+        "displayname": "Damo",
+        "flag": "Hong Kong",
+        "extradata": []
+       },
+       {
+        "name": "Liu_Jialue",
+        "displayname": "GhostShadow",
+        "flag": "China",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Oasis",
+      "mode": "Control",
+      "scores": [],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Lúcio",
+       "team2ban1": "D.Va",
+       "timestamp": 1782550800
+      }
+     },
+     {
+      "map": "Numbani",
+      "mode": "Hybrid",
+      "scores": [
+       1,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Bastion",
+       "team2ban1": "Mizuki",
+       "timestamp": 1782550800
+      }
+     },
+     {
+      "map": "New Junk City",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Vendetta",
+       "team2ban1": "Sigma",
+       "timestamp": 1782550800
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "Mag in Korea",
+   "record": {
+    "date": "2024-08-16 09:45:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "PnLRPdky6V",
+    "match2id": "PnLRPdky6V_0002",
+    "objectname": "129357_PnLRPdky6V_0002",
+    "pagename": "Overwatch_Champions_Series/2024/Asia/Stage_2/Korea/Group_Stage",
+    "parent": "Overwatch_Champions_Series/2024/Asia/Stage_2/Korea",
+    "section": "Week 2",
+    "status": "",
+    "walkover": "",
+    "winner": "2",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1723801500
+    },
+    "match2opponents": [
+     {
+      "name": "HaeJeokDan",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "haejeokdan 2024",
+      "teamtemplate": {
+       "name": "HaeJeokDan",
+       "page": "HaeJeokDan",
+       "template": "haejeokdan 2024"
+      },
+      "match2players": [
+       {
+        "name": "ZEST",
+        "displayname": "ZEST",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "SeonJun",
+        "displayname": "SeonJun",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Prophet",
+        "displayname": "Prophet",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Mag",
+        "displayname": "Mag",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Vindaim",
+        "displayname": "vindaim",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "LeeSooMin",
+        "displayname": "LeeSooMin",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "ZETA DIVISION",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "zeta division new",
+      "teamtemplate": {
+       "name": "ZETA DIVISION",
+       "page": "ZETA DIVISION",
+       "template": "zeta division new"
+      },
+      "match2players": [
+       {
+        "name": "Flora",
+        "displayname": "Flora",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "AlphaYi",
+        "displayname": "AlphaYi",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HEESUNG",
+        "displayname": "HEESUNG",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Bernar",
+        "displayname": "BERNAR",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Viol2t",
+        "displayname": "Viol2t",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "FiNN",
+        "displayname": "FiNN",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Samoa",
+      "mode": "Control",
+      "scores": [
+       1,
+       2
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1723801500
+      }
+     },
+     {
+      "map": "Runasapi",
+      "mode": "Push",
+      "scores": [
+       81.99,
+       82
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1723801500
+      }
+     },
+     {
+      "map": "King's Row",
+      "mode": "Hybrid",
+      "scores": [
+       1,
+       3
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "dateexact": true,
+       "timestamp": 1723801500
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "Mag in China",
+   "record": {
+    "date": "2026-03-21 09:30:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "6sVzwB6IUi",
+    "match2id": "6sVzwB6IUi_0002",
+    "objectname": "136944_6sVzwB6IUi_0002",
+    "pagename": "Overwatch_Champions_Series/2026/China/Stage_1/Regular_Season",
+    "parent": "Overwatch_Champions_Series/2026/China/Stage_1",
+    "section": "Round 1",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1774085400
+    },
+    "match2opponents": [
+     {
+      "name": "All Gamers",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "all gamers orig",
+      "teamtemplate": {
+       "name": "All Gamers",
+       "page": "All Gamers",
+       "template": "all gamers orig"
+      },
+      "match2players": [
+       {
+        "name": "Ezhan",
+        "displayname": "Ezhan",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Song_Chunhui",
+        "displayname": "Insane",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Hua_Yankai",
+        "displayname": "Alphari",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Mag",
+        "displayname": "Mag",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Jia_Chengjie",
+        "displayname": "LiGe",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Chen_Jingyi",
+        "displayname": "Lengsa",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Zhang_Jingkun",
+        "displayname": "Recall",
+        "flag": "China",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "DEG",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "deg",
+      "teamtemplate": {
+       "name": "DEG",
+       "page": "DEG",
+       "template": "deg"
+      },
+      "match2players": [
+       {
+        "name": "Ming",
+        "displayname": "Wangming",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Wan_Wenjun",
+        "displayname": "skyshow",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Limbo",
+        "displayname": "Limbo",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Saya",
+        "displayname": "Saya",
+        "flag": "China",
+        "extradata": []
+       },
+       {
+        "name": "Chang_Jin",
+        "displayname": "SINCE",
+        "flag": "China",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Busan",
+      "mode": "Control",
+      "scores": [
+       2,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Wuyang",
+       "team2ban1": "Ramattra",
+       "timestamp": 1774085400
+      }
+     },
+     {
+      "map": "Aatlis",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Doomfist",
+       "team2ban1": "Mizuki",
+       "timestamp": 1774085400
+      }
+     },
+     {
+      "map": "Esperanca",
+      "mode": "Push",
+      "scores": [
+       142.41,
+       26.75
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Venture",
+       "team2ban1": "Jetpack Cat",
+       "timestamp": 1774085400
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "no Korean team",
+   "record": {
+    "date": "2025-03-08 11:25:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "g6G7BRaYER",
+    "match2id": "g6G7BRaYER_0003",
+    "objectname": "132231_g6G7BRaYER_0003",
+    "pagename": "Overwatch_Champions_Series/2025/Asia/Stage_1",
+    "parent": "Overwatch_Champions_Series/2025/Asia/Stage_1",
+    "section": "Day 3",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1741433100
+    },
+    "match2opponents": [
+     {
+      "name": "VARREL",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "varrel 2023",
+      "teamtemplate": {
+       "name": "VARREL",
+       "page": "VARREL",
+       "template": "varrel 2023"
+      },
+      "match2players": [
+       {
+        "name": "Nico",
+        "displayname": "Nico",
+        "flag": "Japan",
+        "extradata": []
+       },
+       {
+        "name": "Qki",
+        "displayname": "qki",
+        "flag": "Japan",
+        "extradata": []
+       },
+       {
+        "name": "KSG",
+        "displayname": "KSG",
+        "flag": "Japan",
+        "extradata": []
+       },
+       {
+        "name": "Qloud",
+        "displayname": "Qloud",
+        "flag": "Japan",
+        "extradata": []
+       },
+       {
+        "name": "Mimoza",
+        "displayname": "Mimoza",
+        "flag": "Japan",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "MFC",
+      "type": "team",
+      "score": 1,
+      "status": "S",
+      "template": "mfc 2023",
+      "teamtemplate": {
+       "name": "MFC",
+       "page": "MFC",
+       "template": "mfc 2023"
+      },
+      "match2players": [
+       {
+        "name": "Colourhex",
+        "displayname": "Colourhex",
+        "flag": "New Zealand",
+        "extradata": []
+       },
+       {
+        "name": "Nyang",
+        "displayname": "Nyang",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Romani",
+        "displayname": "Romani",
+        "flag": "United States",
+        "extradata": []
+       },
+       {
+        "name": "Frogger",
+        "displayname": "Frogger",
+        "flag": "Australia",
+        "extradata": []
+       },
+       {
+        "name": "Ackyyy",
+        "displayname": "Ackyyy",
+        "flag": "Australia",
+        "extradata": []
+       },
+       {
+        "name": "Lightt",
+        "displayname": "Lightt",
+        "flag": "Taiwan",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Antarctic Peninsula",
+      "mode": "Control",
+      "scores": [
+       2,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Mauga",
+       "team2ban1": "Tracer",
+       "timestamp": 1741433100
+      }
+     },
+     {
+      "map": "Esperança",
+      "mode": "Push",
+      "scores": [
+       81.27,
+       141.41
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Lúcio",
+       "team2ban1": "Torbjörn",
+       "timestamp": 1741433100
+      }
+     },
+     {
+      "map": "Suravasa",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       1
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Pharah",
+       "team2ban1": "Illari",
+       "timestamp": 1741433100
+      }
+     },
+     {
+      "map": "King's Row",
+      "mode": "Hybrid",
+      "scores": [
+       3,
+       2
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Junker Queen",
+       "team2ban1": "Symmetra",
+       "timestamp": 1741433100
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "Crazy Raccoon at an Asia event",
+   "record": {
+    "date": "2025-03-06 08:00:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "TSoEGafjpZ",
+    "match2id": "TSoEGafjpZ_0001",
+    "objectname": "132231_TSoEGafjpZ_0001",
+    "pagename": "Overwatch_Champions_Series/2025/Asia/Stage_1",
+    "parent": "Overwatch_Champions_Series/2025/Asia/Stage_1",
+    "section": "Day 1",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1741248000
+    },
+    "match2opponents": [
+     {
+      "name": "Crazy Raccoon",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "crazy raccoon",
+      "teamtemplate": {
+       "name": "Crazy Raccoon",
+       "page": "Crazy Raccoon",
+       "template": "crazy raccoon"
+      },
+      "match2players": [
+       {
+        "name": "LIP",
+        "displayname": "LIP",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HeeSang",
+        "displayname": "HeeSang",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "JunBin",
+        "displayname": "Junbin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "MAX",
+        "displayname": "MAX",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "CH0R0NG",
+        "displayname": "CH0R0NG",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Shu",
+        "displayname": "Shu",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "VortexWolf",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "vortexwolf",
+      "teamtemplate": {
+       "name": "VortexWolf",
+       "page": "VortexWolf",
+       "template": "vortexwolf"
+      },
+      "match2players": [
+       {
+        "name": "Edison",
+        "displayname": "Edison",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Rrmy",
+        "displayname": "Rrmy",
+        "flag": "Japan",
+        "extradata": []
+       },
+       {
+        "name": "Kalios",
+        "displayname": "Kalios",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Kiru01",
+        "displayname": "kiru01",
+        "flag": "Japan",
+        "extradata": []
+       },
+       {
+        "name": "Sakume",
+        "displayname": "Sakume",
+        "flag": "Japan",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Samoa",
+      "mode": "Control",
+      "scores": [
+       2,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Mercy",
+       "team2ban1": "Wrecking Ball",
+       "timestamp": 1741248000
+      }
+     },
+     {
+      "map": "New Junk City",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Roadhog",
+       "team2ban1": "Juno",
+       "timestamp": 1741248000
+      }
+     },
+     {
+      "map": "Havana",
+      "mode": "Escort",
+      "scores": [
+       3,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Lifeweaver",
+       "team2ban1": "Widowmaker",
+       "timestamp": 1741248000
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "Crazy Raccoon in Korea Stage 2",
+   "record": {
+    "date": "2025-05-09 08:10:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "u8WngRC8lh",
+    "match2id": "u8WngRC8lh_0001",
+    "objectname": "133652_u8WngRC8lh_0001",
+    "pagename": "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea/Regular_Season",
+    "parent": "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea",
+    "section": "Week 1",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1746778200
+    },
+    "match2opponents": [
+     {
+      "name": "Crazy Raccoon",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "crazy raccoon",
+      "teamtemplate": {
+       "name": "Crazy Raccoon",
+       "page": "Crazy Raccoon",
+       "template": "crazy raccoon"
+      },
+      "match2players": [
+       {
+        "name": "LIP",
+        "displayname": "LIP",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HeeSang",
+        "displayname": "HeeSang",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "JunBin",
+        "displayname": "JunBin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "MAX",
+        "displayname": "MAX",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "CH0R0NG",
+        "displayname": "CH0R0NG",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Shu",
+        "displayname": "Shu",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "Old Ocean",
+      "type": "team",
+      "score": 0,
+      "status": "S",
+      "template": "old ocean",
+      "teamtemplate": {
+       "name": "Old Ocean",
+       "page": "Old Ocean",
+       "template": "old ocean"
+      },
+      "match2players": [
+       {
+        "name": "Probe",
+        "displayname": "Probe",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "M1nut2",
+        "displayname": "M1NUT2",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Becky",
+        "displayname": "Becky",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Gur3um",
+        "displayname": "Gur3um",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Ryujehong",
+        "displayname": "Ryujehong",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "KIVIS",
+        "displayname": "KIVIS",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Busan",
+      "mode": "Control",
+      "scores": [
+       2,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Freja",
+       "team2ban1": "Wrecking Ball",
+       "timestamp": 1746778200
+      }
+     },
+     {
+      "map": "Hollywood",
+      "mode": "Hybrid",
+      "scores": [
+       3,
+       1
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Winston",
+       "team2ban1": "Ana",
+       "timestamp": 1746778200
+      }
+     },
+     {
+      "map": "Circuit Royal",
+      "mode": "Escort",
+      "scores": [
+       3,
+       1
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Juno",
+       "team2ban1": "Pharah",
+       "timestamp": 1746778200
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "Crazy Raccoon in Korea Stage 1 playoffs",
+   "record": {
+    "date": "2025-02-21 10:00:00",
+    "bestof": 5,
+    "finished": 1,
+    "match2bracketid": "EAoc8kSgrW",
+    "match2id": "EAoc8kSgrW_0001",
+    "objectname": "132180_EAoc8kSgrW_0001",
+    "pagename": "Overwatch_Champions_Series/2025/Asia/Stage_1/Korea",
+    "parent": "Overwatch_Champions_Series/2025/Asia/Stage_1/Korea",
+    "section": "Playoffs Seeding Decider Matches",
+    "status": "",
+    "walkover": "",
+    "winner": "1",
+    "resulttype": "",
+    "links": [],
+    "extradata": {
+     "timestamp": 1740132000
+    },
+    "match2opponents": [
+     {
+      "name": "Crazy Raccoon",
+      "type": "team",
+      "score": 3,
+      "status": "S",
+      "template": "crazy raccoon",
+      "teamtemplate": {
+       "name": "Crazy Raccoon",
+       "page": "Crazy Raccoon",
+       "template": "crazy raccoon"
+      },
+      "match2players": [
+       {
+        "name": "LIP",
+        "displayname": "LIP",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "HeeSang",
+        "displayname": "HeeSang",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "JunBin",
+        "displayname": "JunBin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "MAX",
+        "displayname": "MAX",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "CH0R0NG",
+        "displayname": "CH0R0NG",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Shu",
+        "displayname": "Shu",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     },
+     {
+      "name": "WAY",
+      "type": "team",
+      "score": 1,
+      "status": "S",
+      "template": "way orig",
+      "teamtemplate": {
+       "name": "WAY",
+       "page": "WAY",
+       "template": "way orig"
+      },
+      "match2players": [
+       {
+        "name": "Ade",
+        "displayname": "Ade",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "WhoRU",
+        "displayname": "Whoru",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "Mealgaru",
+        "displayname": "Mealgaru",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "PEPPI",
+        "displayname": "PEPPI",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "LeeSooMin",
+        "displayname": "LeeSooMin",
+        "flag": "South Korea",
+        "extradata": []
+       },
+       {
+        "name": "MAKA",
+        "displayname": "MAKA",
+        "flag": "South Korea",
+        "extradata": []
+       }
+      ]
+     }
+    ],
+    "match2games": [
+     {
+      "map": "Oasis",
+      "mode": "Control",
+      "scores": [
+       2,
+       0
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Brigitte",
+       "team2ban1": "Tracer",
+       "timestamp": 1740132000
+      }
+     },
+     {
+      "map": "Havana",
+      "mode": "Escort",
+      "scores": [
+       3,
+       2
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Kiriko",
+       "team2ban1": "Widowmaker",
+       "timestamp": 1740132000
+      }
+     },
+     {
+      "map": "Paraíso",
+      "mode": "Hybrid",
+      "scores": [
+       1,
+       2
+      ],
+      "winner": "2",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 2,
+       "dateexact": true,
+       "team1ban1": "Genji",
+       "team2ban1": "D.Va",
+       "timestamp": 1740132000
+      }
+     },
+     {
+      "map": "Suravasa",
+      "mode": "Flashpoint",
+      "scores": [
+       3,
+       2
+      ],
+      "winner": "1",
+      "status": "",
+      "resulttype": "",
+      "walkover": "",
+      "extradata": {
+       "banstart": 1,
+       "dateexact": true,
+       "team1ban1": "Hazard",
+       "team2ban1": "Lúcio",
+       "timestamp": 1740132000
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
