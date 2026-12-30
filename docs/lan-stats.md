@@ -95,7 +95,7 @@ For the other four events (69 matches, compared 2026-12-30) every series score a
   Liquipedia still has the other. The event's own recap agrees.
 - **Two map scores.** 2026 World Finals: Crazy Raccoon v VARREL, map 2, 3-0 against Liquipedia's 3-1
   (3-1 is right: owner, 2026-12-30); Team Liquid v VARREL,
-  map 1, 0-2 against 1-2.
+  map 1, 0-2 against 1-2 (1-2 is right: owner, 2026-12-30).
 - **Bans on 20 maps,** 19 of them the same two heroes with the teams swapped (17 at the 2026 Champions Clash). The other is
   Dallas Fuel v TSM, map 1, at the 2026 World Finals: Doctrine against Bastion.
 
