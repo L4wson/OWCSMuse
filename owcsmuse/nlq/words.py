@@ -59,7 +59,7 @@ VOCABULARY = {"player", "players", "teams", "org", "orgs", "organisation", "orga
               "tank", "tanks", "dps", "damage", "support", "supports", "healer", "healers", "role", "roles",
               "hero", "heroes", "ban", "bans", "banned", "banning", "pick", "picks", "kd", "kills", "deaths",
               "na", "emea", "eu", "europe", "european", "north", "american", "america", "international", "korea",
-              "korean", "south", "owcs", "last", "previous", "current", "next", "won", "lost", "win", "wins", "losses"}
+              "korean", "kr", "china", "chinese", "cn", "asia", "asian", "south", "owcs", "last", "previous", "current", "next", "won", "lost", "win", "wins", "losses"}
 
 LISTED = (DETERMINERS | PRONOUNS | PREPOSITIONS | CONJUNCTIONS | AUXILIARIES | QUESTION_WORDS | ADVERBS | RANKING
           | VOCABULARY | VERBS | NUMBER_WORDS)

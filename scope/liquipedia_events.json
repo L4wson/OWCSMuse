@@ -241,6 +241,474 @@
       },
       "probe_raw_id": 4463,
       "note": "2026 EMEA Stage 3's regional playoffs (October 30 - November 1, owner 2026-10-23) as a Liquipedia-only event: FACEIT ran no Stage 3 room to a result after the first weekend and has no S10 playoffs championship, so nothing mapped the stage page, where the playoff bracket sits (the S8/S9 'Central - Playoffs' championships map to their stage pages). The page and its 6 matches are what the subpage probe (raw_payloads 4463) found. If FACEIT ever creates and runs the playoffs, decide which source holds them before including its championship, so no series is held twice."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_1/Main_Event": {
+      "display_name": "OWCS 2024 Asia Stage 1 Main Event",
+      "season": 2024,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_1/Main_Event": 15
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_1/Wild_Card": {
+      "display_name": "OWCS 2024 Asia Stage 1 Wild Card",
+      "season": 2024,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_1/Wild_Card": 3
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_2/Main_Event": {
+      "display_name": "OWCS 2024 Asia Stage 2 Main Event",
+      "season": 2024,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_2/Main_Event": 14
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_2/Wild_Card": {
+      "display_name": "OWCS 2024 Asia Stage 2 Wild Card",
+      "season": 2024,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_2/Wild_Card": 3
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_1/Korea": {
+      "display_name": "OWCS 2024 Korea Stage 1 Playoffs",
+      "season": 2024,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_1/Korea": 18
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_1/Korea/Group_Stage": {
+      "display_name": "OWCS 2024 Korea Stage 1 Group Stage",
+      "season": 2024,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_1/Korea/Group_Stage": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_2/Korea": {
+      "display_name": "OWCS 2024 Korea Stage 2 Playoffs",
+      "season": 2024,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_2/Korea": 15
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2024/Asia/Stage_2/Korea/Group_Stage": {
+      "display_name": "OWCS 2024 Korea Stage 2 Group Stage",
+      "season": 2024,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2024/Asia/Stage_2/Korea/Group_Stage": 28
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_1": {
+      "display_name": "OWCS 2025 Asia Stage 1 Main Event",
+      "season": 2025,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_1": 18
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/China/Stage_1": {
+      "display_name": "OWCS 2025 China Stage 1 Playoffs",
+      "season": 2025,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/China/Stage_1": 6
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/China/Stage_1/Regular_Season": {
+      "display_name": "OWCS 2025 China Stage 1 Regular Season",
+      "season": 2025,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/China/Stage_1/Regular_Season": 12
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/China/Stage_2": {
+      "display_name": "OWCS 2025 China Stage 2 Playoffs",
+      "season": 2025,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/China/Stage_2": 8
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/China/Stage_2/Regular_Season": {
+      "display_name": "OWCS 2025 China Stage 2 Regular Season",
+      "season": 2025,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/China/Stage_2/Regular_Season": 28
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/China/Stage_3": {
+      "display_name": "OWCS 2025 China Stage 3 Playoffs",
+      "season": 2025,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/China/Stage_3": 8
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/China/Stage_3/Regular_Season": {
+      "display_name": "OWCS 2025 China Stage 3 Regular Season",
+      "season": 2025,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/China/Stage_3/Regular_Season": 28
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_1/Korea": {
+      "display_name": "OWCS 2025 Korea Stage 1 Playoffs",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_1/Korea": 14
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_1/Korea/Regular_Season": {
+      "display_name": "OWCS 2025 Korea Stage 1 Regular Season",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_1/Korea/Regular_Season": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea": {
+      "display_name": "OWCS 2025 Korea Stage 2 Playoffs",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea": 15
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea/Regular_Season": {
+      "display_name": "OWCS 2025 Korea Stage 2 Regular Season",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_2/Korea/Regular_Season": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_3/Championship/Korea": {
+      "display_name": "OWCS 2025 Korea Road to World Finals",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_3/Championship/Korea": 8
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_3/Korea": {
+      "display_name": "OWCS 2025 Korea Stage 3 Playoffs",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_3/Korea": 9
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2025/Asia/Stage_3/Korea/Regular_Season": {
+      "display_name": "OWCS 2025 Korea Stage 3 Regular Season",
+      "season": 2025,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2025/Asia/Stage_3/Korea/Regular_Season": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_1": {
+      "display_name": "OWCS 2026 Asia Stage 1 Main Event",
+      "season": 2026,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_1": 18
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_3": {
+      "display_name": "OWCS 2026 Asia Stage 3 Main Event",
+      "season": 2026,
+      "region": "asia",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_3": 20
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/China/Stage_1": {
+      "display_name": "OWCS 2026 China Stage 1 Playoffs",
+      "season": 2026,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/China/Stage_1": 6
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/China/Stage_1/Regular_Season": {
+      "display_name": "OWCS 2026 China Stage 1 Regular Season",
+      "season": 2026,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/China/Stage_1/Regular_Season": 30
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/China/Stage_2/Regular_Season": {
+      "display_name": "OWCS 2026 China Stage 2 Regular Season",
+      "season": 2026,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/China/Stage_2/Regular_Season": 30
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/China/Stage_3": {
+      "display_name": "OWCS 2026 China Stage 3 Playoffs",
+      "season": 2026,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/China/Stage_3": 6
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/China/Stage_3/Regular_Season": {
+      "display_name": "OWCS 2026 China Stage 3 Regular Season",
+      "season": 2026,
+      "region": "china",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/China/Stage_3/Regular_Season": 30
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_1/Korea": {
+      "display_name": "OWCS 2026 Korea Stage 1 Playoffs",
+      "season": 2026,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_1/Korea": 15
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_1/Korea/Regular_Season": {
+      "display_name": "OWCS 2026 Korea Stage 1 Regular Season",
+      "season": 2026,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_1/Korea/Regular_Season": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_2/Korea": {
+      "display_name": "OWCS 2026 Korea Stage 2 Playoffs",
+      "season": 2026,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_2/Korea": 15
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_2/Korea/Regular_Season": {
+      "display_name": "OWCS 2026 Korea Stage 2 Regular Season",
+      "season": 2026,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_2/Korea/Regular_Season": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_3/Korea": {
+      "display_name": "OWCS 2026 Korea Stage 3 Playoffs",
+      "season": 2026,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_3/Korea": 15
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/Asia/Stage_3/Korea/Regular_Season": {
+      "display_name": "OWCS 2026 Korea Stage 3 Regular Season",
+      "season": 2026,
+      "region": "korea",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/Asia/Stage_3/Korea/Regular_Season": 36
+      },
+      "note": "Stage 5 (OWCS Korea, China and the Asia events; owner, 2026-12-29). No FACEIT competition covers it, so results, maps and line-ups only. The match count is what the coverage survey of 2026-12-29 read from the page."
+    },
+    "Overwatch_Champions_Series/2026/World_Finals": {
+      "display_name": "OWCS 2026 World Finals",
+      "season": 2026,
+      "region": "international",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-29",
+      "pages": {
+        "Overwatch_Champions_Series/2026/World_Finals": 22
+      },
+      "note": "December 2-6, 2026; the same kind of event as the 2024 and 2025 World Finals (owner, 2026-12-29). The match count is what the page held on 2026-12-29."
     }
   }
 }

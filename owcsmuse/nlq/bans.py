@@ -25,6 +25,7 @@ from typing import Any, Optional
 import psycopg
 
 from .. import heroes as hero_list
+from ..regions import ASIA_NOTE, KOREAN_TEAMS, counts_asia, label, region_filter
 from .compile import Resolved, _where, _where_sql
 from .evidence import Evidence, clamp_page, fetch_rows, page_of
 from .schema import StructuredQuery, Unanswerable
@@ -32,7 +33,6 @@ from .sentence import Sentence, _Builder, num, pct
 from .validate import SchemaInfo, no_region, no_season, several_matched
 
 AVAILABLE = "(h.available_from IS NULL OR (m.played_at AT TIME ZONE 'UTC')::date >= h.available_from)"
-_REGION = {"na": "NA", "emea": "EMEA", "international": "international events", "korea": "Korea"}
 
 
 @dataclass
@@ -122,6 +122,8 @@ def validate_bans(conn: psycopg.Connection, q: StructuredQuery, r: Resolved, inf
         s.championship_ids = [cid for cid, _ in matches]
         s.championship_names = [n for _, n in matches]
         s.notes += several_matched(f.championship, matches, "tournaments; bans cover all of them")
+    if counts_asia(q):
+        s.notes.append(ASIA_NOTE)
     return s
 
 
@@ -131,15 +133,29 @@ def _slice(s: BanSlice, alias: str) -> tuple[list[str], list[Any]]:
     """The slice's filters on a row of hero_ban_maps or fact_hero_bans (`alias`)."""
     f = s.query.filters
     clauses, params = [], []
-    for col, val in (("season", f.season), ("region", f.region), ("map_name", s.map_name), ("game_mode", s.mode_name),
+    for col, val in (("season", f.season), ("map_name", s.map_name), ("game_mode", s.mode_name),
                      ("championship_id", s.championship_ids or None)):
         _where(clauses, params, f"{alias}.{col}", val)
     return clauses, params
 
 
+def _map_region(s: BanSlice, clauses: list[str], params: list[Any]) -> None:
+    """The region on hero_ban_maps `hm`, which has a row per map and no team: an Asia event's map counts as Korea's
+    (regions.py) when the team asked about, or with none named either team, is a Korean one."""
+    if not counts_asia(s.query):
+        _where(clauses, params, "hm.region", s.query.filters.region)
+        return
+    who = " AND k.org_key = %s" if s.team_key else ""
+    clauses.append("(hm.region = 'korea' OR (hm.region = 'asia' AND EXISTS (SELECT 1 FROM fact_hero_bans k "
+                   "WHERE k.series_id = hm.series_id AND k.round_number = hm.round_number "
+                   f"AND k.season || ':' || k.org_key = {KOREAN_TEAMS}{who})))")
+    params += [s.team_key] if s.team_key else []
+
+
 def _maps_cte(s: BanSlice) -> tuple[str, list[Any]]:
     """`m`: the slice's maps with bans; with a team, the maps that team played (it banned on every one)."""
     clauses, params = _slice(s, "hm")
+    _map_region(s, clauses, params)
     if s.team_key:
         clauses.append("EXISTS (SELECT 1 FROM fact_hero_bans x WHERE x.series_id = hm.series_id "
                        "AND x.round_number = hm.round_number AND x.org_key = %s)")
@@ -191,11 +207,13 @@ def team_rows_sql(s: BanSlice) -> tuple[str, list[Any]]:
     q = s.query
     maps, params = _maps_cte(s)
     keep = "= 0" if q.metric == "never_banned" else ">= 1"
+    # a Japanese or Pacific team met at an Asia event is not one of Korea's
+    korean = f" AND fb.season || ':' || fb.org_key = {KOREAN_TEAMS}" if counts_asia(q) else ""
     sql = (f"WITH {maps}, "
            "t AS (SELECT fb.org_key, fb.display_name, fb.hero, m.played_at, m.season, "
            f"            {AVAILABLE} AS available "
            "       FROM fact_hero_bans fb JOIN m USING (series_id, round_number) JOIN heroes h ON h.hero = %s "
-           "      WHERE fb.org_key IS NOT NULL) "
+           f"      WHERE fb.org_key IS NOT NULL{korean}) "
            "SELECT x.*, count(*) OVER (PARTITION BY x.bans) AS tied FROM ("
            "SELECT org_key, (array_agg(display_name ORDER BY played_at DESC))[1] AS team, "
            "count(*) FILTER (WHERE hero = %s) AS bans, count(*) FILTER (WHERE available) AS maps, "
@@ -224,6 +242,7 @@ def slice_facts(conn: psycopg.Connection, s: BanSlice) -> dict[str, Any]:
     # maps the warehouse holds in the same slice, in seasons with bans, that have none recorded: series Liquipedia does
     # not record (a FACEIT-only relegation series), or a linked record whose games carry no bans
     clauses, wparams = _slice(s, "t")
+    region_filter(clauses, wparams, s.query, "t.")
     _where(clauses, wparams, "t.org_key", s.team_key)
     clauses.append("t.season >= (SELECT min(bans_introduced_season) FROM hero_ban_settings)")
     clauses.append("NOT EXISTS (SELECT 1 FROM hero_ban_maps hm WHERE hm.series_id = t.series_id "
@@ -272,7 +291,7 @@ def where_phrase(s: BanSlice) -> str:
     if s.championship_names and len(s.championship_names) <= 2:
         out = " at " + " and ".join(s.championship_names)
     else:
-        bits = ([_REGION.get(f.region, f.region)] if f.region else []) + ([str(f.season)] if f.season else [])
+        bits = ([label(f.region)] if f.region else []) + ([str(f.season)] if f.season else [])
         out = " in " + " ".join(bits) if bits else ""
     if s.map_name:
         out += f" on {s.map_name}"

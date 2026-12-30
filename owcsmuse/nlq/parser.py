@@ -95,10 +95,8 @@ UNSUPPORTED_METRIC_TERMS: list[tuple[str, str]] = [
 ]
 
 OUT_OF_SCOPE_TERMS: list[tuple[str, str]] = [
-    ("asia", "Asia is outside the NA + EMEA scope"),
-    ("japan", "Japan is outside the NA + EMEA scope"),
-    ("china", "China is outside the NA + EMEA scope"),
-    ("pacific", "Pacific is outside the NA + EMEA scope"),
+    ("japan", "the Japan league is not in the warehouse, only its teams' series at the Asia and international events"),
+    ("pacific", "the Pacific league is not in the warehouse, only its teams' series at the Asia and international events"),
     ("owl", "the Overwatch League is not on FACEIT and outside scope"),
     ("overwatch league", "the Overwatch League is not on FACEIT and outside scope"),
     ("contenders", "Contenders is outside scope"),
@@ -133,19 +131,23 @@ MAPS = [
     "King's Row", "Blizzard World", "Numbani", "Hollywood", "Eichenwalde", "Midtown", "Paraíso",
     "Dorado", "Junkertown", "Rialto", "Route 66", "Havana", "Watchpoint: Gibraltar", "Circuit Royal", "Shambali Monastery",
     "Colosseo", "Esperança", "New Queen Street", "Runasapi", "New Junk City", "Suravasa", "Aatlis", "Hanaoka", "Throne of Anubis",
+    "Neon Junction", "Watchpoint: Grímsvötn",
 ]
 _MAP_BY_FOLD = {fold(m): m for m in MAPS}
 _MAP_BY_ASCII = {_ascii(m): m for m in MAPS}
 _MAP_ALIASES = {"lijiang": "Lijiang Tower", "kings row": "King's Row", "gibraltar": "Watchpoint: Gibraltar", "watchpoint": "Watchpoint: Gibraltar",
-                "bliz world": "Blizzard World", "route66": "Route 66", "shambali": "Shambali Monastery", "antarctic": "Antarctic Peninsula"}
+                "bliz world": "Blizzard World", "route66": "Route 66", "shambali": "Shambali Monastery", "antarctic": "Antarctic Peninsula",
+                "grimsvotn": "Watchpoint: Grímsvötn"}
 
 REGION_TERMS = {"north america": "na", "na": "na", "emea": "emea", "europe": "emea", "european": "emea", "eu": "emea",
-                "international": "international", "korea": "korea", "korean": "korea", "south korea": "korea"}
+                "international": "international", "korea": "korea", "korean": "korea", "south korea": "korea",
+                "kr": "korea", "china": "china", "chinese": "china", "cn": "china", "asia": "asia", "asian": "asia"}
 
 CHAMPIONSHIP_TERMS = [
     "stage 1", "stage 2", "stage 3", "stage 4", "stage one", "stage two", "main event", "group stage", "group a", "group b",
     "group c", "group d", "playoffs", "playoff", "regular season", "relegation", "dreamhack dallas", "dreamhack",
     "midseason championship", "midseason", "world finals", "champions clash", "major", "esports world cup",
+    "wild card", "road to world finals",
 ]
 
 # What actually asks for the series-grain record ("Twisted Minds series record
@@ -490,7 +492,7 @@ _PLACE_RX = "|".join(sorted((re.escape(k) for k in _PLACES), key=len, reverse=Tr
 
 
 _STAGE_WORDS = re.compile(r"\b(?:stage|playoffs?|regular season|group|main event|major|na|emea|north america|europe|korea|"
-                          r"china|japan|pacific|owcs na|owcs emea)\b")
+                          r"china|japan|pacific|asian?|kr|cn|korean|chinese|owcs na|owcs emea)\b")
 
 
 def _expand_event_words(q: str) -> str:
@@ -499,6 +501,8 @@ def _expand_event_words(q: str) -> str:
     q = re.sub(r"\bworlds\b", "world finals", q)
     q = re.sub(r"\bmid[- ]season\b", "midseason", q)
     q = re.sub(r"\bmsc\b", "midseason championship", q)
+    q = re.sub(r"\bwild[- ]?cards?\b", "wild card", q)
+    q = re.sub(r"\broad to (?:the )?(?:world )?finals\b", "road to world finals", q)
     if re.search(r"\bfinals\b", q) and not re.search(r"\b(?:world|grand)\s+finals\b", q) and not _STAGE_WORDS.search(q):
         q = re.sub(r"\bfinals\b", "world finals", q)
     return q
@@ -662,7 +666,8 @@ def _parse(q: str) -> ParseResult:
     # --- hard stops first: things we know we cannot answer
     if why := _first_said(q, OUT_OF_SCOPE_TERMS):
         return Unanswerable(code="out_of_scope", reason=why,
-                            suggestions=["Scope is OWCS NA + EMEA main competition on FACEIT: regional stages, playoffs and international events."])
+                            suggestions=["Scope is the OWCS main competition: the NA, EMEA, Korea and China stages and playoffs, the "
+                                         "Asia events and the international events."])
     # --- heroes: bans are recorded (Liquipedia's, 049), picks are not
     if _BAN.search(q) and not _PICK.search(q):
         return _parse_bans(q)

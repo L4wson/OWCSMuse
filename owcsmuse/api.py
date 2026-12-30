@@ -352,7 +352,7 @@ def create_app(settings: Optional[Settings] = None, pool: Optional[ConnectionPoo
         return {
             "service": "owcsmuse",
             "version": __version__,
-            "scope": "OWCS NA + EMEA main competition, 2024-2026",
+            "scope": "OWCS main competition in NA, EMEA, Korea and China, the Asia events and the international events, 2024-2026",
             "endpoints": {
                 "POST /ask": "ask a question",
                 "GET /query/{slug}": "re-run a shared question against current data",

@@ -69,8 +69,8 @@ def test_a_missing_file_is_no_events(tmp_path):
 
 
 def test_an_event_outside_the_declared_region_or_missing_a_field_is_refused(tmp_path):
-    with pytest.raises(ValueError, match="region 'korea'"):
-        events.load_events(write_events(tmp_path / "a.json", region="korea"))
+    with pytest.raises(ValueError, match="region 'japan'"):
+        events.load_events(write_events(tmp_path / "a.json", region="japan"))
     path = tmp_path / "b.json"
     path.write_text(json.dumps({"events": {ROOT: {"display_name": "x", "region": "international", "tier": "main"}}}))
     with pytest.raises(ValueError, match="season, include"):

@@ -46,11 +46,11 @@ Damage Mitigated, Solo Kills, Multi Kills, Environmental Kills, Objective Time, 
 rates), or derived metrics: {', '.join(DERIVED_METRICS)}.
 Filters: season (year), championship (free text such as "stage 1", "main event", "dreamhack dallas", "world finals",
 "midseason championship", "champions clash", "esports world cup"), map (one of {', '.join(MAPS)}),
-mode (one of {', '.join(MODES.values())}), region (na, emea, international). aggregation: total or avg_per_map.
+mode (one of {', '.join(MODES.values())}), region (na, emea, korea, china, asia for the Asia main events and wild cards, international). aggregation: total or avg_per_map.
 Keep entity names exactly as the user typed them; do not guess ids.
 
 Unanswerable codes: unsupported_metric (accuracy, ultimates, ratings and other stats FACEIT does not record),
-out_of_scope (Korea/Asia/Japan/China/Pacific, Overwatch League, qualifiers, relegation, ranked/hubs, schedules, predictions),
+out_of_scope (the Japan and Pacific leagues, Overwatch League, qualifiers, relegation, ranked/hubs, schedules, predictions),
 unsupported_question (hero picks, which neither FACEIT nor Liquipedia records - bans are recorded; MVP awards, prize money,
 salaries, and anything else). Give a one-sentence reason."""
 

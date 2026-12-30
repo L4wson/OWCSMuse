@@ -106,6 +106,10 @@ def score_name(query_folded: str, name_folded: str) -> float:
     return SequenceMatcher(None, query_folded, name_folded).ratio() * 0.75
 
 
+def _standing(c: Candidate) -> tuple[float, bool, bool]:
+    return c.score, c.name_kind.startswith("current"), not c.name_kind.startswith("historical")
+
+
 def rank_candidates(
     query: str,
     names: Iterable[dict[str, Any]],
@@ -135,7 +139,7 @@ def rank_candidates(
         )
         prev = best.get(key)
         # prefer higher score, then current names over historical ones
-        if prev is None or (cand.score, cand.name_kind.startswith("current")) > (prev.score, prev.name_kind.startswith("current")):
+        if prev is None or _standing(cand) > _standing(prev):
             best[key] = cand
     # On an exact tie, an entity with matches in scope beats one with none: two team
     # ids can share a name while only one of them ever played.

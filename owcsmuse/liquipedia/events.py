@@ -35,8 +35,9 @@ LP_CHAMPIONSHIP_PREFIX = "lp:"
 PARENT_FIELD = "parent"
 SUBPAGE_PROBE_LIMIT = 500
 # International events first; then the regional stages that ran off FACEIT altogether (2024 NA and EMEA Stages 3
-# and 4, owner 2026-10-17) - their team names resolve per region through the same reviewed team map.
-REGIONS = ("international", "na", "emea")
+# and 4, owner 2026-10-17) - their team names resolve per region through the same reviewed team map. Then OWCS Korea,
+# OWCS China and the Asia events (Stage 5, owner 2026-12-29), which no FACEIT data covers.
+REGIONS = ("international", "na", "emea", "korea", "china", "asia")
 TIERS = ("main",)
 
 

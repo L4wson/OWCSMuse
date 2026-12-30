@@ -188,7 +188,8 @@ def store_run(conn: psycopg.Connection, run: Run) -> dict[str, int]:
     from .enrich import _round_scores
 
     comp_by_page = {p: sorted(c)[0] for p, c in run.comps_of_page.items()}
-    canon = names.load(conn)   # FACEIT's spelling of each map and mode (048), read before the rebuild below
+    # FACEIT's spelling of each map and mode (048), read before the rebuild below
+    canon = names.load(conn, [(g.map, g.mode) for m in run.lps for g in m.games])
     hero_list = heroes.from_db(conn)   # each hero's canonical spelling (049)
     with conn.cursor() as cur:
         cur.execute("DELETE FROM liquipedia_links")
@@ -211,7 +212,7 @@ def store_run(conn: psycopg.Connection, run: Run) -> dict[str, int]:
                 s1, s2 = _round_scores(game)
                 cur.execute("""INSERT INTO liquipedia_rounds (lp_objectname, round_number, map_name, game_mode, score1,
                                                               score2, winner) VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                            (m.objectname, i, canon.map(game.map), canon.mode(game.mode), s1, s2,
+                            (m.objectname, i, canon.map(game.map), canon.game_mode(game.map, game.mode), s1, s2,
                              game.winner if game.winner in (1, 2) else 0))
                 # its bans (049), one hero per team, in the hero list's spelling; the same hero twice for one side
                 # of one map is one ban
