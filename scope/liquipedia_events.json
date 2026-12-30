@@ -214,6 +214,20 @@
       "probe_raw_id": 5036,
       "note": "In scope by the owner's decision (2026-10-17): the same kind of event as the 2025 Champions Clash, found missing by the OWCS tournament listing (raw_payloads 5033). Pages are exactly those the subpage probe (raw_payloads 5036) found at or under this root, with its match count. Display name follows the 2025 one."
     },
+    "Overwatch_Champions_Series/2026/World_Finals": {
+      "display_name": "OWCS 2026 World Finals",
+      "season": 2026,
+      "region": "international",
+      "tier": "main",
+      "include": true,
+      "decided_by": "owner",
+      "decided_at": "2026-12-30",
+      "pages": {
+        "Overwatch_Champions_Series/2026/World_Finals": 22
+      },
+      "probe_raw_id": null,
+      "note": "In scope by the owner's request (2026-12-30): the last 2026 LAN, not yet played when the others were probed. Pages are exactly those a subpage probe found at or under this root on 2026-12-30, with its match count; the probe was sent from a separate local warehouse, so it has no id in this one's raw_payloads."
+    },
     "Overwatch_Champions_Series/2026/NA/Stage_3": {
       "display_name": "OWCS 2026 NA Stage 3 Playoffs",
       "season": 2026,

@@ -93,17 +93,20 @@ LIMITATIONS: tuple[Limitation, ...] = (
     ),
     Limitation(
         "scope_na_emea",
-        "Scope is the OWCS main competition, with player stats for NA and EMEA only",
+        "Scope is the OWCS main competition, with player stats for NA and EMEA and some LANs only",
         "Player stats exist only where FACEIT recorded them, in NA and EMEA, so a player leaderboard ranks those two "
-        "regions. OWCS Korea, OWCS China, the Asia events and the international events other than Dreamhack Dallas come "
-        "from Liquipedia alone: they answer records, head-to-heads and map results, never a player stat. The Japan and "
-        "Pacific regional leagues are not ingested, nor are open qualifiers, community cups or the relegation brackets "
-        "held outside the main series.",
+        "regions, plus the LAN events whose player stats are loaded and linked (the 2025 World Finals and the 2026 "
+        "Champions Clash, Midseason Championship and World Finals: eliminations, assists, deaths, damage, healing and "
+        "mitigation per map). OWCS Korea, OWCS China, the Asia events and the international events other than Dreamhack "
+        "Dallas have their results from Liquipedia: they answer records, head-to-heads and map results, and no other "
+        "player stat. The Japan and Pacific regional leagues are not ingested, nor are open qualifiers, community cups or "
+        "the relegation brackets held outside the main series.",
     ),
     Limitation(
         "results_only_source",
         "A results-only slice has series results but no player stats, from any source",
-        "Liquipedia records results, map scores, picks and placings and never a player stat; a FACEIT result_only "
+        "Liquipedia records results, map scores, picks and placings and never a player stat, so an event only it has is "
+        "results-only unless LAN player stats are loaded for it; a FACEIT result_only "
         "competition (Dreamhack Dallas, all 14 series) has series results and no per-map stats either. Where a "
         "whole slice is like that, a player-stat question is refused with reason code results_only rather than "
         "answered with an empty or partial ranking; where only part of a slice is, the answer says which part "

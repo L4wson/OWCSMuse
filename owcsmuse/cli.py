@@ -569,6 +569,63 @@ def cmd_identity(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def cmd_lan(args: argparse.Namespace, settings: Settings) -> int:
+    """LAN match pages (docs/lan-stats.md). Only `fetch` sends requests; `load` and the rest read the cache and
+    the database."""
+    from .lan import crosscheck, links, store
+    from .lan.client import LanClient, LanError
+    from .lan.parser import LanParseError
+
+    events = store.load_events_file(args.events)
+    decisions, skip = links.LinkDecisions(args.links), store.left_out(args.events)
+    if args.lan_cmd in ("fetch", "load"):
+        try:
+            with LanClient(args.cache, site=settings.lan_site_url, offline=args.lan_cmd == "load") as client:
+                pages = {slug: store.collect(client, slug, getattr(args, "refresh", False), skip)
+                         for slug in args.event or events}
+                requests = client.requests
+        except (LanError, LanParseError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        if args.lan_cmd == "fetch":
+            _print({"requests": requests, "events": {slug: {"matches": len(ms), "maps": sum(len(m.maps) for m in ms)}
+                                                     for slug, (_, ms) in pages.items()}})
+            return 0
+        with _db(settings) as conn:
+            loaded = [store.load(conn, event, matches, events[slug]) for slug, (event, matches) in pages.items()]
+            _print({"events": loaded, "links": links.load(conn, decisions), "next": "python -m owcsmuse refresh"})
+        return 0
+    if args.lan_cmd == "links" and args.links_cmd == "decide":
+        if (args.liquipedia_name if args.team is not None else args.page) is None:
+            print("error: a team needs --liquipedia-name, a player needs --page", file=sys.stderr)
+            return 2
+        if args.team is not None:
+            decisions.set_team(args.team, args.name, args.liquipedia_name, args.note)
+        else:
+            decisions.set_player(args.player, args.name, args.page, args.note)
+        _print({"decisions_file": str(decisions.save())})
+        return 0
+    with _db(settings) as conn:
+        if args.lan_cmd == "links" and args.links_cmd == "load":
+            _print(links.load(conn, decisions))
+            return 0
+        teams = links.propose_teams(conn, decisions)
+        if args.lan_cmd == "crosscheck":
+            result = crosscheck.crosscheck(conn, {t.lan_id: t.target for t in teams if t.target and t.strength == links.STRONG})
+            print(json.dumps(result, indent=2, default=str) if args.json else crosscheck.render(result))
+            return 0
+        players = links.propose_players(conn, decisions, teams)
+    if args.links_cmd == "accept":
+        n = links.accept_strong(decisions, teams + players)
+        _print({"decisions_file": str(decisions.save()), "accepted": n,
+                "left_for_review": sum(not p.decided for p in teams + players)})
+        return 0
+    _print({"report": _write(args.report, links.render_report(teams, players)),
+            **{f"{kind}s": dict(Counter("decided" if p.decided else p.strength for p in ps))
+               for kind, ps in (("team", teams), ("player", players))}})
+    return 0
+
+
 def cmd_orgs(args: argparse.Namespace, settings: Settings) -> int:
     decisions = OrgDecisions(args.decisions)
     with _db(settings) as conn:
@@ -994,6 +1051,33 @@ def build_parser() -> argparse.ArgumentParser:
                                       "`liquipedia reconcile` after a spelling change so stored bans follow it")
     hel.add_argument("--heroes", default="scope/heroes.json")
     he.set_defaults(func=cmd_heroes)
+
+    ow = sub.add_parser("lan", help="LAN match pages: fetch, load, link, cross-check (docs/lan-stats.md)")
+    ow.add_argument("--events", default="scope/lan_events.json", help="the approved tournaments")
+    ow.add_argument("--links", default="scope/lan_links.json", help="the reviewed links")
+    ow.add_argument("--cache", default="data/lan", help="raw pages, each fetched once")
+    ows = ow.add_subparsers(dest="lan_cmd", required=True)
+    owf = ows.add_parser("fetch", help="fetch the pages not yet cached: robots.txt first, one request every 3-5 seconds")
+    owf.add_argument("--event", action="append", help="restrict to one tournament slug (repeatable)")
+    owf.add_argument("--refresh", action="store_true", help="fetch every page again")
+    owl = ows.add_parser("load", help="parse the cached pages into the lan_* tables and load the links; sends nothing")
+    owl.add_argument("--event", action="append", help="restrict to one tournament slug (repeatable)")
+    ock = ows.add_parser("crosscheck", help="every value on which the LAN pages and Liquipedia differ; reads only")
+    ock.add_argument("--json", action="store_true")
+    owk = ows.add_parser("links", help="LAN teams and players -> Muse identities: propose, review, load")
+    oks = owk.add_subparsers(dest="links_cmd", required=True)
+    okp = oks.add_parser("propose", help="write the review report with evidence; applies nothing")
+    okp.add_argument("--report", default="scope/lan_links_report.md")
+    oks.add_parser("accept", help="decide every strong proposal in bulk, once reviewed")
+    okd = oks.add_parser("decide", help="decide one team or player")
+    who = okd.add_mutually_exclusive_group(required=True)
+    who.add_argument("--team", type=int, help="LAN team id"); who.add_argument("--player", type=int, help="LAN player id")
+    okd.add_argument("--name", required=True, help="its name on the page")
+    okd.add_argument("--liquipedia-name", help="for a team: the Liquipedia name it plays under")
+    okd.add_argument("--page", help="for a player: their Liquipedia page")
+    okd.add_argument("--note", required=True, help="why")
+    oks.add_parser("load", help="rewrite the link tables from the file; the file is the whole truth")
+    ow.set_defaults(func=cmd_lan)
 
     og = sub.add_parser("orgs", help="org-level team identity: propose, review, apply")
     og.add_argument("--decisions", default=str(DEFAULT_ORG_DECISIONS_PATH))

@@ -117,13 +117,15 @@ of 2026, and none of 2024's 478.
 ### Scope is the OWCS main competition, with player stats for NA and EMEA only
 
 `scope_na_emea` - Player stats exist only where FACEIT recorded them, in NA and
-EMEA, so a player leaderboard ranks those two regions. OWCS Korea, OWCS China,
-the Asia events and the international events other than Dreamhack Dallas come
-from Liquipedia alone: they answer records, head-to-heads and map results, never
-a player stat. The Japan and Pacific regional leagues are not ingested, nor are
-open qualifiers, community cups or the relegation brackets held outside the main
-series. The note is not attached to an answer about one of the Liquipedia-only
-events.
+EMEA, so a player leaderboard ranks those two regions, plus the LAN events whose
+player stats are loaded and linked ([lan-stats.md](lan-stats.md): the 2025 World
+Finals and the 2026 Champions Clash, Midseason Championship and World Finals).
+OWCS Korea, OWCS China, the Asia events and the international events other than
+Dreamhack Dallas have their results from Liquipedia: they answer records,
+head-to-heads and map results, and no other player stat. The Japan and Pacific
+regional leagues are not ingested, nor are open qualifiers, community cups or the
+relegation brackets held outside the main series. The note is not attached to an
+answer about one of the Liquipedia-only events.
 
 ### A results-only slice has series results but no player stats, from any source
 

@@ -42,6 +42,8 @@ LOADERS = {
     "liquipedia_events.json": "python -m owcsmuse liquipedia events load",
     "partner_teams.json": "python -m owcsmuse groups load",
     "heroes.json": "python -m owcsmuse heroes load",
+    "liquipedia_corrections.json": "python -m owcsmuse liquipedia reconcile",
+    "lan_links.json": "python -m owcsmuse lan links load",
 }
 
 
@@ -238,6 +240,18 @@ def check(conn: psycopg.Connection, scope_dir: Path = SCOPE) -> tuple[list[dict[
                      for cid, r in _lp_champs(conn).items()}
     d.compare("liquipedia_events.json", decided_events, loaded_events, 0)
 
+    # ---- corrected Liquipedia maps and bans -> liquipedia_rounds, liquipedia_bans (`liquipedia reconcile`); a series not held here does not apply
+    from .liquipedia.corrections import load_file as load_corrections
+    fixes = load_corrections(scope_dir / "liquipedia_corrections.json")
+    held = {("map", r["lp_objectname"], r["round_number"]): r["map_name"] for r in _rows(
+        conn, "SELECT lp_objectname, round_number, map_name FROM liquipedia_rounds")} if fixes else {}
+    held |= {("ban", r["lp_objectname"], r["round_number"], r["side"]): r["hero"] for r in _rows(
+        conn, "SELECT lp_objectname, round_number, side, hero FROM liquipedia_bans")} if fixes else {}
+    wanted = {("map", *k): c["map"]["map_name"] for k, c in fixes.items() if "map" in c}
+    wanted |= {("ban", *k, c["ban"]["side"]): c["ban"]["hero"] for k, c in fixes.items() if "ban" in c}
+    d.compare("liquipedia_corrections.json", {k: v for k, v in wanted.items() if k in held},
+              {k: held[k] for k in wanted if k in held}, sum(k not in held for k in wanted))
+
     # ---- season-scoped groups (043) -> team_groups (`groups load`; the file is the whole truth)
     from .groups import load_file as load_groups_file
     decided_groups = {(g["group_key"], g["season"], g["region"], g["liquipedia_name"]): g["page"]
@@ -246,6 +260,15 @@ def check(conn: psycopg.Connection, scope_dir: Path = SCOPE) -> tuple[list[dict[
                      for r in _rows(conn, "SELECT group_key, season, region, liquipedia_name, page FROM team_groups")} \
         if _rows(conn, "SELECT 1 FROM information_schema.tables WHERE table_name = 'team_groups' AND table_schema = current_schema()") else {}
     d.compare("partner_teams.json", decided_groups, loaded_groups, 0)
+
+    # ---- LAN links (060) -> lan_team_links, lan_player_links; an id on no loaded page does not apply here
+    from .lan.links import LinkDecisions as LanLinks
+    ow = LanLinks(scope_dir / "lan_links.json")
+    for kind, column, rows in (("team", "liquipedia_name", ow.teams), ("player", "page", ow.players)):
+        here = {r["id"] for r in _rows(conn, f"SELECT {kind}_id AS id FROM lan_{kind}s")}
+        d.compare("lan_links.json", {(kind, i): v[column] for i, v in rows.items() if i in here},
+                  {(kind, r["id"]): r["v"] for r in _rows(conn, f"SELECT {kind}_id AS id, {column} AS v FROM lan_{kind}_links")},
+                  sum(i not in here for i in rows))
 
     # ---- the hero list (049) -> heroes, hero_aliases (`heroes load`, also run by `migrate`; the file is the whole truth)
     from .heroes import load_file as load_hero_file

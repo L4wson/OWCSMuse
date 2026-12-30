@@ -32,7 +32,8 @@ def test_the_only_undecided_strong_proposals_are_the_ones_held_for_review():
     # (scope/lp_only_identity_report.md: class A 2, class D 150 as Liquipedia-born)
     # then OWCS Korea, China and the Asia events, 2026-12-29: 205 pages with no FACEIT namesake, as Liquipedia-born
     # and the four that do resemble one, each decided by the owner the same day
-    assert len(d.data) == 363 + 152 + 205 + 4
+    # and Alvicate and Rav, first at a LAN in the 2026 World Finals, whose FACEIT accounts the owner approved 2026-12-30
+    assert len(d.data) == 363 + 152 + 205 + 4 + 2
     assert {p: d.data[p]["entity_id"] for p in ("Proper", "Kong_Chunting", "Smurf", "Aniyun")} == {
         "Proper": None, "Kong_Chunting": None, "Smurf": "1b8fd753-75b3-4049-9efe-561d23cc1955",
         "Aniyun": "dd08333b-550b-4217-922d-cf06b0910c03"}

@@ -209,6 +209,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Alvicate": {
+      "entity_id": "56e591fb-01ef-4cbc-8653-7d1cc6de9c67",
+      "handle": "Alvicate",
+      "real_name": null,
+      "note": "decided by the owner (2026-12-30): FACEIT nickname alvicate, Lithuania, played for 1234 in 2026 EMEA Stage 3 (FACEIT API), as on Liquipedia",
+      "display": null,
+      "decided_at": "2026-12-30T02:24:36+00:00"
+    },
     "Amadien": {
       "entity_id": "a460409d-4e7d-47b4-a79d-462a202525d0",
       "handle": "Amadien",
@@ -4040,6 +4048,14 @@
       "note": "accepted strong proposal: 'Rakattack' stood on the same side as FACEIT 4000db8e (Rakattack / Rakattack__) in 11 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Rav": {
+      "entity_id": "6e2b678b-5b3c-4d77-8385-a9c9e3d0e140",
+      "handle": "Rav",
+      "real_name": null,
+      "note": "decided by the owner (2026-12-30): FACEIT nickname RavOW, in-game name Rav, Denmark, played for Team Peps in 2026 EMEA Stage 3 (FACEIT API), as on Liquipedia. Displayed as Rav; RavOW stays searchable.",
+      "display": "Rav",
+      "decided_at": "2026-12-30T02:29:58+00:00"
     },
     "Redex": {
       "entity_id": "bf69c0b9-f068-41bf-a0b9-c88aa083edbb",

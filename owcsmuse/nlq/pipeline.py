@@ -27,7 +27,7 @@ from .membership import history_matches, team_history
 from .parser import parse_question
 from .sentence import render_sentence, render_unanswerable
 from .schema import StructuredQuery, Unanswerable
-from .validate import STATS_WHERE, SchemaInfo, Validated, and_list, needs, resolve_period, validate
+from .validate import LAN_LIST, LAN_TIP, STATS_WHERE, SchemaInfo, Validated, and_list, lan_records, needs, resolve_period, validate
 from .words import KnownNames, only_listed
 
 log = get_logger("owcsmuse.nlq")
@@ -406,20 +406,25 @@ def _entity_footprint(conn: psycopg.Connection, r: Resolved) -> Optional[dict]:
     return row and {"seasons": [x for x in (row["seasons"] or []) if x is not None], "count": row["n"], "unit": unit}
 
 
-def _no_stats_anywhere(conn: psycopg.Connection, v: Validated, r: Resolved) -> Optional[Unanswerable]:
+def _no_stats_anywhere(conn: psycopg.Connection, v: Validated, r: Resolved, info: SchemaInfo) -> Optional[Unanswerable]:
     """Someone none of whose series in this slice has player stats: say that, not that they are missing from the
-    warehouse (a Korean team's eliminations)."""
+    warehouse (a Korean team's eliminations). Or whose only ones are a LAN's, which do not hold the stat asked for."""
     clauses, params = side_clause(r.subject_id, r.subject_type, r, "team_id", alias="f")
     cut_sql, cut = _season_region_sql(v.query)
     champs, champ_params = (" AND f.championship_id = ANY(%s)", [v.championship_ids]) if v.championship_ids else ("", [])
     row = _one(conn, "no_stats_anywhere_failed",
                f"""SELECT count(DISTINCT f.match_id) AS n, array_agg(DISTINCT f.region) AS regions,
-                          bool_or(EXISTS (SELECT 1 FROM match_players mp WHERE mp.match_id = f.match_id)) AS has_stats
+                          bool_or(EXISTS (SELECT 1 FROM match_players mp WHERE mp.match_id = f.match_id)) AS has_stats,
+                          bool_or(EXISTS (SELECT 1 FROM fact_lan_player_maps lan WHERE lan.match_id = f.match_id)) AS has_lan
                      FROM fact_team_matches f WHERE {clauses} AND {cut_sql}{champs}""", params + cut + champ_params)
-    if not row or not row["n"] or row["has_stats"]:
+    if not row or not row["n"] or row["has_stats"] or (row["has_lan"] and lan_records(v.query.metric, info)):
         return None
-    where = and_list(sorted(label(x) for x in row["regions"]))
     season = f" in {v.query.filters.season}" if v.query.filters.season else ""
+    if row["has_lan"]:
+        return Unanswerable(code="results_only", suggestions=[LAN_TIP],
+                            reason=f"no source records '{v.query.metric}' for {r.subject_name}{season}: their only player "
+                                   f"stats are from LANs, which are {LAN_LIST}")
+    where = and_list(sorted(label(x) for x in row["regions"]))
     return Unanswerable(code="results_only", suggestions=[STATS_WHERE],
                         reason=f"there are no player stats for {r.subject_name}{season}: their {row['n']} series "
                                f"({where}) have results only, from every source")
@@ -964,7 +969,8 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
         a = _cannot(question, u, q, used, pre.entities, _alternatives(question, q, r, coverage))
         a.coverage, a.notes, a.limitations = coverage, notes, limitations
         return a
-    if not rows and r.subject_id and needs(v.query, info) == "player_stats" and (u := _no_stats_anywhere(conn, v, r)):
+    blank = not rows or (len(rows) == 1 and rows[0].get("player_map_rows") == 0)      # a team's row totals no map
+    if blank and r.subject_id and needs(v.query, info) == "player_stats" and (u := _no_stats_anywhere(conn, v, r, info)):
         a = _cannot(question, u, q, used, pre.entities, _results_only_alternatives(question, q, r))
         a.limitations = limitations
         a.sql, a.params = trace

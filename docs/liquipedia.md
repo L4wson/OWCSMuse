@@ -79,7 +79,8 @@ is about 6 KB of JSON, with structured fields already decoded (not JSON-in-a-str
 - **Maps:** `match2games[]` has `map`, `mode`, `scores`, `winner`, `opponents[]` and, in `extradata`, the hero bans
   (`team1ban1`, `team2ban1`: the hero each team banned; `banstart`: the team that banned first): map-level results
   without player stats, as Stage 2 needs. The bans are the source of every hero-ban answer (migration 049,
-  [answers.md](answers.md#hero-bans)); every 2025-2026 record in scope has them, always one per team.
+  [answers.md](answers.md#hero-bans)); every 2025-2026 record in scope has them, always one per team. A map or ban
+  Liquipedia has wrong is corrected in `scope/liquipedia_corrections.json`, applied by `reconcile`.
 - **Not yet seen:** where the FACEIT match id sits. The five sample rows were Korea and China, which are not on FACEIT;
   the first NA/EMEA rows in the Stage 1 fetch will show it (candidates: `links`, `extradata`).
 
@@ -359,7 +360,7 @@ aborted minutes after. Liquipedia records every series, naming the room FACEIT o
 ### Stage 4: LAN and international events (2026-10-09)
 
 The events with no FACEIT competition - EWC 2024, the 2024 and 2025 World Finals, the 2025 Champions Clash and the
-2025 and 2026 Midseason Championships - come from Liquipedia alone. Dreamhack Dallas stays a FACEIT competition with
+2025 and 2026 Midseason Championships, and since 2026-12-30 the 2026 World Finals - come from Liquipedia alone. Dreamhack Dallas stays a FACEIT competition with
 Liquipedia linked onto it.
 
 ```bash
@@ -395,7 +396,8 @@ python -m owcsmuse liquipedia teams decide "<name>" --org <slug> --new-org-name 
   named ("who was the 2025 champion") is the world champion, the World Finals winner (owner, 2026-10-09), and the
   answer says that is how it read the question. Golden G55-G60 and G67-G81 pin each phrasing. A sentence about a named
   event says "at OWCS 2025 World Finals" rather than "in 2025".
-- **No player stats, by declaration.** An `lp:` championship can carry no player stats, loaded or not, so a player-stat
+- **No player stats from Liquipedia.** An `lp:` championship has player stats only where LAN stats are loaded and linked
+  ([lan-stats.md](lan-stats.md): the 2025 World Finals and all three 2026 LANs). For every other one, loaded or not, a player-stat
   question about one refuses `results_only` before the season's stat coverage is consulted, and offers the event's
   standings and its series-wins table. Its map results are Liquipedia's game-by-game results (041) and answer at map
   grain like any other: a team v team map record counts them, and refuses only when no source has a series' maps
