@@ -744,6 +744,13 @@ def check_name_variants(conn: psycopg.Connection) -> CheckResult:
                    counts)
 
 
+# Maps whose Liquipedia record holds one team's ban and not the other's (read 2026-12-29): a gap in the source, counted
+# and named rather than failed. Any other map without one ban per team is still a problem.
+ONE_BAN_RECORDED = frozenset({("133652_KlkZEqMW8t_0003", 1),    # Poker Face v T1, 2025-05-16
+                              ("134538_YkrEAWPNag_0004", 1),    # Mir Gaming v Team Falcons, 2025-09-13
+                              ("134538_f41lsUPNte_0001", 1)})   # T1 v ZETA DIVISION, 2025-09-19
+
+
 def check_hero_bans(conn: psycopg.Connection) -> CheckResult:
     """Hero bans (049) are stored in one spelling, from a known hero, when the hero existed, one per team per map.
 
@@ -780,19 +787,21 @@ def check_hero_bans(conn: psycopg.Connection) -> CheckResult:
     discrepancies += _found(conn, "ban_before_bans_introduced", """
         SELECT season, count(*) AS bans FROM fact_hero_bans
          WHERE season < (SELECT min(bans_introduced_season) FROM hero_ban_settings) GROUP BY season""")
-    discrepancies += _found(conn, "not_one_ban_per_team", """
+    uneven = _found(conn, "not_one_ban_per_team", """
         SELECT lp_objectname, round_number, count(*) FILTER (WHERE side = 1) AS side1,
                count(*) FILTER (WHERE side = 2) AS side2, count(DISTINCT hero) AS heroes
           FROM liquipedia_bans GROUP BY lp_objectname, round_number
         HAVING count(*) FILTER (WHERE side = 1) <> 1 OR count(*) FILTER (WHERE side = 2) <> 1
             OR count(DISTINCT hero) <> count(*)
          ORDER BY 1, 2""")
+    known = [d for d in uneven if (d["lp_objectname"], d["round_number"]) in ONE_BAN_RECORDED and d["heroes"] == 1]
+    discrepancies += [d for d in uneven if d not in known]
     discrepancies += _found(conn, "unattributed", """
         SELECT series_id, count(*) AS bans FROM fact_hero_bans WHERE org_key IS NULL GROUP BY series_id ORDER BY series_id""",
                             why="a linked series whose Liquipedia record could not be oriented (series.lp_flip)")
     counts = {"bans": _scalar(conn, "SELECT count(*) FROM fact_hero_bans"),
               "maps": _scalar(conn, "SELECT count(*) FROM hero_ban_maps"),
-              "heroes_banned": len(stored), "heroes_listed": len(heroes),
+              "heroes_banned": len(stored), "heroes_listed": len(heroes), "maps_with_one_ban_recorded": len(known),
               "dated_heroes": _scalar(conn, "SELECT count(*) FROM heroes WHERE available_from IS NOT NULL")}
     return _result("hero_bans", discrepancies,
                    "every ban is one known hero in one spelling, banned once per team per map, when it was available",
@@ -967,20 +976,26 @@ def check_lp_name_resolution(conn: psycopg.Connection) -> CheckResult:
            (r["entity_type"] == "org" and r["entity_id"] not in decided_orgs):
             discrepancies.append({"kind": "lp_name_points_at_missing_entity", **r,
                                   "hint": "the team map names an id or org that does not exist; correct the entry"})
+    # each view read once: joined to the anchors directly, `series` was worked out again row by row (165 s, 2026-12-29)
     eras = _rows(conn, """
-        WITH named AS (
-            SELECT a.anchor, a.region, a.entity_type, a.entity_id, a.valid_from, s.match_id,
+        WITH f AS MATERIALIZED (SELECT match_id, team_id, org_key FROM fact_team_matches),
+        s AS MATERIALIZED (SELECT match_id, lp_objectname FROM series
+                            WHERE faceit_match_id IS NOT NULL AND lp_objectname IS NOT NULL),
+        lp AS MATERIALIZED (
+            SELECT DISTINCT s.match_id, fold_name(n.name) AS anchor, coalesce(lm.region, '') AS region, lm.played_at
+              FROM s JOIN liquipedia_matches lm ON lm.objectname = s.lp_objectname
+             CROSS JOIN LATERAL (VALUES (lm.team1_name), (lm.team2_name)) AS n(name)),
+        named AS (
+            SELECT a.anchor, a.region, a.entity_type, a.entity_id, a.valid_from, lp.match_id,
                    CASE a.entity_type WHEN 'team' THEN 'team:' || a.entity_id ELSE a.entity_id END AS resolves_to,
                    CASE a.entity_type
-                        WHEN 'team' THEN (SELECT f.org_key FROM fact_team_matches f WHERE f.match_id = s.match_id AND f.team_id = a.entity_id)
-                        ELSE CASE WHEN EXISTS (SELECT 1 FROM fact_team_matches f WHERE f.match_id = s.match_id AND f.org_key = a.entity_id)
+                        WHEN 'team' THEN (SELECT f.org_key FROM f WHERE f.match_id = lp.match_id AND f.team_id = a.entity_id)
+                        ELSE CASE WHEN EXISTS (SELECT 1 FROM f WHERE f.match_id = lp.match_id AND f.org_key = a.entity_id)
                                   THEN a.entity_id END
                    END AS named_side_key
               FROM entity_anchors a
-              JOIN liquipedia_matches lm ON a.anchor IN (fold_name(lm.team1_name), fold_name(lm.team2_name))
-                                        AND (a.region = '' OR a.region = coalesce(lm.region, ''))
-                                        AND lm.played_at >= a.valid_from AND lm.played_at < a.valid_to
-              JOIN series s ON s.lp_objectname = lm.objectname AND s.faceit_match_id IS NOT NULL
+              JOIN lp ON lp.anchor = a.anchor AND (a.region = '' OR a.region = lp.region)
+                     AND lp.played_at >= a.valid_from AND lp.played_at < a.valid_to
              WHERE a.anchor_kind = 'team_name')
         SELECT anchor, region, entity_type, entity_id, valid_from::text AS valid_from, resolves_to,
                count(*) AS series, count(*) FILTER (WHERE named_side_key = resolves_to) AS held,

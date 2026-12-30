@@ -7,17 +7,18 @@ What is in the warehouse, what is deliberately not, and what the data cannot ans
 Target set: OWCS North America and OWCS EMEA main competition (regional
 stages, their group stages and playoffs) plus international events where NA
 and EMEA teams compete (Midseason Championship, World Finals, Champions Clash,
-the 2024 Dreamhack Dallas Major). Excluded: open qualifiers, relegation,
-Asia / Korea / Japan / Pacific / China / South America / Oceania, cancelled or
-test events. Korea has no usable FACEIT data, so nothing Asia-region is
-included from FACEIT even where a championship exists. Korea is a declared
-region (`korea`, results only) so that its Liquipedia results can land under
-it; until they do, a Korean question is refused as results-only or as having
-no data, never as out of scope.
+the 2024 Dreamhack Dallas Major). OWCS Korea, OWCS China and the
+Asia events (Wild Cards and Main Events) are included as results only, from
+Liquipedia (Stage 5, regions `korea`, `china` and `asia`): none of them has
+usable FACEIT data, so nothing Asia-region is included from FACEIT even where
+a championship exists, and a player-stat question about them is refused as
+results-only. Excluded: open qualifiers, relegation, Japan / Pacific / South
+America / Oceania, cancelled or test events.
 
 Classification is explicit and reviewable, not a regex flag:
 
-- `championships.scope_region` (`na`, `emea`, `international`, `other`),
+- `championships.scope_region` (`na`, `emea`, `international`, `korea`,
+  `china`, `asia`, `other`),
   `championships.tier` (`main`, `qualifier`, `relegation`, `unknown`) and
   `championships.season`, with `classification_source` (`auto` or `manual`),
   `classification_evidence` (the rules that fired) and `decision_note`.
@@ -113,17 +114,18 @@ derives it from the per-player `Time Played` stat, which 2024 does not have.
 1,004 of 1,482 ingested maps carry a duration: all 748 maps of 2025 and all 256
 of 2026, and none of 2024's 478.
 
-### Scope is OWCS NA + EMEA main competition
+### Scope is the OWCS main competition, with player stats for NA and EMEA only
 
-`scope_na_emea` - The Korea, China, Japan and Pacific regional leagues are not
-ingested, nor are open qualifiers, community cups or relegation brackets held
-outside the main series. Korea in particular has no usable FACEIT data at all. A
-leaderboard here ranks NA and EMEA main-competition play plus the international
-events (Dreamhack Dallas, EWC 2024, the World Finals, Midseason Championships and
-Champions Clash), not OWCS worldwide. The international events other than Dallas
-have their results from Liquipedia: they answer records, head-to-heads and placings, and a
-player stat only where LAN match pages recorded one and it is loaded and linked ([lan-stats.md](lan-stats.md): the 2025 World Finals
-and the 2026 Champions Clash, Midseason Championship and World Finals). The note is not attached to an answer about one of those events.
+`scope_na_emea` - Player stats exist only where FACEIT recorded them, in NA and
+EMEA, so a player leaderboard ranks those two regions, plus the LAN events whose
+player stats are loaded and linked ([lan-stats.md](lan-stats.md): the 2025 World
+Finals and the 2026 Champions Clash, Midseason Championship and World Finals).
+OWCS Korea, OWCS China, the Asia events and the international events other than
+Dreamhack Dallas have their results from Liquipedia: they answer records,
+head-to-heads and map results, and no other player stat. The Japan and Pacific
+regional leagues are not ingested, nor are open qualifiers, community cups or the
+relegation brackets held outside the main series. The note is not attached to an
+answer about one of the Liquipedia-only events.
 
 ### A results-only slice has series results but no player stats, from any source
 
@@ -134,8 +136,8 @@ results, map scores, picks and placings and never a player stat; a FACEIT
 and no per-map stats either. `source_capabilities` (migration
 `031_capabilities.sql`) derives per included championship, from provenance,
 whether any source gives it map results and whether any gives it player stats;
-`region_sources` declares the same per region (Korea: `{liquipedia}`, no
-player stats). Where a whole slice is results-only, a player-stat question is
+`region_sources` declares the same per region (Korea, China and Asia:
+`{liquipedia}`, no player stats). Where a whole slice is results-only, a player-stat question is
 refused with reason code `results_only` and offered what that slice can answer
 (the series record, the question without the region) rather than answered with
 an empty or partial ranking. Where only part of a slice is, the answer names

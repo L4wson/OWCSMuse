@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass, field
 from decimal import Decimal
 from typing import Any, Optional, Sequence
 
+from ..regions import label as region_label
+
 # What a span points at. `stat` and `season` are not entities in the warehouse
 # but a UI still wants to link them to a filtered view.
 SpanKind = str  # player | team | org | championship | stat | season | map | mode
@@ -120,30 +122,38 @@ def slice_phrase(row: dict[str, Any], query: dict) -> str:
     names = [n for n in (query.get("championship_names") or []) if n]
     if 1 <= len(names) <= 2:
         return "at " + " and ".join(names)
-    return seasons_phrase(row.get("seasons") or query.get("filters", {}).get("season"))
+    f = query.get("filters") or {}
+    seasons = seasons_phrase(row.get("seasons") or f.get("season"))
+    if names and f.get("championship"):
+        # more events than a sentence can list ("Korea stage 2" over three seasons is six): the words that chose them
+        asked = str(f["championship"])
+        return f"in {'' if asked.startswith('stage') else 'the '}{asked}{' ' + seasons if seasons else ''}"
+    return seasons
 
 
-def _filter_marks(b: "_Builder", query: dict, maps_word: bool = True) -> bool:
+def _in_region(query: dict) -> str:
+    region = (query.get("filters") or {}).get("region")
+    return f" in {region_label(region)}" if region else ""
+
+
+def _filter_marks(b: "_Builder", query: dict, maps_word: bool = True, otherwise: str = "") -> None:
     """Name the map / mode / region filter a record was cut by, marked: "on Push maps", "on Ilios", "in NA".
 
     A filtered record that does not say so reads as the whole record ("Twisted Minds is 8-2 in maps against Virtus pro
-    across 2025-2026" was its Control maps only) - the same reason a role leaderboard names the role. Returns whether
-    a map or mode was named, so the caller can drop its own "in maps".
+    across 2025-2026" was its Control maps only) - the same reason a role leaderboard names the role. `otherwise` is said when no map
+    or mode was: the caller's own "in maps".
     """
     f = query.get("filters") or {}
-    named = False
     if f.get("map"):
         b.add(" on ")
         b.mark(str(f["map"]), "map")
-        named = True
     elif f.get("mode"):
         b.add(" on ")
         b.mark(str(f["mode"]), "mode")
         b.add(" maps" if maps_word else "")
-        named = True
-    if f.get("region"):
-        b.add(f" in {str(f['region']).upper()}")
-    return named
+    else:
+        b.add(otherwise)
+    b.add(_in_region(query))
 
 
 def _after_maps(seasons: str) -> str:
@@ -287,8 +297,7 @@ def _team_record(rows: list[dict], entities: dict[str, dict], query: dict) -> Op
     elif row.get("map_wins") is not None:
         # "sugarfree is 28-17 on Push maps": the filter takes the place of "in maps", which it already says
         b.add(f" is {num(row['map_wins'])}-{num(row['map_losses'])}")
-        if not _filter_marks(b, query):
-            b.add(" in maps")
+        _filter_marks(b, query, otherwise=" in maps")
     else:
         return None
     seasons = slice_phrase(row, query)
@@ -331,8 +340,7 @@ def _entity_stat(rows: list[dict], entities: dict[str, dict], query: dict) -> Op
             return None
         # "sugarfree is 28-17 on Push maps": the filter takes the place of "in maps", which it already says
         b.add(f" is {num(row['map_wins'])}-{num(row['map_losses'])}")
-        if not _filter_marks(b, query):
-            b.add(" in maps")
+        _filter_marks(b, query, otherwise=" in maps")
         if row.get("map_win_pct") is not None:
             b.add(f", a {pct(row['map_win_pct'])} map win rate")
         filtered = True
@@ -424,6 +432,7 @@ def _leaderboard(rows: list[dict], entities: dict[str, dict], query: dict) -> Op
     phrase = _maps_phrase(row) if len(tied) == 1 else None     # one leader's sample, not the tied leaders'
     if phrase:
         b.add(f" across {phrase}")
+    b.add(_in_region(query))
     seasons = slice_phrase(row, query)
     if seasons:
         b.add(f" {_after_maps(seasons) if phrase else seasons}")
@@ -463,6 +472,7 @@ def _map_stats(rows: list[dict], entities: dict[str, dict], query: dict) -> Opti
         b.mark(str(label), what, str(label))
         b.add(f", {num(row.get('maps'))} maps in {num(row.get('matches'))} series"
               if row.get("matches") else f", {num(row.get('maps'))} maps")
+    b.add(_in_region(query))
     seasons = slice_phrase({}, query)
     if seasons:
         b.add(f" {seasons}")

@@ -131,7 +131,10 @@ def region_of(pagename: str) -> str:
     if parts.intersection(("WORLD_FINALS", "MIDSEASON_CHAMPIONSHIP", "CHAMPIONS_CLASH", "MAJOR")) or "ESPORTS_WORLD_CUP" in parts:
         return "international"
     for names, label in ((("NA", "NORTH_AMERICA"), "na"), (("EMEA",), "emea"), (("KOREA",), "korea"),
-                         (("CHINA",), "china"), (("JAPAN",), "japan"), (("PACIFIC",), "pacific")):
+                         (("CHINA",), "china"), (("JAPAN",), "japan"), (("PACIFIC",), "pacific"),
+                         # last: the Asia main events and wild cards. Korea's own pages sit under Asia too
+                         # (`.../2025/Asia/Stage_1/Korea`), and are the league's
+                         (("ASIA",), "asia")):
         if parts.intersection(names):
             return label
     return "other"

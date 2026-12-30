@@ -17,6 +17,7 @@ from typing import Any, Optional
 
 import psycopg
 
+from ..regions import region_filter
 from .columns import describe
 from .compile import Resolved, _group, _where, side_clause
 from .schema import DERIVED_METRICS
@@ -180,7 +181,7 @@ def _filters(v: Validated, *, map_mode: bool = True) -> tuple[list[str], list[An
     if map_mode:
         _where(clauses, params, "s.map_name", v.map_name)
         _where(clauses, params, "s.game_mode", v.mode_name)
-    _where(clauses, params, "s.region", f.region)
+    region_filter(clauses, params, v.query, "s.")
     return clauses, params
 
 

@@ -19,7 +19,7 @@ def test_the_only_undecided_strong_proposals_are_the_ones_held_for_review():
     # Niann03 was decided by the owner on 2026-10-23 (scope/lp_only_identity_report.md class A: the one FACEIT namesake,
     # who played for the same team, Vice), with the hold's reason still on record above
     held = {"W1ll", "Ailiseu", "Aniyun", "Niann03"}
-    decided_since = {"Niann03"}
+    decided_since = {"Niann03", "Aniyun"}                           # Aniyun by the owner on 2026-12-29
     strong = set()
     for l in rep[start:end]:
         if l.startswith("| ") and not l.startswith("| page"):
@@ -30,9 +30,15 @@ def test_the_only_undecided_strong_proposals_are_the_ones_held_for_review():
     assert d.data["Niann03"]["entity_id"] == "b5fe588f-39bc-439a-bf83-ddfe2e22f0e0"
     # 166 + 183 strong + 14 unmatched decided by the owner, 2026-10-02; then 152 Liquipedia-only-series pages, 2026-10-23
     # (scope/lp_only_identity_report.md: class A 2, class D 150 as Liquipedia-born)
-    # and Proper, held in class C until the owner decided on 2026-12-30: Korean, with no FACEIT account
-    # and Alvicate and Rav, first at a LAN in the 2026 World Finals, whose FACEIT accounts the owner approved that day
-    assert len(d.data) == 363 + 152 + 3
+    # then OWCS Korea, China and the Asia events, 2026-12-29: 205 pages with no FACEIT namesake, as Liquipedia-born
+    # and the four that do resemble one, each decided by the owner the same day
+    # and Alvicate and Rav, first at a LAN in the 2026 World Finals, whose FACEIT accounts the owner approved 2026-12-30
+    assert len(d.data) == 363 + 152 + 205 + 4 + 2
+    assert {p: d.data[p]["entity_id"] for p in ("Proper", "Kong_Chunting", "Smurf", "Aniyun")} == {
+        "Proper": None, "Kong_Chunting": None, "Smurf": "1b8fd753-75b3-4049-9efe-561d23cc1955",
+        "Aniyun": "dd08333b-550b-4217-922d-cf06b0910c03"}
+    stage5 = {p: v for p, v in d.data.items() if "Stage 5" in (v.get("note") or "")}
+    assert len(stage5) == 205 and all(v["entity_id"] is None for v in stage5.values())
     assert sum(v["entity_id"] is None and "class D" in (v.get("note") or "") for v in d.data.values()) == 150
     assert "Shaq" not in d.data and "Massivepoop" not in d.data    # left undecided by the owner
     assert not [p for p, v in d.data.items() if (v.get("real_name") or "").lower().endswith("player")]   # disambiguators

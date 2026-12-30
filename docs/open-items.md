@@ -11,8 +11,9 @@ numbers below are from that day.
    default: the 10 that read tables refuse `anon` on the tables inside, and the 8 others compute only on their
    arguments. Supabase's own default privileges (`FOR ROLE supabase_admin`) still grant `anon` on objects that role
    creates in `public`; none of ours are.
-2. **12 Liquipedia player pages are undecided:** class C of `scope/lp_only_identity_report.md`, each with a FACEIT
-   namesake who never played for the same org (among them the pages held on 2026-10-01: Ailiseu, Aniyun, Shaq). The
+2. **9 Liquipedia player pages are undecided:** class C of `scope/lp_only_identity_report.md`, each with a FACEIT
+   namesake who never played for the same org (among them the pages held on 2026-10-01: Ailiseu, Shaq); the owner decided
+   Proper, Smurf and Aniyun on 2026-12-29. The
    other 152 of the 164 pages on Liquipedia-only series were decided on 2026-10-23: Spectra and Niann03 to their
    FACEIT players, 150 as Liquipedia-only players. A 2024 NA/EMEA one may later turn up on FACEIT and need merging.
    Still open from `scope/identity_report.md` (2026-10-01): W1ll (held strong proposal) and Massivepoop (no FACEIT
@@ -22,8 +23,9 @@ numbers below are from that day.
    Hydron v Team Danteh). The FACEIT side needs a crawl, not Liquipedia requests.
 4. **31 series have no map results from any source** (28 on 2026-10-02): Liquipedia does not cover them or has no
    record.
-5. **Stage 5:** Korea and China, results only (`region_sources` is declared; no data loaded). Hero bans would come
-   with them: Liquipedia records bans for every region, but none of their leagues' pages is stored.
+5. **Stage 5, before it goes to production:** built, reviewed and loaded locally only (`docs/liquipedia.md`, Stage 5). The
+   name-clash review was made against a local copy whose FACEIT data ends 2026-07-06, so check the new players and teams
+   against production's names before loading there.
 6. **The nightly ingest starts hours after its cron.** `ingest.yml` is scheduled for 05:35 / 06:35 UTC (22:35
    Pacific), but real runs started between 11:00 and 16:30 UTC over 2026-10-29 to 11-04, and the 2026-10-31 run took
    nine hours (11:06 to 19:59 UTC, failed). Worth understanding on its own: GitHub's schedule lag, a queue, or something

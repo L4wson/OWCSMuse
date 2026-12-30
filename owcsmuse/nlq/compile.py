@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Optional, Union
 
+from ..regions import region_filter
 from .schema import DERIVED_METRICS, StructuredQuery, Unanswerable
 from .validate import TYPED_STATS, Validated
 
@@ -150,7 +151,7 @@ def _slice(clauses: list[str], params: list[Any], v: Validated, prefix: str = ""
     f = v.query.filters
     _where(clauses, params, f"{prefix}season", season or f.season)
     _where(clauses, params, f"{prefix}championship_id", v.championship_ids or None)
-    _where(clauses, params, f"{prefix}region", f.region)
+    region_filter(clauses, params, v.query, prefix)
     _where(clauses, params, f"{prefix}org_key", org_key)
     _where(clauses, params, f"{prefix}map_name", v.map_name)
     _where(clauses, params, f"{prefix}game_mode", v.mode_name)
@@ -317,7 +318,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         clauses, params = [a_sql, b_sql], a_params + b_params
         _where(clauses, params, "season", f.season)
         _where(clauses, params, "championship_id", champ)
-        _where(clauses, params, "region", f.region)
+        region_filter(clauses, params, q)
         sql = (
             "SELECT %s AS team, %s AS opponent, count(*) FILTER (WHERE won) AS wins, count(*) FILTER (WHERE NOT won) AS losses, "
             "sum(map_wins) AS map_wins, sum(map_losses) AS map_losses, count(*) AS matches, sum(maps_played) AS maps, "
@@ -338,7 +339,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
             _where(clauses, params, "t.org_key", team_key)
         _where(clauses, params, "t.season", f.season)
         _where(clauses, params, "t.championship_id", champ)
-        _where(clauses, params, "t.region", f.region)
+        region_filter(clauses, params, q, "t.")
         _group(clauses, params, "t", f.group)
         use_maps = bool(v.map_name or v.mode_name) or q.metric in ("map_wins", "map_losses", "map_win_rate", "maps")
         if use_maps:
@@ -376,7 +377,7 @@ def _compile(v: Validated, r: Resolved) -> CompileResult:
         clauses, params = [], []
         _where(clauses, params, "season", f.season)
         _where(clauses, params, "championship_id", champ)
-        _where(clauses, params, "region", f.region)
+        region_filter(clauses, params, q)
         if q.entity == "map":
             _where(clauses, params, "game_mode", v.mode_name)
         else:

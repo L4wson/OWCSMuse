@@ -199,7 +199,16 @@ def test_a_stat_lan_pages_do_not_keep_is_refused_by_name(lan):
     assert "'Final Blows'" in a.reason and "LAN player stats are only" in a.reason
     a = ask(lan["conn"], "who had the most final blows in 2025")
     assert a.status == "ok" and any("OWCS 2025 World Finals" in n and "LAN player stats are only" in n for n in a.notes)
-    assert "World Finals" not in str(a.results_only)
+    assert "OWCS 2025 World Finals" not in str(a.results_only)
+
+
+@pytest.mark.parametrize("who", ["Al Qadsiah", "Quartz"])
+def test_someone_with_lan_stats_alone_is_refused_a_stat_they_do_not_hold(lan, who):
+    """Not a blank total, and not "no player stats from any source"."""
+    a = ask(lan["conn"], f"{who} final blows in 2025")
+    assert (a.status, a.code) == ("cannot_answer", "results_only")
+    assert "their only player stats are from LANs, which are Eliminations, Assists" in a.reason
+    assert ask(lan["conn"], f"{who} eliminations in 2025").status == "ok"
 
 
 def test_an_event_whose_pages_have_no_player_stats_stays_results_only(lan):

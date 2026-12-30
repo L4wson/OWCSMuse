@@ -18,7 +18,7 @@ starts:
 | 2 | enrich the 76 result-only series with map-level results, source recorded per field | done: 33 of them are exact-linked and now enriched (122 maps); see below |
 | 3 | source-agnostic match model and cross-source identity | done (closed 2026-10-02): see **Stage 3: closing summary** below |
 | 4 | LAN and international events | done (2026-10-09; 4 of 15 approved requests): EWC 2024, the 2024 and 2025 World Finals, the 2025 Champions Clash and the 2025 and 2026 Midseason Championships as `lp:` championships, with placings, every team decided and loaded (see **Stage 4** below) |
-| 5 | Korea and China, results only | not started |
+| 5 | Korea, China and the Asia events, results only | built, reviewed and loaded locally 2026-12-29, 10 requests; not in production (see **Stage 5** below) |
 
 ### The client (Stage 0)
 
@@ -266,7 +266,7 @@ owner-decided exception (`cross_region_ok` in every window's evidence, listed un
 
 A source may carry a slice without carrying what a question needs from it. `region_sources` (migration
 `031_capabilities.sql`) declares per region which sources cover it and whether any of them records player stats
-(`korea`: `{liquipedia}`, no); `source_capabilities` derives per included championship, from `series` provenance,
+(`korea`, `china`, `asia`: `{liquipedia}`, no); `source_capabilities` derives per included championship, from `series` provenance,
 whether it has series results, map results and player stats, and which sources it came from. The query layer asks
 what a question needs (`player_stats`, `maps` or `series`) and checks the slice it draws on: a results-only slice
 refuses a player-stat question with reason code `results_only` and the alternatives a results-only slice can answer;
@@ -433,6 +433,32 @@ Found while loading, and fixed:
   player's evidence reads the map score from its round: a 10-row player leaderboard took 22-40 s, now under a second.
 - **Suggestions pair teams and players that met on maps.** The two most active were paired blindly and one pair
   answered no data; the golden suite now asks every suggestion and fails on any that does not answer.
+
+### Stage 5: Korea, China and the Asia events (2026-12-29, local only)
+
+35 pages and 687 matches (Korea 404, China 192, Asia 91), and the 2026 World Finals (22), all reviewed rows of
+`scope/liquipedia_events.json`. Nothing new collects them: they are `lp:` championships like Stage 4's, through the same
+client, cache, coverage ledger and load order.
+
+- **Region.** A page belongs to the league it names before the continent it sits under: `2025/Asia/Stage_1/Korea` is
+  Korea, `2025/Asia/Stage_1` is Asia. The rule for what a question counts is `owcsmuse/regions.py`: no region named
+  counts everything; a stage named with a region counts that region alone; Korea with a team or player and no stage is
+  its league plus the Asia events those teams played, and the answer says so. A team that never played the Korean league
+  that season is never counted as Korean.
+- **Players** are matched by Liquipedia page, so a player who moved region is one player. 207 pages are
+  Liquipedia-only players, Proper (not FACEIT's kevster) and Kong_Chunting (Kyo) among them by the owner's decision; the
+  owner linked Smurf and Aniyun to their FACEIT accounts. A page that resembles a FACEIT player is never linked unreviewed.
+- **Teams.** 57 Liquipedia-only orgs, one per Liquipedia team name; a rename is merged only when the owner says so. ONSIDE GAMING, ZAN Esports
+  and their 2026 collaboration ZANSIDE GAMING are three teams (owner, 2026-12-29).
+- **Shared names.** `entity_names` counts the Liquipedia-only series a player was fielded in (055), and the one player who
+  goes by a name beats a player who once used it: "Proper" had answered for kevster.
+- **No player stats** exist for any of it: refused as `results_only`, also for a team or player who has none anywhere.
+- **Spelling.** A handful of records type a mode wrongly ("Hybrd", "Conrol", "team"); a known map keeps its own mode.
+- **Gaps on Liquipedia:** the 2026 China Stage 2 playoffs have placings and no matches; one Asia forfeit has no score;
+  one China series lacks a map and another a map's score; WAY's line-up is missing from two 2025 Korea Stage 2 series;
+  three Korean maps record one ban (`ONE_BAN_RECORDED` in `owcsmuse/consistency.py`). There was no OWCS China in 2024.
+- **`series` was rewritten** (055, same columns and rows): it compared the two sides of every Liquipedia record pair by
+  pair, so twice the records made every answer three to five times slower.
 
 ### Partner teams (2026-10-10)
 

@@ -93,14 +93,14 @@ LIMITATIONS: tuple[Limitation, ...] = (
     ),
     Limitation(
         "scope_na_emea",
-        "Scope is OWCS NA + EMEA main competition",
-        "The Korea, China, Japan and Pacific regional leagues are not ingested, nor are open qualifiers, community "
-        "cups or the relegation brackets held outside the main series. A leaderboard here is a leaderboard of NA and "
-        "EMEA main-competition play plus the international events (Dreamhack Dallas, EWC 2024, the World Finals, "
-        "Midseason Championships and Champions Clash), not of OWCS worldwide. The international events other than "
-        "Dallas have their results from Liquipedia: they answer records, head-to-heads and placings, and a player stat "
-        "only where LAN match records from outside FACEIT and Liquipedia are loaded and linked (the 2025 World Finals and the 2026 Champions "
-        "Clash, Midseason Championship and World Finals: eliminations, assists, deaths, damage, healing and mitigation per map).",
+        "Scope is the OWCS main competition, with player stats for NA and EMEA and some LANs only",
+        "Player stats exist only where FACEIT recorded them, in NA and EMEA, so a player leaderboard ranks those two "
+        "regions, plus the LAN events whose player stats are loaded and linked (the 2025 World Finals and the 2026 "
+        "Champions Clash, Midseason Championship and World Finals: eliminations, assists, deaths, damage, healing and "
+        "mitigation per map). OWCS Korea, OWCS China, the Asia events and the international events other than Dreamhack "
+        "Dallas have their results from Liquipedia: they answer records, head-to-heads and map results, and no other "
+        "player stat. The Japan and Pacific regional leagues are not ingested, nor are open qualifiers, community cups or "
+        "the relegation brackets held outside the main series.",
     ),
     Limitation(
         "results_only_source",

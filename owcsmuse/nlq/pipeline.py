@@ -16,6 +16,7 @@ from ..liquipedia.attribution import render_lines as render_attribution
 from ..aggregates import stat_coverage_summary
 from ..limitations import applicable as applicable_limitations
 from ..log import get_logger, log_event
+from ..regions import label, region_filter
 from ..resolve import Candidate, fold, resolve
 from . import bans
 from .columns import UNDESCRIBED
@@ -26,7 +27,7 @@ from .membership import history_matches, team_history
 from .parser import parse_question
 from .sentence import render_sentence, render_unanswerable
 from .schema import StructuredQuery, Unanswerable
-from .validate import SchemaInfo, Validated, resolve_period, validate
+from .validate import LAN_LIST, LAN_TIP, STATS_WHERE, SchemaInfo, Validated, and_list, lan_records, needs, resolve_period, validate
 from .words import KnownNames, only_listed
 
 log = get_logger("owcsmuse.nlq")
@@ -92,7 +93,8 @@ def _decide(cands: list[Candidate]) -> tuple[Optional[Candidate], bool]:
 
     An entity with no matches in scope is not a real alternative: when several
     candidates score equally and only one of them has data, that one is the
-    answer. The empty namesake stays addressable by its id.
+    answer. The empty namesake stays addressable by its id. Nor is a player who
+    once used a name an alternative to the one player who goes by it.
     """
     if not cands:
         return None, False
@@ -101,6 +103,9 @@ def _decide(cands: list[Candidate]) -> tuple[Optional[Candidate], bool]:
     tied_with_data = [c for c in tied if c.matches]
     if len(tied) > 1 and len(tied_with_data) == 1:
         return tied_with_data[0], False
+    current = [c for c in tied_with_data if not c.name_kind.startswith("historical")]
+    if len(tied_with_data) > 1 and len(current) == 1 and all(c.entity_type == "player" for c in tied_with_data):
+        return current[0], False
     top = cands[0]
     # the same rule for a near score: a namesake with no matches in scope does not block one that has them ("Timeless"
     # against an org "Timeless Ethereal" with no series loaded asked which). Both with data is still a real question.
@@ -232,7 +237,7 @@ def _results_only_alternatives(question: str, q: StructuredQuery, r: Resolved) -
         out.append(f"{season}{champ} standings")
         out.append(f"team with the most series wins at the {season}{champ}")
     if q.filters.region:
-        stripped = re.sub(r"\b(in|for)\s+(the\s+)?(korea|south korea|korean|na|emea|eu|europe|north america|international)\b",
+        stripped = re.sub(r"\b(in|for)\s+(the\s+)?(korea|south korea|korean|kr|china|chinese|cn|asia|asian|na|emea|eu|europe|north america|international)\b",
                            "", question or "", flags=re.I).strip()
         stripped = re.sub(r"\s{2,}", " ", stripped)
         if stripped and stripped != question:
@@ -296,18 +301,26 @@ def _pairing_sides(conn: psycopg.Connection, q: StructuredQuery, r: Resolved) ->
     a_sql, a_params = side_clause(r.subject_id, r.subject_type, r, "team_id", alias="f")
     opp_sql, opp_params = side_clause(r.opponent_id, r.opponent_type, r, "opponent_team_id", alias="f")
     same_sql, same_params = side_clause(r.opponent_id, r.opponent_type, r, "team_id", alias="f")
-    season = "(%s::int IS NULL OR f.season = %s) AND (%s::text IS NULL OR f.region = %s)"
-    cut = [q.filters.season] * 2 + [q.filters.region] * 2
+    cut_sql, cut = _season_region_sql(q)
     return _one(conn, "pairing_sides_failed",
-                f"""SELECT (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {opp_sql} AND {season}) AS opposed,
-                           (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {same_sql} AND {season}) AS same_side""",
+                f"""SELECT (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {opp_sql} AND {cut_sql}) AS opposed,
+                           (SELECT count(*) FROM fact_team_matches f WHERE {a_sql} AND {same_sql} AND {cut_sql}) AS same_side""",
                 a_params + opp_params + cut + a_params + same_params + cut) or {"opposed": 0, "same_side": 0}
+
+
+def _season_region_sql(q: StructuredQuery) -> tuple[str, list[Any]]:
+    """The season and region the record was cut by, on `fact_team_matches f`."""
+    clauses: list[str] = ["true"]
+    params: list[Any] = []
+    _where(clauses, params, "f.season", q.filters.season)
+    region_filter(clauses, params, q, "f.")
+    return " AND ".join(clauses), params
 
 
 def _season_region(q: StructuredQuery) -> str:
     """The filters the pairing counts are cut by, as words: " in 2024", " in 2024 in EMEA"."""
     f = q.filters
-    return (f" in {f.season}" if f.season else "") + (f" in {f.region.upper()}" if f.region else "")
+    return (f" in {f.season}" if f.season else "") + (f" in {label(f.region)}" if f.region else "")
 
 
 def _never_opposed_reason(q: StructuredQuery, r: Resolved, sides: dict[str, int]) -> Optional[str]:
@@ -346,14 +359,14 @@ def _missing_maps_note(conn: psycopg.Connection, q: StructuredQuery, r: Resolved
     else:
         view, pair, pair_params = "fact_team_maps", "", []
         met, further, whose = "They did meet:", "between them", "their"
+    cut_sql, cut = _season_region_sql(q)
     row = _one(conn, "missing_maps_note_failed",
                f"""SELECT count(*) AS matches, sum(coalesce(f.map_wins, 0) + coalesce(f.map_losses, 0)) AS maps,
                           array_agg(DISTINCT f.season ORDER BY f.season) AS seasons
                      FROM fact_team_matches f
-                    WHERE {a_sql} AND {b_sql} AND (%s::int IS NULL OR f.season = %s)
-                      AND (%s::text IS NULL OR f.region = %s)
+                    WHERE {a_sql} AND {b_sql} AND {cut_sql}
                       AND NOT EXISTS (SELECT 1 FROM {view} v WHERE v.match_id = f.match_id{pair})""",
-               a_params + b_params + [q.filters.season] * 2 + [q.filters.region] * 2 + pair_params)
+               a_params + b_params + cut + pair_params)
     if not row or not row["matches"]:
         return []
     n = row["matches"]
@@ -377,7 +390,7 @@ def _slice_phrase(q: StructuredQuery) -> str:
     if f.mode:
         parts.append(f"on {f.mode} maps")
     if f.region:
-        parts.append(f"in {f.region.upper()}")
+        parts.append(f"in {label(f.region)}")
     return " ".join(parts)
 
 
@@ -391,6 +404,30 @@ def _entity_footprint(conn: psycopg.Connection, r: Resolved) -> Optional[dict]:
     row = _one(conn, "entity_footprint_failed", f"SELECT array_agg(DISTINCT season ORDER BY season) AS seasons, "
                                                 f"{counted} AS n FROM {source} = %s", [key])
     return row and {"seasons": [x for x in (row["seasons"] or []) if x is not None], "count": row["n"], "unit": unit}
+
+
+def _no_stats_anywhere(conn: psycopg.Connection, v: Validated, r: Resolved, info: SchemaInfo) -> Optional[Unanswerable]:
+    """Someone none of whose series in this slice has player stats: say that, not that they are missing from the
+    warehouse (a Korean team's eliminations). Or whose only ones are a LAN's, which do not hold the stat asked for."""
+    clauses, params = side_clause(r.subject_id, r.subject_type, r, "team_id", alias="f")
+    cut_sql, cut = _season_region_sql(v.query)
+    champs, champ_params = (" AND f.championship_id = ANY(%s)", [v.championship_ids]) if v.championship_ids else ("", [])
+    row = _one(conn, "no_stats_anywhere_failed",
+               f"""SELECT count(DISTINCT f.match_id) AS n, array_agg(DISTINCT f.region) AS regions,
+                          bool_or(EXISTS (SELECT 1 FROM match_players mp WHERE mp.match_id = f.match_id)) AS has_stats,
+                          bool_or(EXISTS (SELECT 1 FROM fact_lan_player_maps lan WHERE lan.match_id = f.match_id)) AS has_lan
+                     FROM fact_team_matches f WHERE {clauses} AND {cut_sql}{champs}""", params + cut + champ_params)
+    if not row or not row["n"] or row["has_stats"] or (row["has_lan"] and lan_records(v.query.metric, info)):
+        return None
+    season = f" in {v.query.filters.season}" if v.query.filters.season else ""
+    if row["has_lan"]:
+        return Unanswerable(code="results_only", suggestions=[LAN_TIP],
+                            reason=f"no source records '{v.query.metric}' for {r.subject_name}{season}: their only player "
+                                   f"stats are from LANs, which are {LAN_LIST}")
+    where = and_list(sorted(label(x) for x in row["regions"]))
+    return Unanswerable(code="results_only", suggestions=[STATS_WHERE],
+                        reason=f"there are no player stats for {r.subject_name}{season}: their {row['n']} series "
+                               f"({where}) have results only, from every source")
 
 
 def _empty_slice(conn: psycopg.Connection, question: str, q: StructuredQuery, r: Resolved) -> tuple[str, list[str], list[str]]:
@@ -409,7 +446,7 @@ def _empty_slice(conn: psycopg.Connection, question: str, q: StructuredQuery, r:
     seasons = foot["seasons"]
     if not foot["count"]:
         return (f"{name} is in the warehouse but has no {foot['unit']} in scope",
-                ["FACEIT recorded nothing for them in the OWCS NA + EMEA main competition."], [])
+                ["No source records anything for them in the OWCS main competition."], [])
     have = ", ".join(map(str, seasons))
     if q.filters.season and q.filters.season not in seasons:
         reason = f"{name} has no {foot['unit']} in {q.filters.season}; the seasons they do have are {have}"
@@ -444,7 +481,7 @@ def _membership_answer(conn: psycopg.Connection, question: str, q: StructuredQue
         reason = (f"{name} has no series{where} with a declared line-up in scope"
                   + (f"; the seasons they do appear in are {have}" if have else ""))
         u = Unanswerable(code="no_data", reason=reason,
-                         suggestions=["FACEIT line-ups exist only for the OWCS NA + EMEA main competition in scope."])
+                         suggestions=["Line-ups cover the OWCS main competition: NA, EMEA, Korea, China, the Asia and the international events."])
         alts = [f"what team is {name} on"] if have else []
         return _cannot(question, u, q, used, pre.entities, alts)
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows,
@@ -508,7 +545,6 @@ def _placement_answer(conn: psycopg.Connection, question: str, q: StructuredQuer
     return a
 
 
-_REGION_LABEL = {"na": "NA", "emea": "EMEA", "korea": "Korea", "china": "China", "japan": "Japan", "pacific": "Pacific"}
 
 
 def _group_members(conn: psycopg.Connection, group: str, seasons: Optional[list[int]] = None,
@@ -530,7 +566,7 @@ def _members_phrase(rows: list[dict]) -> str:
         for r in rows:
             if r["season"] == season:
                 regions.setdefault(r["region"], []).append(r["team"])
-        out.append(f"{season} - " + "; ".join(f"{_REGION_LABEL.get(reg, reg)}: {', '.join(t)}" for reg, t in regions.items()))
+        out.append(f"{season} - " + "; ".join(f"{label(reg)}: {', '.join(t)}" for reg, t in regions.items()))
     return " | ".join(out)
 
 
@@ -549,7 +585,7 @@ def _group_answer(conn: psycopg.Connection, question: str, q: StructuredQuery, p
     rows = _group_members(conn, f.group, [season], f.region)
     if not rows:
         u = Unanswerable(code="no_data", reason=f"no {f.group} teams are recorded for {season}"
-                                                + (f" in {_REGION_LABEL.get(f.region, f.region)}" if f.region else ""))
+                                                + (f" in {label(f.region)}" if f.region else ""))
         return _cannot(question, u, q, used, pre.entities)
     a = Answer(status="ok", question=question, query=q.compact(), entities=pre.entities, rows=rows,
                description=f"{f.group} teams", parser=used)
@@ -878,7 +914,7 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
                 asked = _slice_phrase(q)      # every filter: "never" is only true of the slice that was asked for
                 reason = (f"{left} and {right} never faced each other{' ' + asked if asked else ''} "
                           "in the competitions in scope")
-                tips = ["Check the spelling, or widen the season; scope is OWCS NA + EMEA main competition."]
+                tips = ["Check the spelling, or widen the season; scope is the OWCS main competition, not its qualifiers."]
             u = Unanswerable(code="no_data", reason=reason, suggestions=tips)
             a = _cannot(question, u, q, used, pre.entities,
                         _alternatives(question, q, r, coverage, met_but_no_maps=bool(notes)))
@@ -932,6 +968,12 @@ def _ask(conn: psycopg.Connection, question: str, parser: str, info: Optional[Sc
                          suggestions=["A series record against someone counts the series they were on opposite sides of."])
         a = _cannot(question, u, q, used, pre.entities, _alternatives(question, q, r, coverage))
         a.coverage, a.notes, a.limitations = coverage, notes, limitations
+        return a
+    blank = not rows or (len(rows) == 1 and rows[0].get("player_map_rows") == 0)      # a team's row totals no map
+    if blank and r.subject_id and needs(v.query, info) == "player_stats" and (u := _no_stats_anywhere(conn, v, r, info)):
+        a = _cannot(question, u, q, used, pre.entities, _results_only_alternatives(question, q, r))
+        a.limitations = limitations
+        a.sql, a.params = trace
         return a
     if not rows:
         reason, tips, swaps = _empty_slice(conn, question, q, r)

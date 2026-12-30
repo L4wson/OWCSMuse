@@ -1,6 +1,14 @@
 {
   "note": "Reviewed Liquipedia player page -> FACEIT player. entity_id null means a Liquipedia-born player with no FACEIT id (it gets id lp:player:<page>). `rejections` are page|guid pairs reviewed and turned down. Edit by hand or with `python -m owcsmuse identity decide` / `identity reject`.",
   "decisions": {
+    "A1IEN": {
+      "entity_id": null,
+      "handle": "A1IEN",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "ACETKILLER": {
       "entity_id": null,
       "handle": "ACETKILLER",
@@ -41,6 +49,22 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "ARCHE": {
+      "entity_id": null,
+      "handle": "ARCHE",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "AZENT": {
+      "entity_id": null,
+      "handle": "AZENT",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Abbs": {
       "entity_id": "fc66dfcb-b814-41bd-b66d-7149149e9585",
       "handle": "Abbs",
@@ -73,6 +97,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Achieve": {
+      "entity_id": null,
+      "handle": "Achieve",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Ackyyy": {
       "entity_id": null,
       "handle": "Ackyyy",
@@ -80,6 +112,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Adam_(Australian_player)": {
+      "entity_id": null,
+      "handle": "Adam",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Ade": {
       "entity_id": "9aa12273-c1db-4df9-a952-847d4aea8801",
@@ -104,6 +144,46 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Admiral' stood on the same side as FACEIT 41c50d1a (Admiral / AdmiralRaptr) in 42 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Ado": {
+      "entity_id": null,
+      "handle": "Ado",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Aester": {
+      "entity_id": null,
+      "handle": "Aester",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Agony_(Chinese_player)": {
+      "entity_id": null,
+      "handle": "Agony",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Aiden": {
+      "entity_id": null,
+      "handle": "Aiden",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Akie": {
+      "entity_id": null,
+      "handle": "Akie",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Alba": {
       "entity_id": "d046fee2-3480-4c15-981c-08ea0e4a99da",
@@ -177,6 +257,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Aniyun": {
+      "entity_id": "dd08333b-550b-4217-922d-cf06b0910c03",
+      "handle": "Aniyun",
+      "real_name": null,
+      "note": "decided by the owner (2026-12-29): 99DIVINE's Aniyun is the 2024 NA FACEIT player",
+      "display": null,
+      "decided_at": "2026-12-30T00:08:15+00:00"
+    },
     "AoD": {
       "entity_id": null,
       "handle": "DarkLordAoD",
@@ -185,6 +273,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Architect": {
+      "entity_id": null,
+      "handle": "Architect",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Aresona": {
       "entity_id": null,
       "handle": "Aresona",
@@ -192,6 +288,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Argon": {
+      "entity_id": null,
+      "handle": "Argon",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Ariel2": {
       "entity_id": "3c07c474-37ab-43dd-8d8d-e4ccb6de31ed",
@@ -216,6 +320,14 @@
       "note": "accepted strong proposal: 'Aspect' stood on the same side as FACEIT 51bde807 (aspect / aspect_ow) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Asphy": {
+      "entity_id": null,
+      "handle": "asphy",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Astro_(Canadian_player)": {
       "entity_id": "e78965e3-6fdc-437d-ab8f-b859e283dfdf",
@@ -273,6 +385,30 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "B4yadere": {
+      "entity_id": null,
+      "handle": "b4yadere",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "BABAYAGA": {
+      "entity_id": null,
+      "handle": "BABAYAGA",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "BL1NK": {
+      "entity_id": null,
+      "handle": "BL1NK",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Backbone": {
       "entity_id": "a12c7612-d162-4a26-8053-ece68c1f67f7",
       "handle": "Backbone",
@@ -312,6 +448,22 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'baz' stood on the same side as FACEIT 029bf891 (Baz / BazOdub) in 13 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Becky": {
+      "entity_id": null,
+      "handle": "Becky",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Belief": {
+      "entity_id": null,
+      "handle": "Belief",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Belosrea": {
       "entity_id": null,
@@ -409,6 +561,22 @@
       "display": null,
       "decided_at": "2026-10-02T04:24:29+00:00"
     },
+    "CARU": {
+      "entity_id": null,
+      "handle": "CARU",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "CC2": {
+      "entity_id": null,
+      "handle": "CC2",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "CH0R0NG": {
       "entity_id": null,
       "handle": "CH0R0NG",
@@ -417,6 +585,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "CHONLEE": {
+      "entity_id": null,
+      "handle": "CHONLEE",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "CLEAR": {
       "entity_id": "a50e5d9c-e00c-476d-86a9-04ab1403d09d",
       "handle": "CLEAR",
@@ -424,6 +600,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'CLEAR' stood on the same side as FACEIT a50e5d9c (CLEAR / CLEAROW) in 17 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Caffeine": {
+      "entity_id": null,
+      "handle": "Caffeine",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Cal": {
       "entity_id": "063527f2-708b-4e98-b93b-afe4b4652fb6",
@@ -440,6 +624,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Cao_Yuzhong": {
+      "entity_id": null,
+      "handle": "Sea",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Cartifan22": {
       "entity_id": "d1227d2c-f885-4729-b4de-77e20f08511d",
@@ -464,6 +656,22 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Chang": {
+      "entity_id": null,
+      "handle": "chang",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Chang_Jin": {
+      "entity_id": null,
+      "handle": "SINCE",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Chase": {
       "entity_id": "23c11b19-5748-4890-87da-7d41db6a46cd",
@@ -497,6 +705,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Chen_Guanru": {
+      "entity_id": null,
+      "handle": "Mercury",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Chen_Jingyi": {
       "entity_id": null,
       "handle": "Lengsa",
@@ -504,6 +720,46 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Chen_Shihang": {
+      "entity_id": null,
+      "handle": "feiyang",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Chen_Shuhan": {
+      "entity_id": null,
+      "handle": "Genius91",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Chen_Xinyuan": {
+      "entity_id": null,
+      "handle": "CCJPITY",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Chen_Yu": {
+      "entity_id": null,
+      "handle": "Hypnos",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Chen_Ziqi": {
+      "entity_id": null,
+      "handle": "Upan",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "ChiYo": {
       "entity_id": null,
@@ -657,6 +913,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "D0D0": {
+      "entity_id": null,
+      "handle": "D0D0",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "D0nghun": {
       "entity_id": null,
       "handle": "D0nghun",
@@ -664,6 +928,22 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "D4RT": {
+      "entity_id": null,
+      "handle": "D4RT",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "DAEGUN": {
+      "entity_id": null,
+      "handle": "DAEGUN",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "DONGHAK": {
       "entity_id": null,
@@ -673,6 +953,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "DOX_(Kim_Jun-seo)": {
+      "entity_id": null,
+      "handle": "DOX",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Daan": {
       "entity_id": "0d7d6089-6bbf-4b12-be2b-390df1f6397c",
       "handle": "Daan",
@@ -680,6 +968,30 @@
       "note": "accepted strong proposal: 'Daan' stood on the same side as FACEIT 0d7d6089 (Daan / Daanow) in 9 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Daisy": {
+      "entity_id": null,
+      "handle": "Daisy",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Damo": {
+      "entity_id": null,
+      "handle": "Damo",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Dank": {
+      "entity_id": null,
+      "handle": "Dank",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Dannedd": {
       "entity_id": "351d0911-6c56-47a1-8e23-d571479fdb40",
@@ -729,6 +1041,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Decay": {
+      "entity_id": null,
+      "handle": "Decay",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Delusion": {
       "entity_id": "587d6e40-026e-4f29-b090-25e7c395b906",
       "handle": "kai41",
@@ -745,6 +1065,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Deng_Shihang": {
+      "entity_id": null,
+      "handle": "Pride",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Depsi": {
       "entity_id": "c8f35360-a5cc-4687-86a8-b1c2ebae142d",
       "handle": "Depsi",
@@ -752,6 +1080,14 @@
       "note": "accepted strong proposal: 'Depsi' stood on the same side as FACEIT c8f35360 (Depsi / Depsi_ow) in 3 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Ding_Menghan": {
+      "entity_id": null,
+      "handle": "Meng",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Dip": {
       "entity_id": "05e09403-6d01-4ea5-bd1e-3e9dabf8957b",
@@ -801,6 +1137,22 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Dosoldier": {
+      "entity_id": null,
+      "handle": "Dosoldier",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Doux": {
+      "entity_id": null,
+      "handle": "Doux",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Dove": {
       "entity_id": "ed2c5c0c-6348-469e-bee6-4c0def6d9f08",
       "handle": "Dove",
@@ -824,6 +1176,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Drunk' stood on the same side as FACEIT c28135e8 (Drunk / drunkow) in 5 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Dumbbell": {
+      "entity_id": null,
+      "handle": "Dumbbell",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Durpee": {
       "entity_id": "1af02501-81a7-4121-b1c9-854dfddcdea6",
@@ -865,6 +1225,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Edison": {
+      "entity_id": null,
+      "handle": "Edison",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "EgS": {
       "entity_id": "5bd0739c-4e52-49d2-b221-4da542bf0b5c",
       "handle": "EgS",
@@ -896,6 +1264,30 @@
       "note": "accepted strong proposal: 'Emmeryn' stood on the same side as FACEIT 36954774 (Emmeryn) in 3 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "EmolGa": {
+      "entity_id": null,
+      "handle": "EmolGa",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Epic": {
+      "entity_id": null,
+      "handle": "epic",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Epictrolls4": {
+      "entity_id": null,
+      "handle": "Epictrolls4",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Erikek": {
       "entity_id": "6f61666c-4afd-48f8-8e29-0d762151b2fe",
@@ -961,6 +1353,22 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "F1nally": {
+      "entity_id": null,
+      "handle": "F1nally",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "FARMER": {
+      "entity_id": null,
+      "handle": "FARMER",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "FDGod": {
       "entity_id": "1ab8c25f-15f0-4707-acc9-4718c88157da",
       "handle": "FDGod",
@@ -1009,6 +1417,22 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Fan_Zi": {
+      "entity_id": null,
+      "handle": "fya",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Fate": {
+      "entity_id": null,
+      "handle": "Fate",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Fate_(British_player)": {
       "entity_id": null,
       "handle": "fate",
@@ -1016,6 +1440,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Fearful": {
+      "entity_id": null,
+      "handle": "Fearful",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Fearless": {
       "entity_id": null,
@@ -1065,6 +1497,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Finale": {
+      "entity_id": null,
+      "handle": "Finale",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "FishCake": {
       "entity_id": "63828279-f8ad-4cdf-bd43-ab27d08f87f0",
       "handle": "FishCake",
@@ -1081,6 +1521,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "FlickiMinaj": {
+      "entity_id": null,
+      "handle": "FlickiMinaj",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Flipper": {
       "entity_id": "9c61aefb-fb8d-4c69-86ff-3a19ea9b1003",
       "handle": "Flipper",
@@ -1096,6 +1544,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Flos": {
+      "entity_id": null,
+      "handle": "Flos",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Fone": {
       "entity_id": "612cb222-3bb1-4980-bcae-cf245c7c32a7",
@@ -1120,6 +1576,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Frogger": {
+      "entity_id": null,
+      "handle": "Frogger",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "FrothyFilly7": {
       "entity_id": "083989e0-81a4-4f83-8dc3-e5222f0df695",
@@ -1153,6 +1617,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Gaisen": {
+      "entity_id": null,
+      "handle": "Gaisen",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Galaa": {
       "entity_id": "04d8399b-8ae4-4142-92dd-512021980e5f",
       "handle": "Galaa",
@@ -1160,6 +1632,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Galaa' stood on the same side as FACEIT 04d8399b (Galaa / Galaavv) in 44 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Gamjung": {
+      "entity_id": null,
+      "handle": "Gamjung",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Garchomp": {
       "entity_id": "fde38cde-e928-4d21-9b11-382d0ed34b4f",
@@ -1200,6 +1680,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'GoldenPants' stood on the same side as FACEIT 0c88427e (GoldenPants / goldenpants2) in 5 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Gong_Zixi": {
+      "entity_id": null,
+      "handle": "Xii",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Goose_(Matthew_Gisi)": {
       "entity_id": "18d3bee6-d7a8-45e3-a0b0-2b3853d8770c",
@@ -1249,6 +1737,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Gur3um": {
+      "entity_id": null,
+      "handle": "Gur3um",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Gurkmeister": {
       "entity_id": null,
       "handle": "Gurkmeister",
@@ -1273,6 +1769,22 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "HEISER": {
+      "entity_id": null,
+      "handle": "HEISER",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "HYEON_(Kim_Seong-hyeon)": {
+      "entity_id": null,
+      "handle": "HYEON",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Hadi": {
       "entity_id": "5f60ca5b-92be-4673-b2c6-06623b111467",
       "handle": "Hadi",
@@ -1280,6 +1792,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Hadi' stood on the same side as FACEIT 5f60ca5b (Hadi / HadiOW2) in 9 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Haitei": {
+      "entity_id": null,
+      "handle": "Undersea",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Haku_(Saudi_Arabian_player)": {
       "entity_id": "7928a18c-bbe9-403b-936a-d5df7355b6e3",
@@ -1297,6 +1817,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Hamster": {
+      "entity_id": null,
+      "handle": "Hamster",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Hanbei": {
       "entity_id": "832e46b6-d337-412b-acd7-cfc4e5bd5467",
       "handle": "Hanbei",
@@ -1312,6 +1840,22 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Hao_Zijie": {
+      "entity_id": null,
+      "handle": "wh4le",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Haodazh1": {
+      "entity_id": null,
+      "handle": "Haodazh1",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Happy": {
       "entity_id": "6831b4c5-962a-44b8-9b1b-00d60bc58314",
@@ -1369,6 +1913,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Heesu": {
+      "entity_id": null,
+      "handle": "Heesu",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Helmerdrake": {
       "entity_id": "413efb56-fc30-451f-8c58-ed48b65cb393",
       "handle": "Helmerdrake",
@@ -1376,6 +1928,14 @@
       "note": "accepted strong proposal: 'Helmerdrake' stood on the same side as FACEIT 413efb56 (Helmerdrake) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Hidden": {
+      "entity_id": null,
+      "handle": "Hidden",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Hing3d": {
       "entity_id": "4f9d677c-8e66-4263-bf88-24a21779d765",
@@ -1409,6 +1969,22 @@
       "display": null,
       "decided_at": "2026-10-02T04:24:29+00:00"
     },
+    "Homerunball": {
+      "entity_id": null,
+      "handle": "Homerunball",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Hong_Yaohui": {
+      "entity_id": null,
+      "handle": "decade",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "HowsYourDay": {
       "entity_id": "4742daa3-62a6-4a90-9a31-638d37e1cc52",
       "handle": "HowsYourDay",
@@ -1424,6 +2000,22 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Huang_Canmei": {
+      "entity_id": null,
+      "handle": "Twe12e",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Huang_Lihongding": {
+      "entity_id": null,
+      "handle": "800",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Huang_Xin": {
       "entity_id": null,
@@ -1465,6 +2057,22 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Hyeonjun": {
+      "entity_id": null,
+      "handle": "Havira",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Hyunjae": {
+      "entity_id": null,
+      "handle": "Hyunjae",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Hêv": {
       "entity_id": null,
       "handle": "Hêv",
@@ -1472,6 +2080,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "IBaNG": {
+      "entity_id": null,
+      "handle": "IBaNG",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "ICy": {
       "entity_id": "dfce13a7-df35-49a7-bb21-d626092da5c0",
@@ -1497,6 +2113,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Ign0re": {
+      "entity_id": null,
+      "handle": "Ign0re",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Ilppi13": {
       "entity_id": "dde301bd-5327-4ab9-ac13-808e10c3b375",
       "handle": "ilppi13",
@@ -1513,6 +2137,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Imdaon": {
+      "entity_id": null,
+      "handle": "Imdaon",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Infekted": {
       "entity_id": "3d7e3522-9ef9-4c31-abe2-e10dd1c14270",
       "handle": "Infekted",
@@ -1520,6 +2152,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Infekted' stood on the same side as FACEIT 3d7e3522 (Infekted / Infektedow) in 40 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Ir1s": {
+      "entity_id": null,
+      "handle": "Ir1s",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Irony": {
       "entity_id": "95090451-b118-4d11-a693-20dafae48c01",
@@ -1553,6 +2193,22 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "JAYA": {
+      "entity_id": null,
+      "handle": "JAYA",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "JINSUNG": {
+      "entity_id": null,
+      "handle": "JINSUNG",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "JUTSU": {
       "entity_id": "c783deb8-d629-49f0-8a21-59db04e090ba",
       "handle": "JUTSU",
@@ -1568,6 +2224,14 @@
       "note": "accepted strong proposal: 'Jack' stood on the same side as FACEIT 10271a28 (Jack / Spracko) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Jackjieke": {
+      "entity_id": null,
+      "handle": "Jackjieke",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Jacob": {
       "entity_id": "683fd553-2850-41c9-bed0-4a7815eda629",
@@ -1585,6 +2249,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Jamelgong": {
+      "entity_id": null,
+      "handle": "Jamelgong",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Jasm1ne": {
       "entity_id": null,
       "handle": "Jasm1ne",
@@ -1593,6 +2265,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "JayCo": {
+      "entity_id": null,
+      "handle": "JayCo",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Jazza": {
       "entity_id": "210dcce0-f5fc-49bf-8b31-98dac578e6d7",
       "handle": "Jazza",
@@ -1600,6 +2280,14 @@
       "note": "accepted strong proposal: 'Jazza' stood on the same side as FACEIT 210dcce0 (JAZZA / jazza_fps) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Jeremy": {
+      "entity_id": null,
+      "handle": "Jeremy",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Jeremy87": {
       "entity_id": null,
@@ -1640,6 +2328,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Jonte' stood on the same side as FACEIT 67e334a1 (jonte / jonte--) in 7 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Joo": {
+      "entity_id": null,
+      "handle": "j003",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Joobi": {
       "entity_id": "abcbc9aa-e647-46d7-843e-873a388d79d9",
@@ -1688,6 +2384,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "K4ne": {
+      "entity_id": null,
+      "handle": "K4ne",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "KDM": {
       "entity_id": null,
@@ -1769,6 +2473,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Kalios": {
+      "entity_id": null,
+      "handle": "Kalios",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Kame": {
       "entity_id": null,
       "handle": "wntr",
@@ -1776,6 +2488,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Kang_Jintao": {
+      "entity_id": null,
+      "handle": "tengyuan",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Kani": {
       "entity_id": null,
@@ -1841,6 +2561,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Keios": {
+      "entity_id": null,
+      "handle": "Keios",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Kellan": {
       "entity_id": "19298c75-9d48-4dc5-9970-75509c11246c",
       "handle": "Kellan",
@@ -1905,6 +2633,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Kilo": {
+      "entity_id": null,
+      "handle": "Kilo",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Kio": {
       "entity_id": "0ce0d2fa-d449-4f39-ab92-0e69f7598904",
       "handle": "Kio",
@@ -1912,6 +2648,30 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Kio' stood on the same side as FACEIT 0ce0d2fa (Kiioo0 / Kio) in 14 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Kiru01": {
+      "entity_id": null,
+      "handle": "kiru01",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Kong_Chunting": {
+      "entity_id": null,
+      "handle": "Kyo",
+      "real_name": null,
+      "note": "decided by the owner (2026-12-29): Liquipedia-only player, not FACEIT ManagerKyo (a9ab2da5)",
+      "display": null,
+      "decided_at": "2026-12-30T00:08:15+00:00"
+    },
+    "Kong_Deyi": {
+      "entity_id": null,
+      "handle": "ShouSong",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Krawi": {
       "entity_id": "d7952438-251e-4ad0-aa66-4b4a13200146",
@@ -1953,6 +2713,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Ky0n": {
+      "entity_id": null,
+      "handle": "Ky0n",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Kyidk": {
       "entity_id": "2fad9fa7-8be7-49c7-967f-ea8ab0fa4d4b",
       "handle": "kyidk",
@@ -1960,6 +2728,14 @@
       "note": "accepted strong proposal: 'kyidk' stood on the same side as FACEIT 2fad9fa7 (kyidk / kyidk1) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "L1tPk": {
+      "entity_id": null,
+      "handle": "L1tPk",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "LBBD7": {
       "entity_id": "462c6480-274d-48a6-a5cf-d29d3b2dd786",
@@ -2017,6 +2793,22 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Lavender": {
+      "entity_id": null,
+      "handle": "Lavender",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "LeGo": {
+      "entity_id": null,
+      "handle": "LeGo",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "LeeJaeGon": {
       "entity_id": null,
       "handle": "LeeJaeGon",
@@ -2033,6 +2825,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Lei_Yujia": {
+      "entity_id": null,
+      "handle": "Jimmy",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Lenn": {
       "entity_id": null,
       "handle": "lenn",
@@ -2040,6 +2840,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Leonopteryx": {
+      "entity_id": null,
+      "handle": "Leonopteryx",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Lep": {
       "entity_id": "f2359218-1265-472c-8fbc-9c91183766f0",
@@ -2065,6 +2873,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Li_Qi": {
+      "entity_id": null,
+      "handle": "Moon1ightT",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Li_Xianyao": {
       "entity_id": null,
       "handle": "Mew",
@@ -2072,6 +2888,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Li_Yuanjinghao": {
+      "entity_id": null,
+      "handle": "Apr1ta",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Li_Zhuo": {
       "entity_id": null,
@@ -2081,6 +2905,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Liang_Yibin": {
+      "entity_id": null,
+      "handle": "Sara",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Lightt": {
       "entity_id": null,
       "handle": "Lightt",
@@ -2089,6 +2921,30 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Limbo": {
+      "entity_id": null,
+      "handle": "Limbo",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Liu_Jialue": {
+      "entity_id": null,
+      "handle": "GhostShadow",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Liu_Jieyi": {
+      "entity_id": null,
+      "handle": "JY2006",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Liu_Nian": {
       "entity_id": null,
       "handle": "Kaneki",
@@ -2096,6 +2952,22 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Liu_Xin": {
+      "entity_id": null,
+      "handle": "NuoRan",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Liu_Ziyi": {
+      "entity_id": null,
+      "handle": "BLX",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Loathen": {
       "entity_id": null,
@@ -2153,6 +3025,30 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Lumi": {
+      "entity_id": null,
+      "handle": "Lumi",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Luo_Jiahao": {
+      "entity_id": null,
+      "handle": "DMS",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Luo_Weitai": {
+      "entity_id": null,
+      "handle": "TCC",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Lutu": {
       "entity_id": "c8cfe450-80cd-4197-a296-4c86204c3327",
       "handle": "Lutu",
@@ -2176,6 +3072,22 @@
       "note": "accepted strong proposal: 'Lyar' stood on the same side as FACEIT abc5de9a (Lyar / Lyarr) in 11 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "M1nut2": {
+      "entity_id": null,
+      "handle": "M1NUT2",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "M1re": {
+      "entity_id": null,
+      "handle": "M1re",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "M3WS": {
       "entity_id": "b9106c5a-795d-4a85-bfb4-9bf34c0e86c2",
@@ -2233,6 +3145,22 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Ma_Chenyu": {
+      "entity_id": null,
+      "handle": "M0CHA",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Ma_Tianbin": {
+      "entity_id": null,
+      "handle": "Lateyoung",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Mag": {
       "entity_id": "65d1a22d-63a6-48c6-9fc9-bf26c0209018",
       "handle": "Mag",
@@ -2265,6 +3193,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "MasDog": {
+      "entity_id": null,
+      "handle": "MasDog",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Masaa": {
       "entity_id": "62fe43ad-afb1-4ca9-bcb2-09ad8fdff606",
       "handle": "Masaa",
@@ -2280,6 +3216,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Max_(Japanese_player)": {
+      "entity_id": null,
+      "handle": "Max",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Mayh3m": {
       "entity_id": "197e3319-a25f-4a64-a98e-982799409818",
@@ -2313,6 +3257,14 @@
       "display": null,
       "decided_at": "2026-10-02T04:24:29+00:00"
     },
+    "Mememachine": {
+      "entity_id": null,
+      "handle": "Mememachine",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Mesopos": {
       "entity_id": null,
       "handle": "Mesopos",
@@ -2329,6 +3281,38 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Mihawk": {
+      "entity_id": null,
+      "handle": "Mihawk",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Mimoza": {
+      "entity_id": null,
+      "handle": "Mimoza",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Ming": {
+      "entity_id": null,
+      "handle": "Wangming",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Mint_(Japanese_player)": {
+      "entity_id": null,
+      "handle": "mint",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Miraculous": {
       "entity_id": null,
       "handle": "Miraculous",
@@ -2344,6 +3328,14 @@
       "note": "accepted strong proposal: 'MirroR' stood on the same side as FACEIT c027aadb (MirroR / MirroRbluu) in 12 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Misin": {
+      "entity_id": null,
+      "handle": "Misin",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Mocha": {
       "entity_id": null,
@@ -2376,6 +3368,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "MyNa": {
+      "entity_id": null,
+      "handle": "MyNa",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "NKZ": {
       "entity_id": "2d88c052-dd0e-4623-abe2-c870dfed804e",
@@ -2441,6 +3441,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Neivis": {
+      "entity_id": null,
+      "handle": "NEIVIS",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Neliozu": {
       "entity_id": "4fa4ba39-094a-43b2-94d6-f12ecf612c06",
       "handle": "Neliozu",
@@ -2480,6 +3488,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "NewJ": {
+      "entity_id": null,
+      "handle": "NewJ",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Niann03": {
       "entity_id": "b5fe588f-39bc-439a-bf83-ddfe2e22f0e0",
@@ -2521,6 +3537,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Noy": {
+      "entity_id": null,
+      "handle": "Noy",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Nvm": {
       "entity_id": "3bf8f1b0-e1d7-43b9-a405-41b5fcdf685f",
       "handle": "nvm",
@@ -2536,6 +3560,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "OFF": {
+      "entity_id": null,
+      "handle": "OFF",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "OPENER": {
       "entity_id": "e3e7dbf6-6968-4cd9-be0d-09a2c529650e",
@@ -2561,6 +3593,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Orca": {
+      "entity_id": null,
+      "handle": "orca",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Ostrix": {
       "entity_id": null,
       "handle": "Ostrix",
@@ -2576,6 +3616,30 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Ou_Yiliang": {
+      "entity_id": null,
+      "handle": "Eileen",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Overshake": {
+      "entity_id": null,
+      "handle": "Overshake",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "PEPPI": {
+      "entity_id": null,
+      "handle": "PEPPI",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "PGE": {
       "entity_id": "b0c2a65a-0ed7-477e-8f0f-525746469c6e",
@@ -2625,6 +3689,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Pard0n": {
+      "entity_id": null,
+      "handle": "Pard0n",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Passenger": {
       "entity_id": "1eb2c50e-db20-4e0e-8c6c-fbc3dc68683b",
       "handle": "Passenger",
@@ -2665,6 +3737,30 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Perr": {
+      "entity_id": null,
+      "handle": "Perr",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "PetalS": {
+      "entity_id": null,
+      "handle": "PetalS",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Petrichor": {
+      "entity_id": null,
+      "handle": "Petrichor",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Phi": {
       "entity_id": "d8f35c30-6487-40c2-ac9d-5c4cb738031b",
       "handle": "phi",
@@ -2680,6 +3776,14 @@
       "note": "accepted strong proposal: 'Philion' stood on the same side as FACEIT 2d2896ef (Philion) in 1 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Piao_Yanyu": {
+      "entity_id": null,
+      "handle": "milk",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Pink": {
       "entity_id": "dd0d49e8-eb39-404d-87f8-d2c38bc26683",
@@ -2721,13 +3825,53 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Pressure": {
+      "entity_id": null,
+      "handle": "pressure",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Probe": {
+      "entity_id": null,
+      "handle": "Probe",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Profit": {
+      "entity_id": null,
+      "handle": "Profit",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Proper": {
       "entity_id": null,
       "handle": "Proper",
       "real_name": null,
-      "note": "decided by the owner (2026-12-30): Korean, Liquipedia-only; the FACEIT namesake ef80a7e0 is kevster, who played for Virtus.pro at the 2026 events where Proper played for ZETA DIVISION",
+      "note": "decided by the owner (2026-12-29): Liquipedia-only player, not FACEIT kevsteer / kevster (ef80a7e0), who only shares the name",
       "display": null,
-      "decided_at": "2026-12-30T01:26:04+00:00"
+      "decided_at": "2026-12-30T00:08:14+00:00"
+    },
+    "Prophet": {
+      "entity_id": null,
+      "handle": "Prophet",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Prot3ct": {
+      "entity_id": null,
+      "handle": "Prot3ct",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Prota": {
       "entity_id": "f54df4d9-d608-405b-9396-44a4351c2dd8",
@@ -2744,6 +3888,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Proxiezs": {
+      "entity_id": null,
+      "handle": "Proxiezs",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Psych0": {
       "entity_id": "95a176ef-18f6-429a-97d1-ad3663810729",
@@ -2776,6 +3928,14 @@
       "note": "accepted strong proposal: 'q2c' stood on the same side as FACEIT ea555a64 (Q2c / q2c_ow) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Qi_Haomiao": {
+      "entity_id": null,
+      "handle": "wya",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Qiu_Jiaxin": {
       "entity_id": null,
@@ -2825,6 +3985,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "R3K": {
+      "entity_id": null,
+      "handle": "R3K",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "R3flect": {
       "entity_id": "9cf62866-4cf4-4b14-ae80-830ea1e5ccae",
       "handle": "R3flect",
@@ -2832,6 +4000,22 @@
       "note": "decided by the owner (2026-10-02): FACEIT R3flect7, on the same side's roster in all 6 linked series",
       "display": null,
       "decided_at": "2026-10-02T04:24:29+00:00"
+    },
+    "RAYMOMO": {
+      "entity_id": null,
+      "handle": "RAYMOMO",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "RULER": {
+      "entity_id": null,
+      "handle": "RULER",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Raajaro": {
       "entity_id": "b1fc31bb-4f73-4f50-9440-41b1ebad535d",
@@ -2889,6 +4073,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Regr3T": {
+      "entity_id": null,
+      "handle": "Regr3T",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Reinschdyret": {
       "entity_id": null,
       "handle": "Reinsch",
@@ -2904,6 +4096,14 @@
       "note": "accepted strong proposal: 'Reisu' stood on the same side as FACEIT 0a5047e1 (Reisu / ReisuOW) in 4 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Ren_Sihan": {
+      "entity_id": null,
+      "handle": "A1WAYS",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Ren_Yanchao": {
       "entity_id": null,
@@ -2953,6 +4153,22 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Ringleader": {
+      "entity_id": null,
+      "handle": "Ringleader",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Rockclimb": {
+      "entity_id": null,
+      "handle": "Rockclimb",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "RodFD": {
       "entity_id": "9d969193-90a3-4f2b-94d4-17f025f14501",
       "handle": "RodFD",
@@ -2993,6 +4209,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Rrmy": {
+      "entity_id": null,
+      "handle": "Rrmy",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Rupal": {
       "entity_id": "ba42f8ef-51a8-486b-a1e8-46954a4859ea",
       "handle": "Rupal",
@@ -3017,6 +4241,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Ryujehong": {
+      "entity_id": null,
+      "handle": "Ryujehong",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "S9mm": {
       "entity_id": "ab75ab00-fce8-4c90-ae97-f778e33c168b",
       "handle": "s9mm",
@@ -3024,6 +4256,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 's9mm' stood on the same side as FACEIT ab75ab00 (s9mm / s9mm9) in 1 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "SENTIER": {
+      "entity_id": null,
+      "handle": "SENTIER",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "SHockWave": {
       "entity_id": "7e9fe5f8-31af-495d-a53d-f18fb1f3cfb1",
@@ -3049,6 +4289,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "SORI": {
+      "entity_id": null,
+      "handle": "SORI",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "SP1NT": {
       "entity_id": null,
       "handle": "SP1NT",
@@ -3057,6 +4305,22 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "SPOOK": {
+      "entity_id": null,
+      "handle": "SPOOK",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "SWOO": {
+      "entity_id": null,
+      "handle": "SWOO",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "SZNS": {
       "entity_id": "86434847-2d23-40eb-9ce3-fcddda00d157",
       "handle": "POUNDTOWN",
@@ -3064,6 +4328,14 @@
       "note": "accepted strong proposal: 'POUNDTOWN' stood on the same side as FACEIT 86434847 (POUNDTOWN / POUNDTOWNBOW) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Sakume": {
+      "entity_id": null,
+      "handle": "Sakume",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Salamiboi200": {
       "entity_id": "4c88ec8b-e214-4efe-9a19-28365bb02e78",
@@ -3105,6 +4377,22 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "Saya": {
+      "entity_id": null,
+      "handle": "Momoga",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Scarlett": {
+      "entity_id": null,
+      "handle": "Scarlett",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Schef": {
       "entity_id": "2184e43e-7e47-4dca-8fbd-8a8533153487",
       "handle": "Schef",
@@ -3120,6 +4408,14 @@
       "note": "accepted strong proposal: 'Schwartzy' stood on the same side as FACEIT 18cda0e6 (Schwartzy / Schwartzyz) in 2 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "Schwi": {
+      "entity_id": null,
+      "handle": "Schwi",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Scissors": {
       "entity_id": "8429e08f-a227-4d3d-859c-d7246a6f1394",
@@ -3161,6 +4457,22 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Search": {
+      "entity_id": null,
+      "handle": "search",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Secret_(Korean_player)": {
+      "entity_id": null,
+      "handle": "Secret",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Seeker": {
       "entity_id": "826c2bd4-cb43-4b6c-90a9-21ee53b87bf9",
       "handle": "seeker",
@@ -3192,6 +4504,22 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'SeonJun' stood on the same side as FACEIT 759bcdd9 (CATCATCAT23 / SeonJun) in 12 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Setsuna": {
+      "entity_id": null,
+      "handle": "Setsuna",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "SeungAn": {
+      "entity_id": null,
+      "handle": "SeungAn",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Sgy": {
       "entity_id": null,
@@ -3321,6 +4649,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Smurf": {
+      "entity_id": "1b8fd753-75b3-4049-9efe-561d23cc1955",
+      "handle": "smurf",
+      "real_name": null,
+      "note": "decided by the owner (2026-12-29): Team Falcons' Smurf is FACEIT myeonghwan / smurf, on Disguised in 2026",
+      "display": null,
+      "decided_at": "2026-12-30T00:08:15+00:00"
+    },
     "Sniper": {
       "entity_id": "b529dff3-f4c1-485d-b070-32fda58883db",
       "handle": "sniper",
@@ -3337,6 +4673,14 @@
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
     },
+    "SoLA": {
+      "entity_id": null,
+      "handle": "SoLA",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "SoOn": {
       "entity_id": "9e1d3b6a-3b87-4640-97c0-22ed3791ff9c",
       "handle": "SoOn",
@@ -3344,6 +4688,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'SoOn' stood on the same side as FACEIT 9e1d3b6a (SoOn) in 17 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Soae": {
+      "entity_id": null,
+      "handle": "Soae",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Soax": {
       "entity_id": "4634e176-004c-4145-a5c6-3ce8e761e5e8",
@@ -3424,6 +4776,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Sp1nel": {
+      "entity_id": null,
+      "handle": "Sp1nel",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "SparkR": {
       "entity_id": "39042a9c-ac5f-47b4-8376-29c45676c2e9",
@@ -3521,6 +4881,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Sunset": {
+      "entity_id": null,
+      "handle": "sunset",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Sxj": {
       "entity_id": "540be610-74a4-46f4-a63c-9e0497efda00",
       "handle": "sxj",
@@ -3569,6 +4937,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "TQQ": {
+      "entity_id": null,
+      "handle": "TQQ",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "TR33": {
       "entity_id": "88cb75a1-b0ff-49c2-8046-11e744f2f5d8",
       "handle": "TR33",
@@ -3593,6 +4969,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Taimouren": {
+      "entity_id": null,
+      "handle": "Taimouren",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Talisman_(Puerto_Rican_player)": {
       "entity_id": null,
       "handle": "Talisman",
@@ -3609,6 +4993,22 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Tamper": {
+      "entity_id": null,
+      "handle": "Tamper",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Tang_Leyuan": {
+      "entity_id": null,
+      "handle": "Kusari",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Teksol": {
       "entity_id": "e5581905-11cb-4c88-9b2b-3ac80fe21097",
       "handle": "teksol",
@@ -3624,6 +5024,22 @@
       "note": "accepted strong proposal: 'Tekuno' stood on the same side as FACEIT 7d47834d (Tekun0 / tekuno) in 6 linked series",
       "display": null,
       "decided_at": "2026-10-02T03:46:48+00:00"
+    },
+    "TenTen_(Korean_player)": {
+      "entity_id": null,
+      "handle": "TenTen",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Teru": {
+      "entity_id": null,
+      "handle": "Teru",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Theomatic": {
       "entity_id": "80c52713-98e1-41c3-943d-7e777b3bb287",
@@ -3649,6 +5065,30 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Tong_Rui": {
+      "entity_id": null,
+      "handle": "Ripples",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Tong_Xiaodong": {
+      "entity_id": null,
+      "handle": "Coldj",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Toyou": {
+      "entity_id": null,
+      "handle": "Toyou",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Tred": {
       "entity_id": "2acfb6df-f298-4b92-8ab8-2141635f28e4",
       "handle": "Tred",
@@ -3656,6 +5096,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Tred' stood on the same side as FACEIT 2acfb6df (TRED / Tred) in 37 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Trest": {
+      "entity_id": null,
+      "handle": "Trest",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Tricky": {
       "entity_id": "5650b2dd-b49b-4174-82c5-3c4cb0bddc45",
@@ -3705,6 +5153,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Univ2r": {
+      "entity_id": null,
+      "handle": "Univ2r",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "UnluckyMain": {
       "entity_id": null,
       "handle": "UnluckyMain",
@@ -3753,6 +5209,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Victoria": {
+      "entity_id": null,
+      "handle": "Victoria",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Vigilante": {
       "entity_id": null,
       "handle": "vigilante",
@@ -3760,6 +5224,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Vindaim": {
+      "entity_id": null,
+      "handle": "Vindaim",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Vintage": {
       "entity_id": "f6820a69-6872-4e1a-b530-66f09c5cc83f",
@@ -3793,6 +5265,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Void": {
+      "entity_id": null,
+      "handle": "Void",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "VoltsA": {
       "entity_id": null,
       "handle": "VoltsA",
@@ -3809,6 +5289,38 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Wan_Wenjun": {
+      "entity_id": null,
+      "handle": "Skyshow",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Wang_Mengyu": {
+      "entity_id": null,
+      "handle": "pOv",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Wang_Qirong": {
+      "entity_id": null,
+      "handle": "Fari",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Wang_Ruizhe": {
+      "entity_id": null,
+      "handle": "Kouzi",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Waynon": {
       "entity_id": "8d70503f-988f-4bcf-a911-e95f39f485f3",
       "handle": "Waynon",
@@ -3824,6 +5336,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Wen_Shihai": {
+      "entity_id": null,
+      "handle": "Wen",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Wex": {
       "entity_id": "840a20d6-14c1-401d-88b1-31c3896acf4e",
@@ -3873,6 +5393,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "WoochaN": {
+      "entity_id": null,
+      "handle": "WoochaN",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Wsps": {
       "entity_id": null,
       "handle": "wsps",
@@ -3880,6 +5408,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "WuTian": {
+      "entity_id": null,
+      "handle": "WuTian",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Wu_Gengtuo": {
       "entity_id": null,
@@ -3889,6 +5425,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Wu_Junlin": {
+      "entity_id": null,
+      "handle": "Littlemoon",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Wub": {
       "entity_id": "7606247c-6884-4a74-868b-da04417a66a3",
       "handle": "wub",
@@ -3897,6 +5441,14 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "XLIM": {
+      "entity_id": null,
+      "handle": "XLIM",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Xeriongdh": {
       "entity_id": "e01e90ce-eb0a-4a94-a797-9a1e8d5539ed",
       "handle": "Xeriongdh",
@@ -3904,6 +5456,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Xeriongdh' stood on the same side as FACEIT e01e90ce (Xerion / Xerion_gdh / Xeriongdh) in 32 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Xi_Guofei": {
+      "entity_id": null,
+      "handle": "Sa1nt",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Xomba": {
       "entity_id": "f55f084e-23ae-47a4-a3ba-efbda8194bd7",
@@ -3921,6 +5481,22 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "Xu_Cheng": {
+      "entity_id": null,
+      "handle": "Flicker",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Xu_Jinwen": {
+      "entity_id": null,
+      "handle": "Verde",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Xu_Qiulin": {
       "entity_id": null,
       "handle": "Guxue",
@@ -3937,6 +5513,38 @@
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
     },
+    "YangJun": {
+      "entity_id": null,
+      "handle": "YangJun",
+      "real_name": null,
+      "note": "Liquipedia-only player (China, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Yang_Xingchen": {
+      "entity_id": null,
+      "handle": "ProYung",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Yate": {
+      "entity_id": null,
+      "handle": "Yate",
+      "real_name": null,
+      "note": "Liquipedia-only player (Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Ydot": {
+      "entity_id": null,
+      "handle": "Ydot",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Yi_Hu": {
       "entity_id": null,
       "handle": "JinMu",
@@ -3945,6 +5553,22 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "Yi_Jiajun": {
+      "entity_id": null,
+      "handle": "Remaker",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Yi_Jinlin": {
+      "entity_id": null,
+      "handle": "Lilko",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Yimitra": {
       "entity_id": null,
       "handle": "Yimitra",
@@ -3952,6 +5576,14 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (2024 NA/EMEA Stage 3/4); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D). A FACEIT account may exist that this warehouse never fetched: if one appears, this page needs merging into it.",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Yin_Jiajun": {
+      "entity_id": null,
+      "handle": "Remedy",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Yoham": {
       "entity_id": "d615be2c-19d1-49bf-a5f3-216377efb1cf",
@@ -3976,6 +5608,14 @@
       "note": "accepted strong proposal (owner, 2026-10-02): 'Youbi' stood on the same side as FACEIT 9c435ffa (Youbi / Youbi1) in 38 linked series",
       "display": null,
       "decided_at": "2026-10-02T01:29:49+00:00"
+    },
+    "Yu_Tianxing": {
+      "entity_id": null,
+      "handle": "suna",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Yukej": {
       "entity_id": null,
@@ -4025,6 +5665,14 @@
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
     },
+    "ZeSin": {
+      "entity_id": null,
+      "handle": "ZeSin",
+      "real_name": null,
+      "note": "Liquipedia-only player (Asia, Korea), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
     "Zeb": {
       "entity_id": "eb37ecfe-626d-4280-9d9c-316a449eddcf",
       "handle": "Zeb",
@@ -4064,6 +5712,22 @@
       "note": "decided by the owner (2026-10-23): Liquipedia-only player (international events only); no FACEIT name in the warehouse folds to the handle (scope/lp_only_identity_report.md class D).",
       "display": null,
       "decided_at": "2026-10-23T18:43:34+00:00"
+    },
+    "Zhang_Yurui": {
+      "entity_id": null,
+      "handle": "Casanova",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
+    },
+    "Zhao_Yijie": {
+      "entity_id": null,
+      "handle": "Tom4to",
+      "real_name": null,
+      "note": "Liquipedia-only player (China), loaded with Stage 5 (owner, 2026-12-29): no FACEIT name in the warehouse folds to the handle, page or real name. If a FACEIT account appears, this page needs merging into it.",
+      "display": null,
+      "decided_at": "2026-12-29T23:12:20+00:00"
     },
     "Zheng_Yangjie": {
       "entity_id": null,

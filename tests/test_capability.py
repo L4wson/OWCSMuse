@@ -38,7 +38,7 @@ def test_what_a_question_needs():
 def test_korea_is_refused_as_results_only_not_as_missing_data():
     v = validate(_q("who had the most eliminations in korea"), INFO)
     assert isinstance(v, Unanswerable) and v.code == "results_only", v
-    assert "KOREA" in v.reason and "player stats" in v.reason
+    assert "no player stats for Korea" in v.reason
     assert v.suggestions and "Records" in v.suggestions[0]
 
 

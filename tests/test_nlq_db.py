@@ -155,7 +155,7 @@ def test_availability(agg_db):
 
 
 def test_out_of_scope_and_unsupported_paths_are_clean(agg_db):
-    for q, code in [("who has the best hero pool", "unsupported_question"), ("best team in china", "out_of_scope"),
+    for q, code in [("who has the best hero pool", "unsupported_question"), ("team with the best win rate in japan", "out_of_scope"),
                     ("most eliminations in korea", "results_only"),
                     ("most eliminations in 2023", "no_data"), ("most eliminations on Numbani", "no_data")]:
         a = ask(agg_db, q)
@@ -254,7 +254,7 @@ def test_a_korean_player_stat_question_is_refused_as_results_only_with_a_working
     and offers the same question where player stats exist. It never returns an empty or partial leaderboard."""
     a = ask(agg_db, "who had the most eliminations in korea")
     assert a.status == "cannot_answer" and a.code == "results_only", (a.code, a.reason)
-    assert "results-only region" in a.reason and not a.rows
+    assert "no player stats for Korea" in a.reason and not a.rows
     assert "who had the most eliminations" in a.alternatives
     b = ask(agg_db, "who had the most eliminations")
     assert b.status == "ok" and b.rows

@@ -167,7 +167,7 @@ Team Falcons and Crazy Raccoons met, but none of those series has map stats on F
 'Final Blows' is not recorded for the 2024 season (seasons with it: 2025, 2026)
   try: who had the most final blows in 2026
 
-KOREA is a results-only region: no source records player stats there, so there is no player leaderboard to give
+there are no player stats for Korea: its results come from Liquipedia, which records none
   try: who had the most eliminations                       <- the same question where stats exist
 ```
 
