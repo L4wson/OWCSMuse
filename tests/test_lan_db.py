@@ -16,7 +16,8 @@ from owcsmuse.aggregates import refresh, stat_coverage_summary
 from owcsmuse.liquipedia.identity import PlayerDecisions
 from owcsmuse.nlq.pipeline import ask
 from owcsmuse.lan import crosscheck, links, store
-from lan_support import CLASH26, FINAL, LIQUID_FALCONS, MIDSEASON, WEIBO_TM, WEIBO_VP, WEIBO_VP26, WF, event, html, match
+from lan_support import (CLASH26, FINAL, LIQUID_FALCONS, MIDSEASON, NA_FINAL, NA_WEEK3, STAGE3_NA, WEIBO_TM, WEIBO_VP,
+                          WEIBO_VP26, WF, event, html, match)
 
 DB_URL = os.environ.get("OWCS_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not DB_URL, reason="OWCS_TEST_DATABASE_URL not set")
@@ -196,9 +197,9 @@ def test_the_stats_on_the_page_are_the_stats_in_the_answer(lan):
 def test_a_stat_lan_pages_do_not_keep_is_refused_by_name(lan):
     a = ask(lan["conn"], "who had the most final blows at the 2025 World Finals")
     assert (a.status, a.code) == ("cannot_answer", "results_only")
-    assert "'Final Blows'" in a.reason and "LAN player stats are only" in a.reason
+    assert "'Final Blows'" in a.reason and "match-page player stats are only" in a.reason
     a = ask(lan["conn"], "who had the most final blows in 2025")
-    assert a.status == "ok" and any("OWCS 2025 World Finals" in n and "LAN player stats are only" in n for n in a.notes)
+    assert a.status == "ok" and any("OWCS 2025 World Finals" in n and "match-page player stats are only" in n for n in a.notes)
     assert "OWCS 2025 World Finals" not in str(a.results_only)
 
 
@@ -279,3 +280,52 @@ def test_loading_again_changes_nothing(lan):
     assert links.load(conn, lan["decisions"]) == lan["loaded"]
     refresh(conn, ["fact_lan_player_maps"])
     assert rows(conn, count) == before
+
+
+# ---------------------------------------------------------------- an online stage (062)
+
+RS_NA = "cb0339f1-5174-4639-b60e-a176d50b747d"           # S10 NA OWCS Central - Regular Season (FACEIT)
+
+
+def test_an_online_stage_files_each_match_under_its_own_phase(lan):
+    conn = lan["conn"]
+    settings = store.load_event_settings()[STAGE3_NA]
+    assert settings == {"event_type": "online",
+                        "phases": {"Regular season": RS_NA, "Playoffs": "lp:Overwatch_Champions_Series/2026/NA/Stage_3"}}
+    ev, matches = event(STAGE3_NA), [match(NA_WEEK3, STAGE3_NA), match(NA_FINAL, STAGE3_NA)]
+    store.load(conn, ev, matches, store.load_events_file()[STAGE3_NA], event_type="online", phases=settings["phases"])
+    try:
+        assert rows(conn, """SELECT m.slug, m.event_type, m.championship_id, e.event_type AS event_kind FROM lan_matches m
+                              JOIN lan_events e USING (event_id) WHERE e.slug = %s ORDER BY m.slug""", (STAGE3_NA,)) == [
+            (NA_FINAL, "online", None, "online"), (NA_WEEK3, "online", RS_NA, "online")]
+        # a regular-season match is paired with Liquipedia's record under the FACEIT competition, not the playoffs' event
+        conn.execute("""INSERT INTO liquipedia_matches (objectname, raw_id, match2id, bracket_id, pagename, page_url,
+                                                        region, championship_id, played_at, best_of, finished, team1_name,
+                                                        team2_name, score1, score2)
+                        SELECT 'test_week3', raw_id, 'test_week3', 'test', 'test', 'https://liquipedia.net/test', 'na',
+                               %s, %s, 5, true, 'Team Liquid', 'NTMR', 3, 0
+                          FROM liquipedia_matches LIMIT 1""", (RS_NA, matches[0].starts_at))
+        conn.execute("""INSERT INTO entity_anchors (anchor_kind, anchor, entity_type, entity_id, region, source, basis)
+                        SELECT anchor_kind, 'ntmr', entity_type, 'ntmr-2026', region, source, basis FROM entity_anchors
+                         WHERE anchor_kind = 'team_name' AND anchor = 'team liquid' LIMIT 1
+                        ON CONFLICT DO NOTHING""")
+        ids = {m.team1.name: m.team1.team_id for m in matches} | {m.team2.name: m.team2.team_id for m in matches}
+        pairs = links.pair_matches(conn, {ids["Team Liquid"]: "team liquid", ids["NTMR"]: "ntmr"})
+        assert pairs.get(matches[0].match_id) == ("test_week3", False)
+        conn.execute("UPDATE lan_matches SET championship_id = NULL WHERE slug = %s", (NA_WEEK3,))
+        assert matches[0].match_id not in links.pair_matches(conn, {ids["Team Liquid"]: "team liquid", ids["NTMR"]: "ntmr"})
+    finally:
+        conn.rollback()
+        conn.execute("DELETE FROM lan_events WHERE slug = %s", (STAGE3_NA,))
+        conn.execute("DELETE FROM lan_teams t WHERE NOT EXISTS (SELECT 1 FROM lan_matches WHERE t.team_id IN (team1_id, team2_id))")
+        conn.execute("DELETE FROM lan_players p WHERE NOT EXISTS (SELECT 1 FROM lan_player_maps WHERE player_id = p.player_id)")
+        conn.commit()
+
+
+def test_a_phase_the_events_file_does_not_name_stops_the_load(lan):
+    ev, matches = event(STAGE3_NA), [match(NA_WEEK3, STAGE3_NA)]
+    with pytest.raises(ValueError, match="Regular season"):
+        store.check_settings(ev, matches, "online", {"Playoffs": "lp:x"})
+    with pytest.raises(ValueError, match="event_type"):
+        store.check_settings(ev, matches, "studio", None)
+    store.check_settings(ev, matches, "online", None)          # no phases: every match is the event's

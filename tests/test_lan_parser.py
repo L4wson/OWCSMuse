@@ -7,7 +7,8 @@ from datetime import datetime, timezone
 import pytest
 
 from owcsmuse.lan import parser
-from lan_support import CLASH26, FINAL, MIDSEASON, WEIBO_TM, WEIBO_VP, WEIBO_VP26, WF, event, html, match
+from lan_support import (CLASH26, FINAL, MIDSEASON, NA_FINAL, NA_WEEK3, STAGE3_NA, WEIBO_TM, WEIBO_VP, WEIBO_VP26, WF,
+                          event, html, match)
 
 
 def test_an_event_page_lists_its_matches():
@@ -88,3 +89,16 @@ def test_a_page_that_no_longer_looks_like_one_is_an_error_never_an_empty_match(p
 def test_a_match_of_another_event_is_refused():
     with pytest.raises(parser.LanParseError, match=f"a match of {WF}"):
         parser.parse_match(html(f"matches__{FINAL}"), FINAL, event(MIDSEASON))
+
+
+def test_an_online_stage_page_holds_its_regular_season_and_its_playoffs():
+    ev = event(STAGE3_NA)
+    assert (ev.event_id, ev.name, len(ev.matches)) == (55, "NA Stage 3 - OWCS 2026", 21) and all(m.played for m in ev.matches)
+    week3, final = match(NA_WEEK3, STAGE3_NA), match(NA_FINAL, STAGE3_NA)
+    assert (week3.phase, week3.team1.name, week3.score1, week3.score2, week3.team2.name) == (
+        "Regular season", "Team Liquid", 3, 0, "NTMR")
+    assert (final.phase, final.team1.name, final.score1, final.score2, final.team2.name) == (
+        "Playoffs", "Dallas Fuel", 4, 0, "Team Liquid")
+    assert [r.map_name for r in final.maps] == ["Busan", "Watchpoint: Grimsvötn", "Paraíso", "Runasapi"]
+    assert all(len(r.players) == 10 and len(r.bans) == 2 for r in week3.maps + final.maps)
+

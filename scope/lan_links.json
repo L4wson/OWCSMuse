@@ -49,6 +49,12 @@
       "note": "accepted strong proposal: the same name plays this event on Liquipedia",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "28": {
+      "name": "Disguised",
+      "liquipedia_name": "disguised",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the page's team plays every Stage 3 series under this Liquipedia name, a key of scope/liquipedia_team_map.json",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
     "31": {
       "name": "T1",
       "liquipedia_name": "t1",
@@ -78,6 +84,12 @@
       "liquipedia_name": "varrel",
       "note": "accepted strong proposal: the same name plays this event on Liquipedia",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "44": {
+      "name": "NTMR",
+      "liquipedia_name": "ntmr",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the page's team plays every Stage 3 series under this Liquipedia name, a key of scope/liquipedia_team_map.json",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "161": {
       "name": "Weibo Gaming",
@@ -109,11 +121,29 @@
       "note": "accepted strong proposal: the same name plays this event on Liquipedia",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "214": {
+      "name": "1234",
+      "liquipedia_name": "1234",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the page's team plays every Stage 3 series under this Liquipedia name, a key of scope/liquipedia_team_map.json",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
     "215": {
       "name": "9z Team",
       "liquipedia_name": "9z team",
       "note": "accepted strong proposal: the same name plays this event on Liquipedia",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "234": {
+      "name": "The Kafe",
+      "liquipedia_name": "the kafe",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the page's team plays every Stage 3 series under this Liquipedia name, a key of scope/liquipedia_team_map.json",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "305": {
+      "name": "Team Risk",
+      "liquipedia_name": "team risk",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the page's team plays every Stage 3 series under this Liquipedia name, a key of scope/liquipedia_team_map.json",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "343": {
       "name": "TSM",
@@ -182,6 +212,12 @@
       "page": "TVNT",
       "note": "accepted strong proposal: the same name on the same side of 18 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "26": {
+      "alias": "KSAA",
+      "page": "KSAA",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Twisted Minds's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "27": {
       "alias": "Simple",
@@ -255,11 +291,23 @@
       "note": "accepted strong proposal: the same name on the same side of 3 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "41": {
+      "alias": "SirMajed",
+      "page": "SirMajed",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Team Risk's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
     "45": {
       "alias": "WMaimone",
       "page": "WMaimone",
       "note": "accepted strong proposal: the same name on the same side of 2 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "46": {
+      "alias": "amdp",
+      "page": "Amdp",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Team Risk's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "48": {
       "alias": "crispy",
@@ -302,6 +350,24 @@
       "page": "Lukemino",
       "note": "accepted strong proposal: the same name on the same side of 12 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "56": {
+      "alias": "PGE",
+      "page": "PGE",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Disguised's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "57": {
+      "alias": "Rokit",
+      "page": "Rokit",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on NTMR's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "59": {
+      "alias": "Scyle",
+      "page": "Scyle",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Disguised's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "60": {
       "alias": "Lep",
@@ -362,6 +428,36 @@
       "page": "Vega",
       "note": "accepted strong proposal: the same name on the same side of 5 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "71": {
+      "alias": "xomba",
+      "page": "Xomba",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on The Kafe's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "72": {
+      "alias": "xten",
+      "page": "Xten",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on The Kafe's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "73": {
+      "alias": "Zeb",
+      "page": "Zeb",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on The Kafe's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "74": {
+      "alias": "zzz",
+      "page": "Zzz",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on The Kafe's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "75": {
+      "alias": "Nenwhy",
+      "page": "NenWhy",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on The Kafe's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "83": {
       "alias": "Proud",
@@ -567,6 +663,12 @@
       "note": "accepted strong proposal: the same name on the same side of 2 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "174": {
+      "alias": "Painkiller",
+      "page": "Painkiller",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on NTMR's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
     "181": {
       "alias": "Checkmate",
       "page": "Checkmate",
@@ -579,11 +681,29 @@
       "note": "accepted strong proposal: the same name on the same side of 9 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "195": {
+      "alias": "sHockWave",
+      "page": "SHockWave",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Team Risk's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
+    "206": {
+      "alias": "KiWii",
+      "page": "KiWii",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Disguised's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
     "209": {
       "alias": "xzodyal",
       "page": "Xzodyal",
       "note": "accepted strong proposal: the same name on the same side of 4 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "210": {
+      "alias": "zox",
+      "page": "Zox",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Team Risk's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     },
     "220": {
       "alias": "cuFFa",
@@ -741,6 +861,12 @@
       "note": "accepted strong proposal: the same name on the same side of 6 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
     },
+    "418": {
+      "alias": "JUTSU",
+      "page": "JUTSU",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on NTMR's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
+    },
     "468": {
       "alias": "Roxy",
       "page": "Roxy",
@@ -800,6 +926,12 @@
       "page": "Hydron",
       "note": "accepted strong proposal: the same name on the same side of 2 matches",
       "decided_at": "2026-12-30T02:22:14+00:00"
+    },
+    "1648": {
+      "alias": "smurf",
+      "page": "Smurf",
+      "note": "proposed 2026-12-31, 2026 Stage 3: the same handle is on Disguised's Stage 3 roster on Liquipedia, and this decided page is the only one of that name",
+      "decided_at": "2026-12-31T23:35:07+00:00"
     }
   }
 }

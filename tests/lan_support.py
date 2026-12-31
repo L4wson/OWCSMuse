@@ -15,6 +15,9 @@ LIQUID_FALCONS = f"{WF}-finals-tl-vs-flc"             # a map 4 ban differs from
 WEIBO_VP = f"{MIDSEASON}-groups-day-2-wei-vs-vp"      # maps numbered 1, 2, 3, 3, 4; no player stats
 WEIBO_TM = f"{CLASH26}-playoffs-wei-vs-tm"            # a drawn map 2: five maps in a 1-3
 WEIBO_VP26 = f"{CLASH26}-playoffs-wei-vs-vp"          # MAKA has no mitigation on map 2
+STAGE3_NA = "na-stage-3-owcs-2026"                    # an online stage: regular season and playoffs on one page
+NA_WEEK3 = f"{STAGE3_NA}-regular-season-week-3-tl-vs-ntmr"   # Team Liquid 3-0 NTMR
+NA_FINAL = f"{STAGE3_NA}-playoffs-dal-vs-tl"                 # Dallas Fuel 4-0 Team Liquid, the grand final
 
 
 def html(name: str) -> str:

@@ -1,5 +1,5 @@
 {
-  "note": "The LAN tournaments the collector may fetch, each with the event it is (its Liquipedia root page, as in scope/liquipedia_events.json). Approved by the owner, 2026-12-29: World Finals 2025 (22 matches with player stats) and the 5 Midseason 2025 matches the pages have filled in (results, maps and bans, no player stats). Approved by the owner, 2026-12-30: Champions Clash 2026 (14 matches), Midseason 2026 (28) and World Finals 2026 (22), all complete with player stats. `left_out` are matches a page lists that are no part of the event: Downtown Detectives v Uptown Sleuths is a showmatch. Not there: OWCS 2025 Champions Clash and every 2024 LAN.",
+  "note": "The LAN tournaments the collector may fetch, each with the event it is (its Liquipedia root page, as in scope/liquipedia_events.json). Approved by the owner, 2026-12-29: World Finals 2025 (22 matches with player stats) and the 5 Midseason 2025 matches the pages have filled in (results, maps and bans, no player stats). Approved by the owner, 2026-12-30: Champions Clash 2026 (14 matches), Midseason 2026 (28) and World Finals 2026 (22), all complete with player stats. `left_out` are matches a page lists that are no part of the event: Downtown Detectives v Uptown Sleuths is a showmatch. Not there: OWCS 2025 Champions Clash and every 2024 LAN. Approved by the owner, 2026-12-31: OWCS 2026 NA Stage 3 and EMEA Stage 3 (21 matches each, regular season and playoffs, all with player stats). They are online stages, not LANs (`event_type`), and each page holds two championships (`phases`): the regular season is the FACEIT competition scope/liquipedia_map.json pairs with Liquipedia's /Regular_Season page, the playoffs are the `lp:` stage event.",
   "events": {
     "owcs-2025-world-finals": {"liquipedia_root": "Overwatch_Champions_Series/2025/World_Finals"},
     "midseason-championship-owcs-2025": {"liquipedia_root": "Overwatch_Champions_Series/2025/Midseason_Championship"},
@@ -8,6 +8,22 @@
     "world-finals-owcs-2026": {
       "liquipedia_root": "Overwatch_Champions_Series/2026/World_Finals",
       "left_out": ["world-finals-owcs-2026-playoffs-dtd-vs-uts"]
+    },
+    "na-stage-3-owcs-2026": {
+      "liquipedia_root": "Overwatch_Champions_Series/2026/NA/Stage_3",
+      "event_type": "online",
+      "phases": {
+        "Regular season": {"championship_id": "cb0339f1-5174-4639-b60e-a176d50b747d"},
+        "Playoffs": {"liquipedia_root": "Overwatch_Champions_Series/2026/NA/Stage_3"}
+      }
+    },
+    "emea-stage-3-owcs-2026": {
+      "liquipedia_root": "Overwatch_Champions_Series/2026/EMEA/Stage_3",
+      "event_type": "online",
+      "phases": {
+        "Regular season": {"championship_id": "2787f33d-4367-46f8-bb08-a7d3af83f63b"},
+        "Playoffs": {"liquipedia_root": "Overwatch_Champions_Series/2026/EMEA/Stage_3"}
+      }
     }
   }
 }

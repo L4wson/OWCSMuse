@@ -1,4 +1,4 @@
-# LAN match pages
+# LAN and online match pages
 
 FACEIT has no room for a LAN series and Liquipedia records no player stats, so until this source a question like "who had
 the most eliminations at the 2025 World Finals" was refused. A set of LAN match pages carries six stats per player per map.
@@ -16,6 +16,8 @@ Read on 2026-12-29 and 30. `scope/lan_events.json` lists the approved tournament
 | OWCS 2026 Midseason Championship | complete | 28 | 78 | 156 | 780 |
 | OWCS 2026 World Finals | complete | 22 | 74 | 148 | 740 |
 | OWCS 2025 Champions Clash, EWC 2024, OWCS 2024 World Finals | none | - | - | - | - |
+| OWCS 2026 NA Stage 3 (online; read 2026-12-31) | complete | 21 | 75 | 150 | 750 |
+| OWCS 2026 EMEA Stage 3 (online; read 2026-12-31) | complete | 21 | 87 | 174 | 870 |
 
 The pages start at the 2025 Midseason Championship. The 2026 World Finals page also lists a showmatch (Downtown Detectives v
 Uptown Sleuths), which is no part of the event: `left_out` in `scope/lan_events.json` keeps it out. Two 2026 stat rows have
@@ -101,3 +103,29 @@ For the other four events (69 matches, compared 2026-12-30) every series score a
 Liquipedia calls one team All Gamers at some events and All Gamers Global at others: a match is paired under any name decided
 to be the same org. The pages can also hold two records of one person (Checkmate, 87 and 181): both link to one page, and `links
 load` refuses two that ever played in the same match.
+
+## 2026 Stage 3 NA and EMEA (migration 062)
+
+FACEIT ran no 2026 Stage 3 room to a result after its first weekend, so both regions' Stage 3 is Liquipedia-only:
+results and maps, no player stats ([liquipedia.md](liquipedia.md#2026-stage-3-faceit-rooms-with-no-result-2026-10-23)).
+The same match pages hold both stages, regular season and playoffs, with the same six stats, so they load the same way.
+Two things differ from a LAN, and `scope/lan_events.json` says both:
+
+- **`event_type: "online"`.** `lan_events` and `lan_matches` carry it (062 lets them say `lan` or `online`).
+- **`phases`.** One page holds two championships: the regular season is the FACEIT competition
+  `scope/liquipedia_map.json` pairs with Liquipedia's `/Regular_Season` page (S10 NA and EMEA OWCS Central - Regular
+  Season), the playoffs are the `lp:` stage event. Each match is filed under its phase's championship
+  (`lan_matches.championship_id`, NULL where it is the event's own), and is paired with Liquipedia's record under that
+  championship. A phase the file does not name stops the load before anything is written.
+
+A championship whose player stats all come from these pages (`page_stats_only` in the question validator) is treated like
+a Liquipedia-only one: it answers the six stats and K/D, and a question about any other stat says that part is missing.
+
+Against Liquipedia (its stage pages, read 2026-12-31): all 42 series scores agree, and every map but one. 2026 EMEA Stage 3
+week 3, 1234 0-3 Team Peps, map 1: the page says Busan, Liquipedia Ilios. The page's stat rows name a Disguised player
+(Ryan) whom Liquipedia's Stage 3 roster does not list, and an NTMR player (Virtual) whose Liquipedia page is not decided
+yet; neither is linked, so their stats are stored and in no answer.
+
+Load it with the **Load match-page stats** workflow (Actions, on `main`): it fetches the pages from `OWCS_LAN_SITE_URL`
+(an Actions secret), runs `lan load` for the events named, `refresh`, `lan crosscheck`, `lan links propose` and `check`,
+and keeps their output as the run's artifact. The raw pages never leave the runner.
