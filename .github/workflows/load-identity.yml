@@ -1,0 +1,65 @@
+name: Load player links
+
+# Manual only: load the reviewed player and team identity decisions into production, then refresh and check.
+# A merged decision in scope/player_identity_decisions.json or scope/liquipedia_team_map.json does not reach the
+# database on deploy (docs/deployment.md, "Data is not part of a deploy"); until `identity load` runs, the nightly
+# ingest's `decisions_loaded` check fails. This runs that load from GitHub, with the same DATABASE_URL secret the
+# nightly ingest uses, so it needs no computer with the production connection string.
+#
+# Run it from Actions > Load player links > Run workflow, on `main`. It sends nothing to FACEIT or Liquipedia.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ingest                 # the nightly ingest's group: never loading while the ingest writes, and the reverse
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  OWCS_LOG_FORMAT: text
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+jobs:
+  load:
+    name: identity load, refresh, check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error title=Not main::run this from main; the decision files on another branch are not reviewed"
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install .        # runtime dependencies only
+      - name: secret present
+        run: '[ -n "$DATABASE_URL" ] || { echo "::error title=Missing secret::DATABASE_URL is not set in Actions secrets"; exit 1; }'
+
+      # rewrites entity_anchors from the two reviewed files in one transaction; the files are the whole truth
+      - name: identity load
+        run: python -m owcsmuse identity load
+      - name: refresh
+        run: python -m owcsmuse refresh
+      - name: check
+        run: |
+          set -o pipefail
+          python -m owcsmuse check | tee check.txt
+      - name: check failed
+        if: failure()
+        run: |
+          echo "::error title=Load failed::a step failed or check found a discrepancy"
+          { echo "## Load failed"; echo; echo '```'; tail -n 200 check.txt 2>/dev/null || echo "(check did not run)"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-identity-check
+          path: check.txt
+          if-no-files-found: ignore
+          retention-days: 30

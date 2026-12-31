@@ -150,7 +150,8 @@ requests never deploy; one deploy runs at a time.
   migration.
 - **Data is not part of a deploy.** Loaders (`orgs load`, `identity load`, `liquipedia events load`,
   `liquipedia reconcile`, `liquipedia placements load`) and `refresh` do not run on deploy; the daily ingest runs
-  `liquipedia reconcile` and `refresh`, or run them by hand. A migration whose new table is filled by a loader (041's
+  `liquipedia reconcile` and `refresh`, or run them by hand. `identity load` also runs from GitHub with the production secret, by hand only:
+  Actions > Load player links (`.github/workflows/load-identity.yml`) loads, refreshes and runs `check`. A migration whose new table is filled by a loader (041's
   `liquipedia_rounds`, filled by `liquipedia reconcile`) is empty until then, which degrades to the previous answers,
   never wrong ones. 049's `liquipedia_bans` is the same: until the nightly `liquipedia reconcile` and the `refresh` after
   it (051 materializes `fact_hero_bans`), a ban question answers from the bans as last refreshed. Its hero list is reference data and `migrate` loads it, like competition names.
