@@ -63,6 +63,9 @@ class SchemaInfo:
     # championships whose only source is Liquipedia (`lp:`, Stage 4): no player stats, whether or not any of their series
     # has loaded yet, unless LAN stats are loaded for one (061: `capabilities` then says player_stats)
     liquipedia_only: set[str] = field(default_factory=set)
+    # championships whose player stats all come from match pages (062): FACEIT competitions FACEIT recorded no player
+    # for, such as 2026 Stage 3's regular seasons. Like a Liquipedia-only one, they hold the six page stats and no other.
+    page_stats_only: set[str] = field(default_factory=set)
     # season-scoped team groups (043): the seasons each group has members in
     group_seasons: dict[str, set[int]] = field(default_factory=dict)
 
@@ -94,6 +97,10 @@ class SchemaInfo:
             cur.execute("SELECT group_key, season FROM team_groups GROUP BY group_key, season")
             for r in cur.fetchall():
                 info.group_seasons.setdefault(r["group_key"], set()).add(r["season"])
+            cur.execute("""SELECT DISTINCT f.championship_id FROM fact_lan_player_maps f
+                            WHERE NOT EXISTS (SELECT 1 FROM matches m JOIN match_players mp ON mp.match_id = m.match_id
+                                               WHERE m.championship_id = f.championship_id)""")
+            info.page_stats_only = {r["championship_id"] for r in cur.fetchall()}
             cur.execute("SELECT championship_id, min(played_at) AS first_at, max(played_at) AS last_at FROM series "
                         "WHERE championship_id IS NOT NULL GROUP BY championship_id")
             for r in cur.fetchall():
@@ -206,8 +213,8 @@ class Validated:
 # ------------------------------------------------------------------ capability
 
 _LAN_METRICS = frozenset(LAN_STATS.values()) | {RATIO_KEY}
-_WHERE_STATS = ("player stats exist only where FACEIT recorded a map (NA and EMEA) or LAN stats are "
-                "loaded for the event.")
+_WHERE_STATS = ("player stats exist only where FACEIT recorded a map (NA and EMEA) or match-page stats are "
+                "loaded for the event (the LANs and 2026 Stage 3).")
 
 
 def needs(q: StructuredQuery, info: SchemaInfo) -> str:
@@ -255,7 +262,7 @@ def capability(q: StructuredQuery, info: SchemaInfo, champ_ids: list[str]) -> tu
     # its map results are Liquipedia's own (041) and count like any other.
     lan_has = lan_records(q.metric, info)
     lacking = [cid for cid in cids
-               if (cid in info.liquipedia_only and key == "player_stats"
+               if ((cid in info.liquipedia_only or cid in info.page_stats_only) and key == "player_stats"
                    and not (lan_has and info.capabilities.get(cid, {}).get("player_stats")))
                or (info.capabilities.get(cid, {}).get(key) is False and info.capabilities.get(cid, {}).get("series", 0) > 0)]
     if not lacking:
@@ -270,7 +277,7 @@ def lan_records(metric: Optional[str], info: SchemaInfo) -> bool:
 
 
 def _has_lan_stats(display_name: str, info: SchemaInfo) -> bool:
-    return any(info.capabilities.get(cid, {}).get("player_stats") for cid in info.liquipedia_only
+    return any(info.capabilities.get(cid, {}).get("player_stats") for cid in info.liquipedia_only | info.page_stats_only
                if info.championship_display.get(cid, info.championships.get(cid, cid)) == display_name)
 
 
@@ -279,7 +286,7 @@ def no_player_stats(region: str) -> str:
 
 
 STATS_WHERE = ("Records, head-to-heads and map win rates are answerable there. Player stats exist for NA and EMEA, and for "
-               "the LAN events whose stats are loaded.")
+               "the LAN events and 2026 Stage 3, whose match-page stats are loaded.")
 
 
 def and_list(names: list[str]) -> str:
@@ -532,7 +539,7 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
     lan_only = [n for n in parts if _has_lan_stats(n, info)]      # has player stats, not this one
     if cap == "none" and lan_only == parts:
         return Unanswerable(code="results_only",
-                            reason=f"no source records '{q.metric}' for {', '.join(parts)}: its LAN player stats "
+                            reason=f"no source records '{q.metric}' for {', '.join(parts)}: its match-page player stats "
                                    f"are only {LAN_LIST}", suggestions=[LAN_TIP])
     if cap == "none":
         if player_stats and f.region in LIQUIPEDIA_ONLY:
@@ -545,7 +552,7 @@ def validate(q: StructuredQuery, info: SchemaInfo) -> ValidationResult:
         notes.append(ASIA_NOTE)
     results_only = None
     if cap == "partial" and lan_only:
-        notes.append(f"no source records '{q.metric}' for {', '.join(lan_only)} (LAN player stats are only "
+        notes.append(f"no source records '{q.metric}' for {', '.join(lan_only)} (match-page player stats are only "
                      f"{LAN_LIST}), so that part is not in this answer")
         parts = [n for n in parts if n not in lan_only]
     if cap == "partial" and parts:

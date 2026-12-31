@@ -88,7 +88,8 @@ def pair_matches(conn: psycopg.Connection, teams: dict[int, str]) -> dict[int, t
         orgs[r["entity_id"]].add(r["anchor"])
     called = {name: {name}.union(*(same for same in orgs.values() if name in same)) for name in set(teams.values())}
     found: dict[int, tuple[str, bool]] = {}
-    for m in _rows(conn, """SELECT m.match_id, m.team1_id, m.team2_id, m.starts_at, e.championship_id
+    for m in _rows(conn, """SELECT m.match_id, m.team1_id, m.team2_id, m.starts_at,
+                                   coalesce(m.championship_id, e.championship_id) AS championship_id
                               FROM lan_matches m JOIN lan_events e USING (event_id)"""):
         a, b = teams.get(m["team1_id"]), teams.get(m["team2_id"])
         if not a or not b:
@@ -117,7 +118,8 @@ def _bare(name: str) -> str:
 def propose_teams(conn: psycopg.Connection, decisions: LinkDecisions) -> list[Proposal]:
     played = defaultdict(set)
     for r in _rows(conn, """SELECT DISTINCT championship_id, team1_name AS a, team2_name AS b FROM liquipedia_matches
-                             WHERE championship_id IN (SELECT championship_id FROM lan_events)"""):
+                             WHERE championship_id IN (SELECT championship_id FROM lan_events UNION
+                                                       SELECT championship_id FROM lan_matches WHERE championship_id IS NOT NULL)"""):
         for n in (r["a"], r["b"]):
             played[_bare(n)].add(fold(n))
     anchors = {(r["anchor"]): r["entity_id"] for r in _rows(

@@ -591,9 +591,18 @@ def cmd_lan(args: argparse.Namespace, settings: Settings) -> int:
             _print({"requests": requests, "events": {slug: {"matches": len(ms), "maps": sum(len(m.maps) for m in ms)}
                                                      for slug, (_, ms) in pages.items()}})
             return 0
-        with _db(settings) as conn:
-            loaded = [store.load(conn, event, matches, events[slug]) for slug, (event, matches) in pages.items()]
-            _print({"events": loaded, "links": links.load(conn, decisions), "next": "python -m owcsmuse refresh"})
+        try:
+            kinds = store.load_event_settings(args.events)
+            for slug, (event, matches) in pages.items():
+                store.check_settings(event, matches, kinds[slug]["event_type"], kinds[slug]["phases"])
+            with _db(settings) as conn:
+                loaded = [store.load(conn, event, matches, events[slug], event_type=kinds[slug]["event_type"],
+                                     phases=kinds[slug]["phases"]) for slug, (event, matches) in pages.items()]
+                linked = links.load(conn, decisions)
+        except ValueError as exc:                 # an event file or a page phase that does not fit: nothing is written
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        _print({"events": loaded, "links": linked, "next": "python -m owcsmuse refresh"})
         return 0
     if args.lan_cmd == "links" and args.links_cmd == "decide":
         if (args.liquipedia_name if args.team is not None else args.page) is None:

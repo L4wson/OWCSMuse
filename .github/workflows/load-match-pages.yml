@@ -1,0 +1,104 @@
+name: Load match-page stats
+
+# Manual only: fetch the approved events' match pages, load them and the reviewed links (scope/lan_links.json) into
+# production, refresh, cross-check against Liquipedia and run the data check (docs/lan-stats.md). It writes only the
+# lan_* tables and their link tables, and what `refresh` rebuilds; it sends nothing to FACEIT or Liquipedia.
+#
+# Needs two Actions secrets: DATABASE_URL (the one the nightly ingest uses) and OWCS_LAN_SITE_URL (the match pages'
+# site, kept out of the repository). Run it from Actions > Load match-page stats > Run workflow, on `main`. The raw pages
+# stay on the runner: they are never uploaded.
+on:
+  workflow_dispatch:
+    inputs:
+      events:
+        description: "tournament slugs from scope/lan_events.json, space-separated; 'all' for every event there"
+        required: true
+        default: "na-stage-3-owcs-2026 emea-stage-3-owcs-2026"
+
+concurrency:
+  group: ingest                 # the nightly ingest's group: never loading while the ingest writes, and the reverse
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  OWCS_LOG_FORMAT: text
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  OWCS_LAN_SITE_URL: ${{ secrets.OWCS_LAN_SITE_URL }}
+  EVENTS: ${{ inputs.events }}
+
+jobs:
+  load:
+    name: fetch, load, refresh, cross-check, check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error title=Not main::run this from main; the event and link files on another branch are not reviewed"
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install .        # runtime dependencies only
+      - name: secrets present
+        run: |
+          for s in DATABASE_URL OWCS_LAN_SITE_URL; do
+            [ -n "${!s}" ] || { echo "::error title=Missing secret::$s is not set in Actions secrets"; exit 1; }
+          done
+      - name: events
+        id: events
+        run: |
+          set -euo pipefail
+          args=""
+          if [ "$EVENTS" != "all" ]; then
+            for slug in $EVENTS; do
+              python -c 'import json, sys; sys.exit(sys.argv[1] not in json.load(open("scope/lan_events.json"))["events"])' "$slug" \
+                || { echo "::error title=Unknown event::$slug is not in scope/lan_events.json"; exit 1; }
+              args="$args --event $slug"
+            done
+          fi
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+
+      # robots.txt first, then each page once, one request every 3 to 5 seconds; a refusal stops the run
+      - name: fetch
+        run: python -m owcsmuse lan fetch ${{ steps.events.outputs.args }} | tee fetch.json
+      # each event replaced in one transaction, then the reviewed links; a page that does not parse writes nothing
+      - name: load
+        run: python -m owcsmuse lan load ${{ steps.events.outputs.args }} | tee load.json
+      - name: refresh
+        run: python -m owcsmuse refresh
+      - name: cross-check
+        run: python -m owcsmuse lan crosscheck | tee crosscheck.txt
+      - name: link proposals
+        run: python -m owcsmuse lan links propose --report links-report.md
+      - name: check
+        run: |
+          set -o pipefail
+          python -m owcsmuse check | tee check.txt
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo "## Load match-page stats"
+            echo; echo '```'; cat load.json 2>/dev/null || echo "(load did not run)"; echo '```'
+            echo; echo "### Cross-check"; echo; echo '```'; head -n 150 crosscheck.txt 2>/dev/null || echo "(did not run)"; echo '```'
+            echo; echo "### Check"; echo; echo '```'; tail -n 80 check.txt 2>/dev/null || echo "(did not run)"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-match-pages
+          path: |
+            fetch.json
+            load.json
+            crosscheck.txt
+            links-report.md
+            check.txt
+          if-no-files-found: ignore
+          retention-days: 30

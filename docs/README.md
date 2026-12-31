@@ -13,7 +13,7 @@ document assumes it.
 | [answers.md](answers.md) | aggregates, question parsing, versus records |
 | [api-and-frontend.md](api-and-frontend.md) | the answer contract and the web app |
 | [liquipedia.md](liquipedia.md) | Liquipedia as a second source, stages 0-4, partner teams |
-| [lan-stats.md](lan-stats.md) | LAN player stats: how they are collected and linked |
+| [lan-stats.md](lan-stats.md) | LAN and 2026 Stage 3 player stats from match pages: how they are collected and linked |
 | [testing.md](testing.md) | consistency checks, the golden suite, CI, tests |
 | [deployment.md](deployment.md) | the deployment runbook |
 | [open-items.md](open-items.md) | what is left open |
